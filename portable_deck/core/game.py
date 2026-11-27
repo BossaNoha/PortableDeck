@@ -100,6 +100,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_transfer_personal_piles=False,
         allow_take_whole_personal_pile=False,
         allow_discard_whole_personal_pile=False,
+        enable_initial_personal_piles=False,
+        initial_personal_piles=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -218,6 +220,11 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
 
         self.initialize_personal_piles(enable_personal_piles, personal_pile_count, personal_pile_settings,
                                        unequal_personal_piles, personal_pile_counts, enable_team_pile_access, enable_dealer_pile_access)
+        from .initialpersonalpiles import normalize_initial_personal_piles
+        self.enable_initial_personal_piles = enable_initial_personal_piles
+        self.initial_personal_piles = normalize_initial_personal_piles(
+            enable_initial_personal_piles, [] if initial_personal_piles is None else initial_personal_piles,
+            self.personal_pile_counts)
         self.initialize_roles_teams(enable_roles_teams, enable_dealer, enable_teams, team_count, team_names, player_teams, dealer_players)
         self.initialize_table_limits(enable_table_limits, max_table_rows, max_table_columns, limit_table_rows, limit_table_columns)
         if self.enable_table and self.enable_table_limits:
@@ -268,8 +275,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         required_cards = starting_card_requirement(self, cards_per_player)
         available_cards = len(self.deck.flat_deck)
         if required_cards > available_cards:
-            if self.enable_draw_pile_setup:
-                raise ValueError(f"Starting hands and draw piles require {required_cards} cards; the deck has {available_cards}.")
+            if self.enable_draw_pile_setup or self.enable_initial_personal_piles:
+                raise ValueError(f"Starting hands and configured piles require {required_cards} cards; the deck has {available_cards}.")
             raise ValueError(
                 f"Cannot deal {cards_per_player} cards to {len(self.players)} players: "
                 f"the deck has {available_cards} cards, but {required_cards} are required."
@@ -286,6 +293,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
                 player.draw_card(self.draw_piles.get(source).draw_card())
         if not self.deal_starting_hands_from_piles:
             populate_draw_piles(self)
+        from .initialpersonalpiles import populate_personal_piles
+        populate_personal_piles(self)
         self.ensure_initial_log()
 
     def restart(self, keep_scores=False):

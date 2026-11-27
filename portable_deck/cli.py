@@ -296,6 +296,9 @@ def main(argv=None):
     parser.add_argument("--shared-discards", type=int, default=1)
     parser.add_argument("--auto-refill", action="append", default=[], metavar="DRAW_ID", help="Automatically refill this linked pile during draw/draw-many")
     parser.add_argument("--initial-hand-source", action="append", default=[], metavar="DRAW_ID", help="Starting hand source; repeat once per player to enable pile-based initial dealing")
+    parser.add_argument("--initial-personal-pile", nargs=4, action="append", default=[],
+                        metavar=("PLAYER", "PILE", "COUNT", "SOURCE"),
+                        help="Fill a personal pile after initial hands; player/pile numbers start at 1. Repeat as needed.")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -310,6 +313,10 @@ def main(argv=None):
                 if pile_id not in links:
                     raise ValueError("--auto-refill requires a --recycle-from association.")
                 links[pile_id]["automatic"] = True
+            initial_personal = [{"owner": CLIClient.positive(owner) - 1,
+                                 "pile": CLIClient.positive(pile) - 1,
+                                 "count": int(count), "source": source}
+                                for owner, pile, count, source in args.initial_personal_pile]
             piles = [{"id": pile_id, "name": name,
                       "owner": None if owner == "shared" else CLIClient.positive(owner) - 1,
                       "count": int(count)} for pile_id, name, owner, count in args.draw_pile]
@@ -344,10 +351,12 @@ def main(argv=None):
                 "allow_take_multiple_cards": args.take_multiple_cards,
                 "allow_take_from_table": args.take_multiple_cards,
                 "allow_transfer_personal_piles": args.transfer_personal_piles,
-                "enable_personal_piles": args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
+                "enable_personal_piles": bool(initial_personal) or args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
+                "enable_initial_personal_piles": bool(initial_personal),
+                "initial_personal_piles": initial_personal,
                 "allow_discard_whole_personal_pile": args.discard_whole_personal_pile,
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
-                "personal_pile_count": 2 if args.transfer_personal_piles else 1,
+                "personal_pile_count": max([2 if args.transfer_personal_piles else 1] + [entry["pile"] + 1 for entry in initial_personal]),
                 "enable_special_actions": args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,

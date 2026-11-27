@@ -1016,3 +1016,26 @@ and starting-hand counts. It checks combined demand on shared sources, ownership
 and independent-set capacity before any shuffle or dealing. The result reports
 how many cards are needed from main, including split piles. Independent sets
 supply their own cards. Checking does not save settings or start a game.
+
+
+Initial personal piles
+----------------------
+In **Game Settings → Personal piles**, enable personal piles and **Fill personal
+piles at game start**. Each pile then has **Starting cards** and **From** controls.
+Choose main, a shared draw pile, or a draw pile owned by that player. Zero leaves
+the pile empty. This setup is inactive while personal piles or the table are disabled.
+
+Starting hands are dealt first (using the configured hand sources); extra draw
+piles are created as usual. Personal piles are then filled in player/pile order.
+Their existing time/size ordering rules apply. Combined demand from hands and
+personal piles is checked before shuffling or dealing, including shared sources.
+**Check deck** reads these unsaved controls too. Saves preserve the live contents;
+restart reapplies the setup. Old saves default to no initial personal-pile setup.
+
+CLI accepts repeated `--initial-personal-pile PLAYER PILE COUNT SOURCE`, with
+player/pile numbers starting at 1. It enables personal piles and creates enough
+piles per player for the chosen indexes. For example:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --initial-personal-pile 1 1 4 main --initial-personal-pile 2 1 4 main
+```

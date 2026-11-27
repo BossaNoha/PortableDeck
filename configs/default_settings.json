@@ -1,4 +1,6 @@
 {
+  "enable_initial_personal_piles": false,
+  "initial_personal_piles": [],
   "deal_starting_hands_from_piles": false,
   "initial_hand_sources": [],  "enable_linked_recycling": false,
   "draw_pile_recycling": {},

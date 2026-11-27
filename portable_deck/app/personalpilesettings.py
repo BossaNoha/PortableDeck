@@ -1,5 +1,6 @@
 """Per-player, per-pile access and ordering preferences."""
 import tkinter as tk
+from tkinter import ttk
 from ..ui.contentscrollarea import ContentScrollArea
 
 
@@ -29,6 +30,10 @@ class PersonalPileSettings:
         self.syncing_counts = False
         self.rows = {}
         self.cache = {}
+        self.initial_enabled = tk.BooleanVar(value=settings.get("enable_initial_personal_piles", False))
+        self.initial_cache = {(entry["owner"], entry["pile"]): (str(entry["count"]), entry["source"])
+                              for entry in settings.get("initial_personal_piles", [])}
+        self.source_options = lambda owner: ["main"]
         tk.Checkbutton(parent, text="Enable personal piles", variable=self.enabled_var,
                        command=self.update_states).pack(anchor="w")
         self.options = tk.Frame(parent)
@@ -38,6 +43,8 @@ class PersonalPileSettings:
         tk.Checkbutton(self.options, text="Allow transferring whole personal piles", variable=self.transfer_var, wraplength=320, justify="left").pack(anchor="w")
         tk.Checkbutton(self.options, text="Unequal amount of personal piles",
                        variable=self.unequal_var, command=self.rebuild).pack(anchor="w")
+        tk.Checkbutton(self.options, text="Fill personal piles at game start", variable=self.initial_enabled,
+                       command=self.update_states).pack(anchor="w")
         count_row = tk.Frame(self.options)
         count_row.pack(anchor="w")
         tk.Label(count_row, text="Personal piles per player:").pack(side="left")
@@ -112,6 +119,8 @@ class PersonalPileSettings:
         except ValueError:
             return
         self.cache.update({key: self.row_value(row) for key, row in self.rows.items()})
+        self.initial_cache.update({key: (row["initial_count"].get(), row["initial_source"].get())
+                                   for key, row in self.rows.items()})
         for widget in self.pile_contents.winfo_children():
             widget.destroy()
         self.rows = {}
@@ -128,6 +137,18 @@ class PersonalPileSettings:
                        "size_order": tk.StringVar(value=value.get("size_order", "up")),
                        "new_card": tk.StringVar(value=value.get("new_card", "top")), "frame": frame}
                 self.rows[owner, pile] = row
+                initial_count, initial_source = self.initial_cache.get((owner, pile), ("0", "main"))
+                row["initial_count"] = tk.StringVar(value=initial_count)
+                row["initial_source"] = tk.StringVar(value=initial_source)
+                initial_group = tk.Frame(frame)
+                tk.Label(initial_group, text="Starting cards:").pack(side="left")
+                tk.Spinbox(initial_group, from_=0, to=100000, width=5, textvariable=row["initial_count"]).pack(side="left", padx=3)
+                tk.Label(initial_group, text="From:").pack(side="left")
+                choice = ttk.Combobox(initial_group, textvariable=row["initial_source"], width=14,
+                                      values=self.source_options(owner))
+                choice.configure(postcommand=lambda w=choice, o=owner: w.configure(values=self.source_options(o)))
+                choice.pack(side="left", padx=3)
+                row["initial_group"] = initial_group
                 access_group = tk.Frame(frame)
                 access_group.grid(row=0, column=0, sticky="w")
                 tk.Label(access_group, text="Access:").pack(side="left")
@@ -170,6 +191,10 @@ class PersonalPileSettings:
             groups.append(row["size_direction"])
         else:
             row["size_direction"].grid_remove()
+        if self.initial_enabled.get():
+            groups.append(row["initial_group"])
+        else:
+            row["initial_group"].grid_remove()
         line, offset = 0, 0
         for group in groups:
             width = group.winfo_reqwidth()
@@ -236,7 +261,15 @@ class PersonalPileSettings:
 
     def values(self):
         counts = self.counts()
-        return {"allow_discard_whole_personal_pile": self.discard_whole_var.get(), "allow_take_whole_personal_pile": self.take_whole_var.get(), "allow_transfer_personal_piles": self.transfer_var.get(), "enable_team_pile_access": self.team_access_var.get(), "enable_dealer_pile_access": self.dealer_access_var.get(), "enable_personal_piles": self.enabled_var.get(), "personal_pile_count": int(self.count_var.get()),
+        initial = []
+        for (owner, pile), row in self.rows.items():
+            count = int(row["initial_count"].get())
+            if count < 0:
+                raise ValueError("Starting personal pile counts must be nonnegative.")
+            if count:
+                initial.append(dict(owner=owner, pile=pile, count=count, source=row["initial_source"].get()))
+        return {"enable_initial_personal_piles": self.initial_enabled.get(), "initial_personal_piles": initial,
+                "allow_discard_whole_personal_pile": self.discard_whole_var.get(), "allow_take_whole_personal_pile": self.take_whole_var.get(), "allow_transfer_personal_piles": self.transfer_var.get(), "enable_team_pile_access": self.team_access_var.get(), "enable_dealer_pile_access": self.dealer_access_var.get(), "enable_personal_piles": self.enabled_var.get(), "personal_pile_count": int(self.count_var.get()),
                 "unequal_personal_piles": self.unequal_var.get(),
                 "personal_pile_counts": [int(var.get()) for var in self.owner_count_vars[:len(counts)]],
                 "personal_pile_settings": [[self.row_value(self.rows[owner, pile])

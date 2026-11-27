@@ -18,7 +18,9 @@ def check_deck(path, players, cards_per_player, pile_settings=None):
     if pile_settings is None:
         return deck_capacity(deck, players, cards_per_player)
     keys = ("enable_draw_pile_setup", "draw_pile_setup",
-            "deal_starting_hands_from_piles", "initial_hand_sources")
+            "deal_starting_hands_from_piles", "initial_hand_sources",
+            "enable_initial_personal_piles", "initial_personal_piles", "enable_table",
+            "enable_personal_piles", "personal_pile_count", "unequal_personal_piles", "personal_pile_counts")
     game = Game(players, deck, **{key: pile_settings[key] for key in keys if key in pile_settings})
     required = starting_card_requirement(game, cards_per_player)
     return DeckCapacity(players, cards_per_player, len(deck.flat_deck), required)

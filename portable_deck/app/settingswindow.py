@@ -67,7 +67,7 @@ class SettingsWindow:
             tk.Button(
                 deck_buttons,
                 text="Check deck",
-                command=lambda: self.check_deck(deck_var, players_var, cards_var, game_settings.draw_pile_settings),
+                command=lambda: self.check_deck(deck_var, players_var, cards_var, game_settings),
             ),
             "Validate the deck format and check whether it has enough cards for this setup.",
         ).pack(side="left", padx=(0, 6))
@@ -311,7 +311,7 @@ class SettingsWindow:
         if not capacity.sufficient:
             messagebox.showwarning(
                 "Deck is too small",
-                f"Starting hands and configured draw piles require {required} cards from main, "
+                f"Starting hands and configured piles require {required} cards from main, "
                 f"but main contains {available}.",
                 parent=self.root,
             )
@@ -319,7 +319,7 @@ class SettingsWindow:
         messagebox.showinfo(
             "Deck is valid",
             f"Main contains {available} cards; this setup requires {required} from main. "
-            "Configured draw piles and starting hand sources are valid.",
+            "Configured piles and starting card sources are valid.",
             parent=self.root,
         )
 

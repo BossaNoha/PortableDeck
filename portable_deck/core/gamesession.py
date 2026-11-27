@@ -71,6 +71,8 @@ def export_session(game):
         "enable_draw_pile_setup": game.enable_draw_pile_setup,
         "deal_starting_hands_from_piles": game.deal_starting_hands_from_piles,
         "initial_hand_sources": game.initial_hand_sources,
+        "enable_initial_personal_piles": game.enable_initial_personal_piles,
+        "initial_personal_piles": game.initial_personal_piles,
         "enable_linked_recycling": game.enable_linked_recycling,
         "draw_pile_recycling": game.draw_pile_recycling,
         "draw_pile_setup": game.draw_pile_setup,
@@ -269,6 +271,10 @@ def restore_session(game_class, state):
         state.get("personal_pile_counts"),
         state.get("enable_team_pile_access", False), state.get("enable_dealer_pile_access", False),
     )
+    from .initialpersonalpiles import normalize_initial_personal_piles
+    game.enable_initial_personal_piles = state.get("enable_initial_personal_piles", False)
+    game.initial_personal_piles = normalize_initial_personal_piles(
+        game.enable_initial_personal_piles, state.get("initial_personal_piles", []), game.personal_pile_counts)
     if "personal_piles" in state:
         game.personal_piles = state["personal_piles"]
     elif legacy_count:

@@ -305,6 +305,10 @@ class GameSettingsPanel:
 
         draw_piles = section("Draw piles")
         self.draw_pile_settings = DrawPileSettings(draw_piles, self.settings, self.players_var)
+        self.personal_piles.source_options = lambda owner: ["main"] + (
+            [row["id"].get() for row in self.draw_pile_settings.rows
+             if row["owner"].get() in ("Shared", f"Player {owner + 1}")]
+            if self.draw_pile_settings.enabled.get() else [])
 
         special = section("Special actions")
         self.special_actions = SpecialActionsSettings(special, self.settings, self.discard_enabled_var)

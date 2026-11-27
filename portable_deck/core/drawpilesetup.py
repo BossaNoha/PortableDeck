@@ -60,19 +60,22 @@ def normalize_hand_sources(enabled, sources, player_count):
 def starting_card_requirement(game, hand_size):
     setup = game.draw_pile_setup if game.enable_draw_pile_setup else []
     total = sum(entry["count"] for entry in setup if entry.get("mode") != "independent")
-    if not game.deal_starting_hands_from_piles:
-        return total + len(game.players) * hand_size
-    sources = normalize_hand_sources(True, game.initial_hand_sources, len(game.players))
+    from .initialpersonalpiles import active_initial_personal_piles
+    personal = active_initial_personal_piles(game)
+    sources = (normalize_hand_sources(True, game.initial_hand_sources, len(game.players))
+               if game.deal_starting_hands_from_piles else ["main"] * len(game.players))
     entries = {entry["id"]: entry for entry in setup}
     demand = {}
-    for player, source in enumerate(sources):
+    requests = [(player, source, hand_size) for player, source in enumerate(sources)]
+    requests.extend((entry["owner"], entry["source"], entry["count"]) for entry in personal if entry["count"])
+    for player, source, count in requests:
         if source != "main":
             if source not in entries:
-                raise ValueError(f"Unknown starting hand source: {source}")
+                raise ValueError(f"Unknown starting card source: {source}")
             if entries[source]["owner"] not in (None, player):
                 raise ValueError("Players may only start from shared or their own draw piles.")
-        demand[source] = demand.get(source, 0) + hand_size
+        demand[source] = demand.get(source, 0) + count
     for source, count in demand.items():
         if source != "main" and count > entries[source]["count"]:
-            raise ValueError(f"Draw pile {source} cannot supply all requested starting hands.")
+            raise ValueError(f"Draw pile {source} cannot supply all requested starting cards.")
     return total + demand.get("main", 0)
