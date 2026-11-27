@@ -1,5 +1,6 @@
 """Scrollable visual preview for a card deck."""
 import os
+from collections import Counter
 import tkinter as tk
 from tkinter import messagebox
 
@@ -7,17 +8,17 @@ from ..core.deck import Deck
 from ..core.deckpreview import build_deck_preview
 
 
-def show_deck_preview(parent, path):
+def show_deck_preview(parent, path, *, title=None):
     if isinstance(path, Deck):
         deck = path
-        title = os.path.basename(deck.path)
+        title = title or (os.path.basename(deck.path) if deck.path else "Embedded card set")
     elif not path:
         messagebox.showinfo("Choose a deck", "Select a deck file first.", parent=parent)
         return
     else:
         try:
             deck = Deck(path)
-            title = os.path.basename(path)
+            title = title or os.path.basename(path)
         except (OSError, ValueError, KeyError, TypeError) as error:
             messagebox.showerror("Could not preview deck", str(error), parent=parent)
             return
@@ -35,7 +36,7 @@ def show_deck_preview(parent, path):
     ).pack(anchor="w")
     tk.Label(
         window,
-        text="Symbols follow the deck order; cards are sorted by value within each symbol.",
+        text="Card-set composition: values are sorted within each symbol; × shows the number of copies.",
         padx=12,
         wraplength=480,
         justify="left",
@@ -48,10 +49,11 @@ def show_deck_preview(parent, path):
     frame_id = canvas.create_window((0, 0), window=cards_frame, anchor="nw")
     cards = []
     for symbol in preview.symbols:
-        for value in symbol.values:
+        for value, count in Counter(symbol.values).items():
+            copies = f"  ×{count}" if count > 1 else ""
             cards.append(tk.Button(
                 cards_frame,
-                text=f"{value}\n{symbol.name}",
+                text=f"{value}\n{symbol.name}{copies}",
                 width=18,
                 wraplength=150,
                 command=lambda: None,

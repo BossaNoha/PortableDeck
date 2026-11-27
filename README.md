@@ -994,7 +994,10 @@ and restart rebuilds and shuffles the full sets without reading their source fil
 Undo restores the existing piles rather than creating new sets. In **Game Settings → Draw piles**, add a pile and set **Card source** to
 **Independent card set**. Use **Choose card set…** to select its JSON definition
 (the same file as main is allowed). The panel displays its full size and card
-types. Choose **Split from main** to return to the existing count-based setup.
+types. **Preview card set…** shows the embedded composition, with duplicate
+cards grouped and their copy counts displayed. It works without the original
+file and shows the complete set rather than the current draw order.
+Choose **Split from main** to return to the existing count-based setup.
 Changing other settings preserves the embedded copy; changing the original file
 does not change it. Choose the file again to import updated contents.
 

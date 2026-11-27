@@ -4,6 +4,7 @@ from tkinter import ttk, filedialog, messagebox
 from ..core.deck import Deck
 from ..core.deckdefinition import DeckDefinition
 from ..ui.contentscrollarea import ContentScrollArea
+from .deckpreview import show_deck_preview
 
 
 class DrawPileSettings:
@@ -131,6 +132,9 @@ class DrawPileSettings:
         tk.Label(definition_frame, textvariable=row["definition_label"], wraplength=280,
                  justify="left").pack(anchor="w")
         tk.Button(definition_frame, text="Choose card set…", command=lambda: self.choose_definition(row)).pack(anchor="w")
+        row["preview_button"] = tk.Button(definition_frame, text="Preview card set…",
+                                          command=lambda: self.preview_definition(row))
+        row["preview_button"].pack(anchor="w", pady=(3, 0))
         def update_mode(*_):
             independent = row["mode"].get() == "Independent card set"
             if independent:
@@ -155,11 +159,18 @@ class DrawPileSettings:
 
     def describe_definition(self, row):
         data = row["definition_settings"].get("definition")
+        row["preview_button"].configure(state="disabled" if data is None else "normal")
         if data is None:
             row["definition_label"].set("Choose a card set file. Its complete contents will be copied into this pile.")
         else:
             definition = DeckDefinition.from_data(data)
             row["definition_label"].set(f"{len(definition.expanded_cards())} cards — {', '.join(definition.types)} (embedded copy)")
+
+    def preview_definition(self, row):
+        data = row["definition_settings"].get("definition")
+        if data is not None:
+            show_deck_preview(self.entries.winfo_toplevel(), Deck.from_definition(data),
+                              title=f"{row['name'].get()} — embedded card set")
 
     def choose_definition(self, row):
         path = filedialog.askopenfilename(parent=self.entries.winfo_toplevel(), title="Choose independent card set",
