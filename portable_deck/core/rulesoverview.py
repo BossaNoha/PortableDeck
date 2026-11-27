@@ -32,7 +32,10 @@ def build_rules_overview(game):
     sections = [RuleSection("game", "Game", (
         RuleEntry("players", "Players", len(g.players)),
         RuleEntry("deck", "Deck", Path(g.deck.path).name),
-        RuleEntry("starting_hand", "Starting hand", g.cards_per_player, " cards per player"),
+        (RuleEntry("starting_hand", "Starting hands", tuple(
+            f"{player.name}: {count}" for player, count in zip(g.players, g.initial_hand_counts)), " cards")
+         if g.enable_individual_initial_hands else
+         RuleEntry("starting_hand", "Starting hand", g.cards_per_player, " cards per player")),
     ))]
 
     def add(key, title, enabled, entries):

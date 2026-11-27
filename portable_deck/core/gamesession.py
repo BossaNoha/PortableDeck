@@ -71,6 +71,8 @@ def export_session(game):
         "enable_draw_pile_setup": game.enable_draw_pile_setup,
         "deal_starting_hands_from_piles": game.deal_starting_hands_from_piles,
         "initial_hand_sources": game.initial_hand_sources,
+        "enable_individual_initial_hands": game.enable_individual_initial_hands,
+        "initial_hand_counts": game.initial_hand_counts,
         "enable_initial_personal_piles": game.enable_initial_personal_piles,
         "initial_personal_piles": game.initial_personal_piles,
         "enable_initial_table_cards": game.enable_initial_table_cards,
@@ -186,6 +188,10 @@ def restore_session(game_class, state):
     from .drawpilesetup import normalize_hand_sources
     game.deal_starting_hands_from_piles = state.get("deal_starting_hands_from_piles", False)
     game.initial_hand_sources = normalize_hand_sources(game.deal_starting_hands_from_piles, state.get("initial_hand_sources", []), len(game.players))
+    from .initialhands import normalize_initial_hand_counts
+    game.enable_individual_initial_hands = state.get("enable_individual_initial_hands", False)
+    game.initial_hand_counts = normalize_initial_hand_counts(
+        game.enable_individual_initial_hands, state.get("initial_hand_counts", []), len(game.players))
     from .drawpiles import DrawPiles
     game.draw_piles = DrawPiles(game.deck.draw_pile, len(game.players))
     if "draw_piles" in state:

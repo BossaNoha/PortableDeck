@@ -1084,3 +1084,25 @@ starting at 1. Use `--shared-discards` to create more destination piles:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --initial-discard-pile 1 1 main
 ```
+
+
+Individual starting hand sizes
+-----------------------------
+In **Game Settings → Starting hands**, enable **Individual starting hand sizes**
+and choose a nonnegative count for every player. Zero starts that player with an
+empty hand. With this option off, the common **Starting hand** count still applies
+to everyone. The individual sizes are independent of **Draw piles → Starting
+hand sources** and work with main, shared and player-owned draw piles.
+
+Cards are dealt one at a time around the players, skipping anyone who has already
+received their configured count. All other initial destinations are filled as
+before. Combined demand is validated before shuffling or dealing; **Check deck**
+uses the individual counts too. Presets, saves, Undo and restart retain them,
+and the rules overview lists each player's initial size. Old saves keep uniform
+starting hands unless individual sizes are explicitly enabled.
+
+CLI repeats `--initial-hand-count COUNT` once per player, in player order:
+
+```sh
+python -m portable_deck.cli --players 2 --initial-hand-count 5 --initial-hand-count 6
+```

@@ -107,6 +107,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         initial_table_source="main",
         enable_initial_discard_piles=False,
         initial_discard_piles=None,
+        enable_individual_initial_hands=False,
+        initial_hand_counts=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -173,6 +175,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         from .drawpilesetup import normalize_hand_sources
         self.deal_starting_hands_from_piles = deal_starting_hands_from_piles
         self.initial_hand_sources = normalize_hand_sources(deal_starting_hands_from_piles, [] if initial_hand_sources is None else initial_hand_sources, len(self.players))
+        from .initialhands import normalize_initial_hand_counts
+        self.enable_individual_initial_hands = enable_individual_initial_hands
+        self.initial_hand_counts = normalize_initial_hand_counts(
+            enable_individual_initial_hands, [] if initial_hand_counts is None else initial_hand_counts, len(self.players))
         from .drawrecycling import normalize_recycling
         if type(enable_linked_recycling) is not bool:
             raise ValueError("enable_linked_recycling must be true or false")
@@ -290,7 +296,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         required_cards = starting_card_requirement(self, cards_per_player)
         available_cards = len(self.deck.flat_deck)
         if required_cards > available_cards:
-            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards or self.enable_initial_discard_piles:
+            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards or self.enable_initial_discard_piles or self.enable_individual_initial_hands:
                 raise ValueError(f"Starting hands and configured piles require {required_cards} cards; the deck has {available_cards}.")
             raise ValueError(
                 f"Cannot deal {cards_per_player} cards to {len(self.players)} players: "
@@ -302,8 +308,12 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         from .drawpilesetup import populate_draw_piles
         if self.deal_starting_hands_from_piles:
             populate_draw_piles(self)
-        for _ in range(cards_per_player):
+        from .initialhands import initial_hand_sizes
+        hand_sizes = initial_hand_sizes(self, cards_per_player)
+        for round_index in range(max(hand_sizes, default=0)):
             for index, player in enumerate(self.players):
+                if round_index >= hand_sizes[index]:
+                    continue
                 source = self.initial_hand_sources[index] if self.deal_starting_hands_from_piles else "main"
                 player.draw_card(self.draw_piles.get(source).draw_card())
         if not self.deal_starting_hands_from_piles:

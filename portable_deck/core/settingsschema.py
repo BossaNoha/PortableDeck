@@ -4,6 +4,8 @@ import os
 DEFAULT_SETTINGS = {
     "deal_starting_hands_from_piles": False,
     "initial_hand_sources": [],
+    "enable_individual_initial_hands": False,
+    "initial_hand_counts": [],
     "enable_initial_personal_piles": False,
     "initial_personal_piles": [],
     "enable_initial_table_cards": False,

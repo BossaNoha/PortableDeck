@@ -1,4 +1,6 @@
 {
+  "enable_individual_initial_hands": false,
+  "initial_hand_counts": [],
   "enable_initial_discard_piles": false,
   "initial_discard_piles": [],
   "enable_initial_table_cards": false,

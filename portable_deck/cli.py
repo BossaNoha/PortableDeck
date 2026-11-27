@@ -304,6 +304,8 @@ def main(argv=None):
     parser.add_argument("--initial-discard-pile", nargs=3, action="append", default=[],
                         metavar=("PILE", "COUNT", "SOURCE"),
                         help="Fill a shared discard pile at game start; pile numbers start at 1. Repeat as needed.")
+    parser.add_argument("--initial-hand-count", action="append", type=int, default=[], metavar="COUNT",
+                        help="Individual starting hand size; repeat once per player to enable individual counts")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -337,6 +339,8 @@ def main(argv=None):
                 "num_players": args.players,
                 "deal_starting_hands_from_piles": bool(args.initial_hand_source),
                 "initial_hand_sources": args.initial_hand_source,
+                "enable_individual_initial_hands": bool(args.initial_hand_count),
+                "initial_hand_counts": args.initial_hand_count,
                 "enable_linked_recycling": args.linked_recycling or bool(links),
                 "draw_pile_recycling": links,
                 "allow_recycle_discard_to_deck": args.linked_recycling or bool(links),

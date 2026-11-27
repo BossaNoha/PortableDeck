@@ -14,10 +14,12 @@ from .flippingsettings import FlippingSettings
 from .drawpilesettings import DrawPileSettings
 from .initialtablesettings import InitialTableSettings
 from .initialdiscardsettings import InitialDiscardSettings
+from .initialhandsettings import InitialHandSettings
 
 
 class GameSettingsPanel:
-    def __init__(self, parent, root, settings, fit_window, players_var=None, player_name=None, custom_names_var=None, color_categories_var=None):
+    def __init__(self, parent, root, settings, fit_window, players_var=None, player_name=None, custom_names_var=None, color_categories_var=None, starting_hand_var=None):
+        self.starting_hand_var = starting_hand_var if starting_hand_var is not None else tk.StringVar(value=str(settings.get("cards_per_player", 5)))
         self.color_categories_var = color_categories_var if color_categories_var is not None else tk.BooleanVar(value=settings.get("color_game_settings_categories", False))
         self.custom_names_var = custom_names_var if custom_names_var is not None else tk.BooleanVar(value=settings.get("use_custom_player_names", False))
         self.reset_chips_var = tk.BooleanVar(value=settings.get("reset_chip_accounts_on_restart", True))
@@ -113,6 +115,9 @@ class GameSettingsPanel:
             panel = CollapsibleSection(self.category_layout, title, self.category_changed)
             self.category_layout.add(panel)
             return panel.content
+
+        self.initial_hands = InitialHandSettings(section("Starting hands"), self.settings, self.players_var,
+                                                 self.starting_hand_var, self.category_changed, self.player_name)
 
         scoring = section("Scoring")
         add_tooltip(tk.Checkbutton(
@@ -330,6 +335,7 @@ class GameSettingsPanel:
         self.flipping.enabled.trace_add("write", self.update_feature_controls)
 
         self.section_states = {
+            "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
             "Turn order": (self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
             "Flipping cards": (self.flipping.enabled,),
@@ -457,6 +463,7 @@ class GameSettingsPanel:
             **self.draw_pile_settings.values(),
             **self.initial_table.values(),
             **self.initial_discards.values(),
+            **self.initial_hands.values(),
             **self.flipping.values(),
             "allow_reduce_score": self.reduce_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),

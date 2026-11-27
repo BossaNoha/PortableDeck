@@ -166,6 +166,12 @@ def validate_settings_and_game(values):
             settings["initial_discard_piles"], settings["shared_discard_pile_count"])
     except ValueError as error:
         invalid(str(error), "initial_discard_piles")
+    from .initialhands import normalize_initial_hand_counts
+    try:
+        settings["initial_hand_counts"] = normalize_initial_hand_counts(settings["enable_individual_initial_hands"],
+            settings["initial_hand_counts"], settings["num_players"])
+    except ValueError as error:
+        invalid(str(error), "enable_individual_initial_hands", "initial_hand_counts")
     args = {key: value for key, value in settings.items() if key in params}
     args.update(deck_path=resolve_deck_path(settings["deck_path"]),
                 player_names=settings["player_names"] if settings["use_custom_player_names"] else None,
@@ -178,15 +184,15 @@ def validate_settings_and_game(values):
     except (OSError, ValueError) as error:
         # All non-deck constructor constraints are checked above.
         raise SettingsValidationError(str(error), "deck_path") from error
-    if not game.deal_starting_hands_from_piles and not deck_capacity(game.deck, settings["num_players"], settings["cards_per_player"]).sufficient:
+    if not game.enable_individual_initial_hands and not game.deal_starting_hands_from_piles and not deck_capacity(game.deck, settings["num_players"], settings["cards_per_player"]).sufficient:
         invalid("The deck is too small for these settings.", "cards_per_player")
     from .drawpilesetup import starting_card_requirement
     try:
         required = starting_card_requirement(game, settings["cards_per_player"])
     except ValueError as error:
-        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles", "enable_initial_table_cards", "initial_table_card_count", "initial_table_source", "initial_discard_piles")
+        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles", "enable_initial_table_cards", "initial_table_card_count", "initial_table_source", "initial_discard_piles", "initial_hand_counts")
     if required > len(game.deck.flat_deck):
-        invalid("Not enough cards for starting hands and configured piles.", "draw_pile_setup", "cards_per_player", "initial_personal_piles", "initial_table_card_count", "initial_discard_piles")
+        invalid("Not enough cards for starting hands and configured piles.", "draw_pile_setup", "cards_per_player", "initial_personal_piles", "initial_table_card_count", "initial_discard_piles", "initial_hand_counts")
     return settings, game
 
 

@@ -113,6 +113,7 @@ class SettingsWindow:
 
         def update_pile_names(*_):
             if game_settings is not None:
+                game_settings.initial_hands.update_names()
                 game_settings.personal_piles.update_names()
                 game_settings.roles_teams.update_names()
 
@@ -163,6 +164,7 @@ class SettingsWindow:
             lambda: self._fit_window_to_frame(frame),
             players_var=players_var, player_name=player_name, custom_names_var=custom_names_var,
             color_categories_var=basic_settings.color_categories_var,
+            starting_hand_var=cards_var,
         )
 
         self.game_settings_panel = game_settings

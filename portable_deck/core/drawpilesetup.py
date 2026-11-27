@@ -66,7 +66,9 @@ def starting_card_requirement(game, hand_size):
                if game.deal_starting_hands_from_piles else ["main"] * len(game.players))
     entries = {entry["id"]: entry for entry in setup}
     demand = {}
-    requests = [(player, source, hand_size) for player, source in enumerate(sources)]
+    from .initialhands import initial_hand_sizes
+    hand_sizes = initial_hand_sizes(game, hand_size)
+    requests = [(player, source, hand_sizes[player]) for player, source in enumerate(sources)]
     requests.extend((entry["owner"], entry["source"], entry["count"]) for entry in personal if entry["count"])
     from .initialtable import initial_table_count, initial_table_positions
     table_count = initial_table_count(game)
