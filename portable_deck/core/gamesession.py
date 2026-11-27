@@ -76,6 +76,8 @@ def export_session(game):
         "enable_initial_table_cards": game.enable_initial_table_cards,
         "initial_table_card_count": game.initial_table_card_count,
         "initial_table_source": game.initial_table_source,
+        "enable_initial_discard_piles": game.enable_initial_discard_piles,
+        "initial_discard_piles": game.initial_discard_piles,
         "enable_linked_recycling": game.enable_linked_recycling,
         "draw_pile_recycling": game.draw_pile_recycling,
         "draw_pile_setup": game.draw_pile_setup,
@@ -293,6 +295,10 @@ def restore_session(game_class, state):
                    or any(not isinstance(pile, list) or any(not isinstance(card, str) for card in pile)
                           for pile in group) for owner, group in enumerate(game.personal_piles))):
         raise ValueError("Saved personal piles do not match the player and pile counts.")
+    from .initialdiscards import normalize_initial_discards
+    game.enable_initial_discard_piles = state.get("enable_initial_discard_piles", False)
+    game.initial_discard_piles = normalize_initial_discards(
+        game.enable_initial_discard_piles, state.get("initial_discard_piles", []), game.shared_discard_pile_count)
     from .initialtable import validate_initial_table
     game.enable_initial_table_cards = state.get("enable_initial_table_cards", False)
     game.initial_table_card_count = state.get("initial_table_card_count", 0)

@@ -31,6 +31,8 @@ def active_initial_personal_piles(game):
 
 def populate_personal_piles(game):
     for entry in active_initial_personal_piles(game):
+        if not entry["count"]:
+            continue
         cards = game.draw_piles.get(entry["source"]).cards
         target = game.personal_piles[entry["owner"]][entry["pile"]]
         rule = game.personal_pile_settings[entry["owner"]][entry["pile"]]

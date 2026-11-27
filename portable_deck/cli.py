@@ -301,6 +301,9 @@ def main(argv=None):
                         help="Fill a personal pile after initial hands; player/pile numbers start at 1. Repeat as needed.")
     parser.add_argument("--initial-table-cards", nargs=2, metavar=("COUNT", "SOURCE"),
                         help="Place face-up cards from a shared draw source after initial hands and personal piles")
+    parser.add_argument("--initial-discard-pile", nargs=3, action="append", default=[],
+                        metavar=("PILE", "COUNT", "SOURCE"),
+                        help="Fill a shared discard pile at game start; pile numbers start at 1. Repeat as needed.")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -315,6 +318,8 @@ def main(argv=None):
                 if pile_id not in links:
                     raise ValueError("--auto-refill requires a --recycle-from association.")
                 links[pile_id]["automatic"] = True
+            initial_discards = [{"pile": CLIClient.positive(pile) - 1, "count": int(count), "source": source}
+                                for pile, count, source in args.initial_discard_pile]
             initial_personal = [{"owner": CLIClient.positive(owner) - 1,
                                  "pile": CLIClient.positive(pile) - 1,
                                  "count": int(count), "source": source}
@@ -336,6 +341,8 @@ def main(argv=None):
                 "draw_pile_recycling": links,
                 "allow_recycle_discard_to_deck": args.linked_recycling or bool(links),
                 "shared_discard_pile_count": args.shared_discards,
+                "enable_initial_discard_piles": bool(initial_discards),
+                "initial_discard_piles": initial_discards,
                 "personal_discard_pile_count": args.personal_discards,
                 "enable_draw_pile_setup": bool(piles),
                 "draw_pile_setup": piles,

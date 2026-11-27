@@ -105,6 +105,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         enable_initial_table_cards=False,
         initial_table_card_count=0,
         initial_table_source="main",
+        enable_initial_discard_piles=False,
+        initial_discard_piles=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -179,6 +181,11 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.shared_discard_pile_count = shared_discard_pile_count
         self.personal_discard_pile_count = personal_discard_pile_count
         self.discard_piles = [[] for _ in range(shared_discard_pile_count)]
+        from .initialdiscards import normalize_initial_discards
+        self.enable_initial_discard_piles = enable_initial_discard_piles
+        self.initial_discard_piles = normalize_initial_discards(
+            enable_initial_discard_piles, [] if initial_discard_piles is None else initial_discard_piles,
+            shared_discard_pile_count)
         self.personal_discard_piles = [
             [[] for _ in range(personal_discard_pile_count)] for _ in self.players
         ]
@@ -283,7 +290,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         required_cards = starting_card_requirement(self, cards_per_player)
         available_cards = len(self.deck.flat_deck)
         if required_cards > available_cards:
-            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards:
+            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards or self.enable_initial_discard_piles:
                 raise ValueError(f"Starting hands and configured piles require {required_cards} cards; the deck has {available_cards}.")
             raise ValueError(
                 f"Cannot deal {cards_per_player} cards to {len(self.players)} players: "
@@ -305,6 +312,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         populate_personal_piles(self)
         from .initialtable import populate_initial_table
         populate_initial_table(self)
+        from .initialdiscards import populate_initial_discards
+        populate_initial_discards(self)
         self.ensure_initial_log()
 
     def restart(self, keep_scores=False):

@@ -1,4 +1,6 @@
 {
+  "enable_initial_discard_piles": false,
+  "initial_discard_piles": [],
   "enable_initial_table_cards": false,
   "initial_table_card_count": 0,
   "initial_table_source": "main",

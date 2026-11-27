@@ -9,6 +9,8 @@ DEFAULT_SETTINGS = {
     "enable_initial_table_cards": False,
     "initial_table_card_count": 0,
     "initial_table_source": "main",
+    "enable_initial_discard_piles": False,
+    "initial_discard_piles": [],
     "enable_linked_recycling": False,
     "draw_pile_recycling": {},
     "enable_draw_pile_setup": False,

@@ -13,6 +13,7 @@ from .specialactionssettings import SpecialActionsSettings
 from .flippingsettings import FlippingSettings
 from .drawpilesettings import DrawPileSettings
 from .initialtablesettings import InitialTableSettings
+from .initialdiscardsettings import InitialDiscardSettings
 
 
 class GameSettingsPanel:
@@ -221,6 +222,8 @@ class GameSettingsPanel:
         discard_counts.pack(anchor="w", fill="x", pady=(5, 0))
         add_tooltip(tk.Label(discard_counts, text="Shared discard piles:"), "Number of discard piles accessible to all players.").grid(row=0, column=0, sticky="w")
         tk.Spinbox(discard_counts, from_=1, to=20, width=5, textvariable=self.shared_discard_count_var).grid(row=0, column=1, padx=(6, 12))
+        self.initial_discards = InitialDiscardSettings(discard_pile, self.settings,
+                                                       self.shared_discard_count_var, self.category_changed)
         tk.Label(discard_counts, text="Personal discards per player:").grid(row=1, column=0, sticky="w")
         tk.Spinbox(discard_counts, from_=0, to=20, width=5, textvariable=self.personal_discard_count_var).grid(row=1, column=1, padx=(6, 12))
 
@@ -315,6 +318,8 @@ class GameSettingsPanel:
         self.initial_table.source_options = lambda: ["main"] + (
             [row["id"].get() for row in self.draw_pile_settings.rows if row["owner"].get() == "Shared"]
             if self.draw_pile_settings.enabled.get() else [])
+
+        self.initial_discards.source_options = self.initial_table.source_options
 
         special = section("Special actions")
         self.special_actions = SpecialActionsSettings(special, self.settings, self.discard_enabled_var)
@@ -451,6 +456,7 @@ class GameSettingsPanel:
             **self.special_actions.values(),
             **self.draw_pile_settings.values(),
             **self.initial_table.values(),
+            **self.initial_discards.values(),
             **self.flipping.values(),
             "allow_reduce_score": self.reduce_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),

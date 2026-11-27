@@ -78,7 +78,8 @@ class InitialPersonalPileTests(unittest.TestCase):
         self.assertEqual(game.personal_piles,[[],[['1 of Test'],['2 of Test','3 of Test']]])
 
     def test_feature_and_parent_switches_leave_piles_empty(self):
-        for settings in (dict(enable_initial_personal_piles=False),dict(enable_personal_piles=False),dict(enable_table=False)):
+        for settings in (dict(enable_initial_personal_piles=False),dict(enable_personal_piles=False),dict(enable_table=False),
+                         dict(initial_personal_piles=[dict(owner=0,pile=0,count=0,source='missing')])):
             game=self.game(**settings)
             game.start(6)
             self.assertFalse(any(pile for group in game.personal_piles for pile in group))

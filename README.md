@@ -1061,3 +1061,26 @@ CLI uses `--initial-table-cards COUNT SOURCE`, for example:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --initial-table-cards 1 main
 ```
+
+
+Initial shared discard cards
+----------------------------
+In **Game Settings → Discard pile → Initial discard cards**, enable **Fill shared
+discard piles at game start**. Set a starting count and shared draw source for
+each discard pile. Zero leaves it empty. Main and additional shared draw piles
+are supported; player-owned sources are rejected. The feature is inactive while
+discard piles are disabled, independently of the table switch.
+
+This is the last preparation step, after hands, personal piles and table cards.
+Discard piles are filled in pile-number order; the last dealt card is on top.
+All initial destinations share one capacity check before any shuffle or dealing.
+**Check deck** reads these unsaved controls. Presets, saves and restart keep the
+configuration. Loading preserves the live discards, and Undo restores their
+previous contents. Old saves default to no initial discard setup.
+
+CLI accepts repeated `--initial-discard-pile PILE COUNT SOURCE`, with pile numbers
+starting at 1. Use `--shared-discards` to create more destination piles:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --initial-discard-pile 1 1 main
+```
