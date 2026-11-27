@@ -299,6 +299,8 @@ def main(argv=None):
     parser.add_argument("--initial-personal-pile", nargs=4, action="append", default=[],
                         metavar=("PLAYER", "PILE", "COUNT", "SOURCE"),
                         help="Fill a personal pile after initial hands; player/pile numbers start at 1. Repeat as needed.")
+    parser.add_argument("--initial-table-cards", nargs=2, metavar=("COUNT", "SOURCE"),
+                        help="Place face-up cards from a shared draw source after initial hands and personal piles")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -354,6 +356,9 @@ def main(argv=None):
                 "enable_personal_piles": bool(initial_personal) or args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
                 "enable_initial_personal_piles": bool(initial_personal),
                 "initial_personal_piles": initial_personal,
+                "enable_initial_table_cards": args.initial_table_cards is not None,
+                "initial_table_card_count": int(args.initial_table_cards[0]) if args.initial_table_cards else 0,
+                "initial_table_source": args.initial_table_cards[1] if args.initial_table_cards else "main",
                 "allow_discard_whole_personal_pile": args.discard_whole_personal_pile,
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "personal_pile_count": max([2 if args.transfer_personal_piles else 1] + [entry["pile"] + 1 for entry in initial_personal]),

@@ -68,14 +68,23 @@ def starting_card_requirement(game, hand_size):
     demand = {}
     requests = [(player, source, hand_size) for player, source in enumerate(sources)]
     requests.extend((entry["owner"], entry["source"], entry["count"]) for entry in personal if entry["count"])
+    from .initialtable import initial_table_count, initial_table_positions
+    table_count = initial_table_count(game)
+    if table_count:
+        requests.append((None, game.initial_table_source, table_count))
     for player, source, count in requests:
         if source != "main":
             if source not in entries:
                 raise ValueError(f"Unknown starting card source: {source}")
+            if player is None and entries[source]["owner"] is not None:
+                raise ValueError("Initial shared table cards require a shared draw pile.")
             if entries[source]["owner"] not in (None, player):
                 raise ValueError("Players may only start from shared or their own draw piles.")
         demand[source] = demand.get(source, 0) + count
     for source, count in demand.items():
         if source != "main" and count > entries[source]["count"]:
             raise ValueError(f"Draw pile {source} cannot supply all requested starting cards.")
-    return total + demand.get("main", 0)
+    required = total + demand.get("main", 0)
+    if required <= len(game.deck.flat_deck):
+        initial_table_positions(game)
+    return required

@@ -1039,3 +1039,25 @@ piles per player for the chosen indexes. For example:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --initial-personal-pile 1 1 4 main --initial-personal-pile 2 1 4 main
 ```
+
+
+Initial shared table cards
+--------------------------
+In **Game Settings → Table → Table settings → Initial table cards**, enable
+**Place face-up cards at game start**, set a count and choose a shared draw source.
+Main and additional shared piles are supported; player-owned draw piles cannot
+supply initial shared table cards. Zero places no cards. Disabling the table
+also disables this initial placement without erasing the configuration.
+
+Cards are placed after starting hands and personal piles, using the same automatic
+positions as normal plays. Placement follows the existing table limits and the
+player-row layout when enabled. All cards are face up and marked as **Setup**.
+Combined source demand and available positions are checked before any shuffle or
+deal. **Check deck** includes both checks. Presets, saves, Undo and restart retain
+this setup; loading a save preserves the live table rather than dealing again.
+
+CLI uses `--initial-table-cards COUNT SOURCE`, for example:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --initial-table-cards 1 main
+```

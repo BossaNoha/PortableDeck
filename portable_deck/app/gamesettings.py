@@ -12,6 +12,7 @@ from .playerleavingsettings import PlayerLeavingSettings
 from .specialactionssettings import SpecialActionsSettings
 from .flippingsettings import FlippingSettings
 from .drawpilesettings import DrawPileSettings
+from .initialtablesettings import InitialTableSettings
 
 
 class GameSettingsPanel:
@@ -173,6 +174,7 @@ class GameSettingsPanel:
         self.table_actions_section = CollapsibleSection(self.table_options, "Table actions", self.category_changed)
         self.table_actions_section.pack(fill="x", pady=(4, 0))
         table = self.table_settings_section.content
+        self.initial_table = InitialTableSettings(table, self.settings, self.category_changed)
         tk.Checkbutton(table, text="Limit table rows and columns", variable=self.table_limits_var,
                        command=self.update_feature_controls).pack(anchor="w")
         self.table_dimensions = tk.Frame(table)
@@ -310,6 +312,10 @@ class GameSettingsPanel:
              if row["owner"].get() in ("Shared", f"Player {owner + 1}")]
             if self.draw_pile_settings.enabled.get() else [])
 
+        self.initial_table.source_options = lambda: ["main"] + (
+            [row["id"].get() for row in self.draw_pile_settings.rows if row["owner"].get() == "Shared"]
+            if self.draw_pile_settings.enabled.get() else [])
+
         special = section("Special actions")
         self.special_actions = SpecialActionsSettings(special, self.settings, self.discard_enabled_var)
 
@@ -444,6 +450,7 @@ class GameSettingsPanel:
             **self.player_leaving.values(),
             **self.special_actions.values(),
             **self.draw_pile_settings.values(),
+            **self.initial_table.values(),
             **self.flipping.values(),
             "allow_reduce_score": self.reduce_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),

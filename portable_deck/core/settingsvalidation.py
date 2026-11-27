@@ -155,6 +155,11 @@ def validate_settings_and_game(values):
             settings["enable_initial_personal_piles"], settings["initial_personal_piles"], counts)
     except ValueError as error:
         invalid(str(error), "initial_personal_piles")
+    from .initialtable import validate_initial_table
+    try:
+        validate_initial_table(settings["enable_initial_table_cards"], settings["initial_table_card_count"], settings["initial_table_source"])
+    except ValueError as error:
+        invalid(str(error), "enable_initial_table_cards", "initial_table_card_count", "initial_table_source")
     args = {key: value for key, value in settings.items() if key in params}
     args.update(deck_path=resolve_deck_path(settings["deck_path"]),
                 player_names=settings["player_names"] if settings["use_custom_player_names"] else None,
@@ -173,9 +178,9 @@ def validate_settings_and_game(values):
     try:
         required = starting_card_requirement(game, settings["cards_per_player"])
     except ValueError as error:
-        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles")
+        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles", "enable_initial_table_cards", "initial_table_card_count", "initial_table_source")
     if required > len(game.deck.flat_deck):
-        invalid("Not enough cards for starting hands and configured piles.", "draw_pile_setup", "cards_per_player", "initial_personal_piles")
+        invalid("Not enough cards for starting hands and configured piles.", "draw_pile_setup", "cards_per_player", "initial_personal_piles", "initial_table_card_count")
     return settings, game
 
 

@@ -73,6 +73,9 @@ def export_session(game):
         "initial_hand_sources": game.initial_hand_sources,
         "enable_initial_personal_piles": game.enable_initial_personal_piles,
         "initial_personal_piles": game.initial_personal_piles,
+        "enable_initial_table_cards": game.enable_initial_table_cards,
+        "initial_table_card_count": game.initial_table_card_count,
+        "initial_table_source": game.initial_table_source,
         "enable_linked_recycling": game.enable_linked_recycling,
         "draw_pile_recycling": game.draw_pile_recycling,
         "draw_pile_setup": game.draw_pile_setup,
@@ -290,6 +293,11 @@ def restore_session(game_class, state):
                    or any(not isinstance(pile, list) or any(not isinstance(card, str) for card in pile)
                           for pile in group) for owner, group in enumerate(game.personal_piles))):
         raise ValueError("Saved personal piles do not match the player and pile counts.")
+    from .initialtable import validate_initial_table
+    game.enable_initial_table_cards = state.get("enable_initial_table_cards", False)
+    game.initial_table_card_count = state.get("initial_table_card_count", 0)
+    game.initial_table_source = state.get("initial_table_source", "main")
+    validate_initial_table(game.enable_initial_table_cards, game.initial_table_card_count, game.initial_table_source)
     game.initialize_roles_teams(state.get("enable_roles_teams", False), state.get("enable_dealer", False),
                                 state.get("enable_teams", False), state.get("team_count", 1),
                                 state.get("team_names", []), state.get("player_teams"), state.get("dealer_players"))
