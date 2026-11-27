@@ -37,6 +37,67 @@ class DeckCheckTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             create_game(values)
 
+    def test_configured_capacity_agrees_with_start_and_does_not_shuffle(self):
+        independent = dict(id="own", name="Own", owner=None, count=8, mode="independent",
+                           definition={"types": ["Other"], "cards": [list(range(8))]})
+        split = dict(id="split", name="Split", owner=None, count=3)
+        cases = [
+            (dict(enable_draw_pile_setup=True, draw_pile_setup=[independent],
+                  deal_starting_hands_from_piles=True, initial_hand_sources=["own", "own"]), 3, 0, True),
+            (dict(enable_draw_pile_setup=True, draw_pile_setup=[split]), 1, 5, False),
+            (dict(enable_draw_pile_setup=True, draw_pile_setup=[split, independent],
+                  deal_starting_hands_from_piles=True, initial_hand_sources=["own", "main"]), 1, 4, True),
+            (dict(enable_draw_pile_setup=True, draw_pile_setup=[split],
+                  deal_starting_hands_from_piles=True, initial_hand_sources=["split", "main"]), 2, 5, False),
+            (dict(enable_draw_pile_setup=False, draw_pile_setup=[split, independent]), 2, 4, True),
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.deck(folder)
+            for settings, hand, required, sufficient in cases:
+                with self.subTest(settings=settings), patch("portable_deck.core.drawpile.DrawPile.shuffle", side_effect=AssertionError("Check shuffled")):
+                    before = json.dumps(settings, sort_keys=True)
+                    result = check_deck(path, 2, hand, settings)
+                    self.assertEqual((result.available, result.required, result.sufficient), (4, required, sufficient))
+                    self.assertEqual(json.dumps(settings, sort_keys=True), before)
+                values = dict(deck_path=str(path), num_players=2, cards_per_player=hand, **settings)
+                if sufficient:
+                    self.assertEqual([len(p.hand) for p in create_game(values).players], [hand, hand])
+                else:
+                    with self.assertRaises(ValueError): create_game(values)
+
+    def test_invalid_hand_sources_and_shared_demand_fail_check_and_start(self):
+        split = dict(id="split", name="Split", owner=None, count=3)
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.deck(folder)
+            for entries, sources in (([split], ["split", "split"]),
+                                     ([split], ["unknown", "main"]),
+                                     ([dict(split, owner=1)], ["split", "main"]),
+                                     ([split], ["main"])):
+                settings = dict(enable_draw_pile_setup=True, draw_pile_setup=entries,
+                                deal_starting_hands_from_piles=True, initial_hand_sources=sources)
+                with self.subTest(settings=settings):
+                    with self.assertRaises(ValueError): check_deck(path, 2, 2, settings)
+                    with self.assertRaises(ValueError):
+                        create_game(dict(deck_path=str(path), num_players=2, cards_per_player=2, **settings))
+
+    def test_gui_check_reads_unsaved_pile_settings(self):
+        variable = lambda value: Mock(get=Mock(return_value=str(value)))
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.deck(folder)
+            panel = Mock()
+            panel.values.return_value = dict(enable_draw_pile_setup=True,
+                draw_pile_setup=[dict(id="own", name="Own", owner=None, count=8, mode="independent",
+                                     definition={"types": ["Other"], "cards": [list(range(8))]})],
+                deal_starting_hands_from_piles=True, initial_hand_sources=["own", "own"])
+            with patch("portable_deck.app.settingswindow.messagebox.showinfo") as info:
+                SettingsWindow.check_deck(Mock(root=None), variable(path), variable(2), variable(3), panel)
+                panel.values.assert_called_once()
+                self.assertIn("requires 0 from main", info.call_args.args[1])
+            panel.values.side_effect = ValueError("Choose a card set")
+            with patch("portable_deck.app.settingswindow.messagebox.showerror") as error:
+                SettingsWindow.check_deck(Mock(root=None), variable(path), variable(2), variable(3), panel)
+                self.assertIn("Choose a card set", error.call_args.args[1])
+
     def test_invalid_counts_paths_and_decks_are_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             path = self.deck(folder)

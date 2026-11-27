@@ -1009,3 +1009,10 @@ For example, both players can start from a separate complete set:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --independent-draw-pile reserve "Reserve deck" shared decks/demodeck.json --initial-hand-source reserve --initial-hand-source reserve
 ```
+
+
+**Check deck** uses the current, unsaved **Draw piles** controls as well as player
+and starting-hand counts. It checks combined demand on shared sources, ownership,
+and independent-set capacity before any shuffle or dealing. The result reports
+how many cards are needed from main, including split piles. Independent sets
+supply their own cards. Checking does not save settings or start a game.

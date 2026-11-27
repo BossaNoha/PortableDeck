@@ -2,13 +2,23 @@
 import os
 
 from ..core.deck import Deck
-from ..core.deckcapacity import deck_capacity, validate_deal_counts
+from ..core.deckcapacity import DeckCapacity, deck_capacity, validate_deal_counts
+from ..core.game import Game
+from ..core.drawpilesetup import starting_card_requirement
 from .settings import resolve_deck_path
 
 
-def check_deck(path, players, cards_per_player):
+def check_deck(path, players, cards_per_player, pile_settings=None):
+    """Check main capacity and all configured hand sources without starting a game."""
     validate_deal_counts(players, cards_per_player)
     path = os.fspath(path).strip()
     if not path:
         raise ValueError("Choose a deck file first.")
-    return deck_capacity(Deck(resolve_deck_path(path)), players, cards_per_player)
+    deck = Deck(resolve_deck_path(path))
+    if pile_settings is None:
+        return deck_capacity(deck, players, cards_per_player)
+    keys = ("enable_draw_pile_setup", "draw_pile_setup",
+            "deal_starting_hands_from_piles", "initial_hand_sources")
+    game = Game(players, deck, **{key: pile_settings[key] for key in keys if key in pile_settings})
+    required = starting_card_requirement(game, cards_per_player)
+    return DeckCapacity(players, cards_per_player, len(deck.flat_deck), required)

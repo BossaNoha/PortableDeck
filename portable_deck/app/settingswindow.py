@@ -67,7 +67,7 @@ class SettingsWindow:
             tk.Button(
                 deck_buttons,
                 text="Check deck",
-                command=lambda: self.check_deck(deck_var, players_var, cards_var),
+                command=lambda: self.check_deck(deck_var, players_var, cards_var, game_settings.draw_pile_settings),
             ),
             "Validate the deck format and check whether it has enough cards for this setup.",
         ).pack(side="left", padx=(0, 6))
@@ -294,7 +294,7 @@ class SettingsWindow:
         resolved = resolve_deck_path(path) if path else ""
         show_deck_preview(self.root, resolved)
 
-    def check_deck(self, deck_var, players_var, cards_var):
+    def check_deck(self, deck_var, players_var, cards_var, pile_panel=None):
         deck_path = deck_var.get().strip()
         if not deck_path:
             messagebox.showerror("Deck check failed", "Choose a deck file first.", parent=self.root)
@@ -302,7 +302,8 @@ class SettingsWindow:
         try:
             players = int(players_var.get())
             cards_per_player = int(cards_var.get())
-            capacity = check_deck(deck_path, players, cards_per_player)
+            capacity = check_deck(deck_path, players, cards_per_player,
+                                  pile_panel.values() if pile_panel is not None else None)
         except (OSError, ValueError, TypeError) as error:
             messagebox.showerror("Deck check failed", str(error), parent=self.root)
             return
@@ -310,15 +311,15 @@ class SettingsWindow:
         if not capacity.sufficient:
             messagebox.showwarning(
                 "Deck is too small",
-                f"This setup needs {required} cards ({players} players × {cards_per_player}), "
-                f"but the deck contains {available}.",
+                f"Starting hands and configured draw piles require {required} cards from main, "
+                f"but main contains {available}.",
                 parent=self.root,
             )
             return
         messagebox.showinfo(
             "Deck is valid",
-            f"Deck format is valid and contains {available} cards. "
-            f"This setup needs {required}.",
+            f"Main contains {available} cards; this setup requires {required} from main. "
+            "Configured draw piles and starting hand sources are valid.",
             parent=self.root,
         )
 
