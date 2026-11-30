@@ -275,6 +275,9 @@ class GameGUIBuilder:
                 command=self.request_current_point,
             )
             self.point_button.pack(side="left", padx=5)
+            if self.game.allow_custom_score_changes:
+                self.change_score_button = tk.Button(self.turn_actions_frame, text="Change score…", command=self.change_current_score)
+                self.change_score_button.pack(side="left", padx=5)
             if self.game.allow_reduce_score:
                 self.reduce_score_button = tk.Button(self.turn_actions_frame, text="Reduce score", command=self.reduce_current_score)
                 self.reduce_score_button.pack(side="left", padx=5)

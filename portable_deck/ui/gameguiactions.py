@@ -1,6 +1,6 @@
 """Turn flow, confirmations, undo, and session exit controls for GameGUI."""
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, simpledialog
 from .cardactions import request_point, end_turn
 from ..core.selectionsnapshot import build_selection_snapshot
 from ..core.playersessionview import build_player_session_view
@@ -417,6 +417,27 @@ class GameGUIActions:
             return result
         return self.run_action(action)
 
+    def change_current_score(self):
+        from ..core.actionavailability import action_availability
+        available = action_availability(self.game, "change_score")
+        if not available.allowed:
+            messagebox.showwarning("Cannot change score", available.reason, parent=self.root)
+            return
+        snapshot = build_selection_snapshot(self.game)
+        delta = simpledialog.askinteger(
+            "Change score", "Score change (for example +120 or -30; zero is not a change):",
+            parent=self.root, initialvalue=1, minvalue=None if self.game.allow_reduce_score else 1)
+        if delta is None:
+            return
+        current = build_selection_snapshot(self.game)
+        if (current.session, current.owner) != (snapshot.session, snapshot.owner):
+            messagebox.showwarning("Turn changed", "Reopen the score dialog for the current player.", parent=self.root)
+            return
+        result = self.run_action(lambda: self.session.execute("change_score", delta=delta))
+        if not result.success:
+            messagebox.showwarning("Cannot change score", result.message, parent=self.root)
+        return result
+
     def reduce_current_score(self):
         def action():
             result = self.session.execute("reduce_score")
@@ -429,7 +450,7 @@ class GameGUIActions:
 
     def update_point_button(self):
         from .actionavailability import refresh_action_availability
-        refresh_action_availability(self, {"request_point", "reduce_score"})
+        refresh_action_availability(self, {"request_point", "reduce_score", "change_score"})
 
     def update_leave_button(self):
         from .actionavailability import refresh_action_availability
@@ -569,6 +590,8 @@ class GameGUIActions:
             buttons.append(self.point_button)
         if hasattr(self, "reduce_score_button"):
             buttons.append(self.reduce_score_button)
+        if hasattr(self, "change_score_button"):
+            buttons.append(self.change_score_button)
         if hasattr(self, "leave_session_button"):
             buttons.append(self.leave_session_button)
         return buttons

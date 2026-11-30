@@ -26,6 +26,7 @@ class GameSettingsPanel:
         self.reset_chips_var = tk.BooleanVar(value=settings.get("reset_chip_accounts_on_restart", True))
         self.shared_chips_var = tk.BooleanVar(value=settings.get("share_team_chips", False))
         self.reduce_score_var = tk.BooleanVar(value=settings.get("allow_reduce_score", False))
+        self.custom_score_var = tk.BooleanVar(value=settings.get("allow_custom_score_changes", False))
         self.shared_score_var = tk.BooleanVar(value=settings.get("share_team_score", False))
         self.team_score_var = tk.BooleanVar(value=settings.get("enable_team_score", False))
         self.player_name = player_name
@@ -135,6 +136,8 @@ class GameSettingsPanel:
 
         self.reduce_score_check = tk.Checkbutton(scoring, text="Enable Reduce score", variable=self.reduce_score_var)
         self.reduce_score_check.pack(anchor="w")
+        self.custom_score_check = tk.Checkbutton(scoring, text="Allow custom score changes", variable=self.custom_score_var)
+        self.custom_score_check.pack(anchor="w")
         self.shared_score_check = tk.Checkbutton(scoring, text="Shared score within team", variable=self.shared_score_var)
         self.shared_score_check.pack(anchor="w")
         self.team_score_check = tk.Checkbutton(scoring, text="Score for team", variable=self.team_score_var)
@@ -422,6 +425,7 @@ class GameSettingsPanel:
     def update_confirmation_control(self, *_):
         self.confirmation_check.config(state="normal" if self.score_var.get() else "disabled")
         self.reduce_score_check.config(state="normal" if self.score_var.get() else "disabled")
+        self.custom_score_check.config(state="normal" if self.score_var.get() else "disabled")
 
     def update_discard_draw_controls(self):
         self.discard_draw_mode_menu.config(
@@ -470,6 +474,7 @@ class GameSettingsPanel:
             **self.starting_player.values(),
             **self.flipping.values(),
             "allow_reduce_score": self.reduce_score_var.get(),
+            "allow_custom_score_changes": self.custom_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),
             "share_team_score": self.shared_score_var.get(),
             "enable_team_score": self.team_score_var.get(),

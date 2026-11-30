@@ -9,10 +9,17 @@ class GameScoringActions:
             return False, "Reducing score is disabled."
         return self.request_point(delta=-1)
 
+    def request_score_change(self, delta):
+        if not self.allow_custom_score_changes:
+            return False, "Custom score changes are disabled."
+        return self.request_point(delta)
+
     def request_point(self, delta=1):
-        if not isinstance(delta, int) or isinstance(delta, bool) or delta not in (-1, 1):
-            raise ActionValidationError("invalid_score_change", "Score changes must be the integer -1 or 1.")
-        if delta == -1 and not self.allow_reduce_score:
+        if type(delta) is not int or delta == 0:
+            raise ActionValidationError("invalid_score_change", "Choose a nonzero whole-number score change.")
+        if delta not in (-1, 1) and not self.allow_custom_score_changes:
+            raise ActionValidationError("invalid_score_change", "Enable custom score changes to use values other than -1 or 1.")
+        if delta < 0 and not self.allow_reduce_score:
             return False, "Reducing score is disabled."
         if not self.score_enabled:
             return False, "Point scoring is disabled."
@@ -23,14 +30,14 @@ class GameScoringActions:
         if not self.require_point_confirmation:
             player_name = self.players[requester].name
             self.award_point(requester, delta)
-            self.log_action(player_name, "point_awarded" if delta == 1 else "score_reduced")
+            self.log_action(player_name, "point_awarded" if delta > 0 else "score_reduced", delta=delta)
             return True, f"{player_name} had their score changed by {delta:+d}."
 
         other_players = [index for index in self.active_player_indices() if index != requester]
         if not other_players:
             player_name = self.players[requester].name
             self.award_point(requester, delta)
-            self.log_action(player_name, "point_awarded" if delta == 1 else "score_reduced")
+            self.log_action(player_name, "point_awarded" if delta > 0 else "score_reduced", delta=delta)
             return True, f"{player_name} had their score changed by {delta:+d} (no other players to confirm)."
 
         self.pending_point_request = {"requester": requester, "confirmed_by": [], "delta": delta}
@@ -63,7 +70,7 @@ class GameScoringActions:
         other_players = [index for index in self.active_player_indices() if index != request["requester"]]
         if all(index in request["confirmed_by"] for index in other_players):
             self.award_point(request["requester"], delta)
-            self.log_action(requester_name, "point_awarded" if delta == 1 else "score_reduced")
+            self.log_action(requester_name, "point_awarded" if delta > 0 else "score_reduced", delta=delta)
             self.pending_point_request = None
             return True, f"All players approved. {requester_name} had their score changed by {delta:+d}."
         return True, f"{voter_name} approved the request. The remaining players will be asked on their turns."

@@ -26,7 +26,7 @@ class ActionAvailability:
 ACTIONS = frozenset((
     "discard_table_cards", "take_table_cards", "discard_cards", "play_cards", "reverse_turn_order", "draw_card", "discard_card", "play_card", "play_face_down", "play_personal_pile", "take_personal_pile", "swap_table_card",
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
-    "flip_table_card", "move_table_card", "request_point", "reduce_score",
+    "flip_table_card", "move_table_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
     "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
@@ -74,6 +74,7 @@ def _evaluate_availability(g, action, context):
         "flip_table_card": g.can_flip_table_cards(),
         "move_table_card": g.enable_table and g.allow_move_cards_on_table,
         "request_point": g.score_enabled,
+        "change_score": g.score_enabled and g.allow_custom_score_changes,
         "reduce_score": g.score_enabled and g.allow_reduce_score,
         "draw_from_discard": g.enable_discard_pile and g.allow_draw_from_discard,
         "recycle_discard": g.enable_discard_pile and g.allow_recycle_discard_to_deck,
@@ -139,7 +140,7 @@ def _evaluate_availability(g, action, context):
                 return ActionAvailability(False, "You cannot access this personal pile.", "access_denied")
             if action == "take_personal_pile" and not g.personal_piles[owner][pile]:
                 return ActionAvailability(False, "This personal pile is empty.", "empty_pile")
-    if action in {"request_point", "reduce_score"} and g.pending_point_request:
+    if action in {"request_point", "reduce_score", "change_score"} and g.pending_point_request:
         return ActionAvailability(False, "Wait for the other players to confirm the previous score change.", "score_approval_pending")
     if action in {"play_chips", "take_pot"} and g.pending_pot_withdrawal:
         return ActionAvailability(False, "Wait for the pending pot withdrawal to be approved.", "pot_approval_pending")

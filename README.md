@@ -1202,3 +1202,30 @@ CLI repeats `--keep-top-discard DRAW_ID` alongside an existing
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --recycle-from main shared 1 --keep-top-discard main --auto-refill main
 ```
+
+
+Custom score changes
+--------------------
+Enable **Game Settings → Scoring → Allow custom score changes** together with
+score counters to add **Change score…** to the game's score controls (or the
+**Score** menu in contextual layout). Enter a signed nonzero integer, for example
+`+120` or `-30`. Negative changes also require **Enable Reduce score**. Existing
+**Request Point** (+1) and **Reduce score** (-1) remain available as before.
+
+The change applies to the current player's normal score account, including the
+existing shared-team and team-counter behavior. With approval enabled, the exact
+amount is shown to the other active players, and is applied only after all of
+them approve. Rejection leaves scores unchanged. Logs record the actual amount;
+Undo, thresholds, presets, saves and restart use the same scoring flow. A saved
+pending request resumes with its original amount. Old saves default to custom
+score changes disabled. No amount is applied when the input dialog is cancelled.
+
+CLI enables `score DELTA` with `--custom-score-changes`; add
+`--allow-score-reduction` for negative values and `--confirmations` if approval
+is required:
+
+```sh
+python -m portable_deck.cli --players 3 --custom-score-changes --allow-score-reduction
+```
+
+Then use `score +120` or `score -30`. The existing `point` command still adds one.

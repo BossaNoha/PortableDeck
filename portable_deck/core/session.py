@@ -180,6 +180,7 @@ class SessionController:
             "play_chips": lambda: g.play_chips(parameters["amount"]),
             "take_pot": lambda: g.request_pot_withdrawal(parameters["player_index"]),
             "request_point": lambda: g.request_point(),
+            "change_score": lambda: g.request_score_change(parameters.get("delta")),
             "reduce_score": lambda: g.reduce_score(),
             "leave_session": lambda: g.leave_session(),
             "play_personal_pile": lambda: g.play_to_personal_pile(card + 1, parameters["owner"], parameters["pile_index"]),
@@ -208,7 +209,7 @@ class SessionController:
                     if error:
                         raise error
                 raw = handlers[action]()
-                if action in {"play_chips", "take_pot", "request_point", "reduce_score", "leave_session", "return_player", "confirm_point", "confirm_pot"}:
+                if action in {"play_chips", "take_pot", "request_point", "reduce_score", "change_score", "leave_session", "return_player", "confirm_point", "confirm_pot"}:
                     success, message = raw
                 else:
                     success = raw is not None and raw is not False

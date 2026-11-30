@@ -31,6 +31,7 @@ def export_session(game):
         "enable_score_warning": game.enable_score_warning, "score_warning": game.score_warning,
         "score_alerts_seen": game.score_alerts_seen,
         "allow_reduce_score": game.allow_reduce_score,
+        "allow_custom_score_changes": game.allow_custom_score_changes,
         "configuration_info": game.configuration_info,
         "enable_cards_visibility": game.enable_cards_visibility,
         "cards_visibility": game.cards_visibility,
@@ -231,6 +232,9 @@ def restore_session(game_class, state):
     game.cards_drawn_this_turn = state["cards_drawn_this_turn"]
     game.cards_per_player = state.get("cards_per_player")
     game.allow_reduce_score = state.get("allow_reduce_score", False)
+    game.allow_custom_score_changes = state.get("allow_custom_score_changes", False)
+    if type(game.allow_custom_score_changes) is not bool:
+        raise ValueError("Saved allow_custom_score_changes must be true or false")
     game.score_enabled = state.get("score_enabled", False)
     game.require_point_confirmation = state.get("require_point_confirmation", False)
     game.scores = state.get("scores", [0 for _ in game.players])

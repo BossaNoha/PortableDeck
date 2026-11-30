@@ -80,7 +80,8 @@ def build_rules_overview(game):
         ])
     add("turn_order", "Turn order", bool(turn_rules), turn_rules)
 
-    scoring = flags((("allow_reduce_score", "Reduce score"),
+    scoring = flags((("allow_custom_score_changes", "Custom whole-number score changes"),
+                     ("allow_reduce_score", "Reduce score"),
         ("require_point_confirmation", "Other players approve score changes"),
         ("share_team_score", "Shared score within team"), ("enable_team_score", "Separate team score")))
     if g.enable_target_score:

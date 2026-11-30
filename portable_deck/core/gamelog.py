@@ -29,7 +29,7 @@ def format_game_event(event):
     if action == "point_requested":
         return f"{player} requested a score change of {event.get('delta', 1):+d}."
     if action in {"point_awarded", "score_reduced"}:
-        return f"{player} had their score changed by {1 if action == 'point_awarded' else -1:+d}."
+        return f"{player} had their score changed by {event.get('delta', 1 if action == 'point_awarded' else -1):+d}."
     if action == "discard":
         return f"{player} discarded {card} to {event.get('destination', 'the discard pile')}."
     messages = {
