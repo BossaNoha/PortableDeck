@@ -314,6 +314,8 @@ class GameGUIActions:
 
 
     def refresh_session_panels(self):
+        if hasattr(self, "peek_ui"):
+            self.peek_ui.close()
         self.selection.synchronize(build_selection_snapshot(self.game))
         view = build_player_session_view(self.game, self.game.current_player_index,
                                          hand_index=self.selection.hand_index)
@@ -327,6 +329,8 @@ class GameGUIActions:
         self.chip_bank_ui.update_action_buttons()
 
     def run_action(self, action, *args):
+        if hasattr(self, "peek_ui"):
+            self.peek_ui.close()
         self.selection.synchronize(build_selection_snapshot(self.game))
         depth = getattr(self, "_action_depth", 0)
         self._action_depth = depth + 1
@@ -534,6 +538,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "peek_ui"):
+            self.peek_ui.close()
         self.update_leave_button()
         self.selection.table_index = None
         self.selection.target_position = None
@@ -575,6 +581,8 @@ class GameGUIActions:
 
     def _turn_action_buttons(self):
         buttons = [self.draw_button, self.discard_button, self.play_button, self.next_button]
+        if hasattr(self, "peek_draw_button"):
+            buttons.append(self.peek_draw_button)
         if hasattr(self, "shared_offer_button"):
             buttons.append(self.shared_offer_button)
         if hasattr(self, "deal_cards_button"):

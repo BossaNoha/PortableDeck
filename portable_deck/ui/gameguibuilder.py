@@ -8,6 +8,7 @@ from .personalpilesui import PersonalPilesUI
 from .interactionsui import InteractionsUI
 from .handsvisibilityui import show_visible_hands
 from .specialactionsui import SpecialActionsUI
+from .drawpeekui import DrawPeekUI
 from .rulesoverview import show_rules_overview
 from .contextactions import ContextActions
 from .cardcontextmenu import show_card_menu
@@ -314,6 +315,10 @@ class GameGUIBuilder:
 
         if self.game.enable_special_actions:
             self.special_actions_ui = SpecialActionsUI(self)
+            if self.game.allow_peek_draw_pile:
+                self.peek_ui = DrawPeekUI(self)
+                self.peek_draw_button = tk.Button(self.card_actions_frame, text="Peek at draw cards…", command=self.peek_ui.show)
+                self.peek_draw_button.pack(side="left", padx=5)
             if self.game.allow_shared_offer:
                 self.shared_offer_button = tk.Button(self.card_actions_frame, text="Open shared offer", command=self.start_shared_offer)
                 self.shared_offer_button.pack(side="left", padx=5)

@@ -150,6 +150,8 @@ def build_rules_overview(game):
     add("interactions", "Player interactions", g.enable_interactions,
         [RuleEntry(key, label) for key, label in INTERACTIONS.items() if g.interaction_allowed(key)])
     special = []
+    if g.allow_peek_draw_pile:
+        special.append(RuleEntry("peek_draw_pile", "Private peek at top draw cards"))
     if g.allow_shared_offer:
         special.append(RuleEntry("shared_offer", "Reveal a shared offer; each active player chooses one card"))
     if g.allow_deal_cards:

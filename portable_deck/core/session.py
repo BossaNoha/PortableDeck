@@ -143,6 +143,13 @@ class SessionController:
             available = action_availability(g, action, context)
             if not available.allowed:
                 return ActionResult(False, message=available.reason, code=available.code or "action_unavailable")
+        if action == "peek_draw_pile":
+            from .drawpeek import _peek_after_validation
+            try:
+                view = _peek_after_validation(g, parameters.get("count"), context.draw_pile_id)
+            except ActionValidationError as error:
+                return ActionResult(False, message=str(error), code=error.code)
+            return ActionResult(True, value=view, message="Private draw-pile preview ready.")
         from .sharedoffer import start_shared_offer, choose_shared_offer
         handlers = {
             "start_shared_offer": lambda: start_shared_offer(g, context.draw_pile_id),

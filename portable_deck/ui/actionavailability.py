@@ -3,6 +3,7 @@ from ..core.actionavailability import ActionContext, action_availability
 
 BUTTON_ACTIONS = {'draw_button': 'draw_card',
  'shared_offer_button': 'start_shared_offer',
+ 'peek_draw_button': 'peek_draw_pile',
  'deal_cards_button': 'deal_cards',
  'discard_whole_pile_button': 'discard_whole_personal_pile',
  'take_whole_pile_button': 'take_whole_personal_pile',

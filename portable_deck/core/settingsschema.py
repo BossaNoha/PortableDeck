@@ -46,6 +46,7 @@ DEFAULT_SETTINGS = {
     "allow_reduce_score": False,
     "allow_custom_score_changes": False,
     "allow_hand_reordering": False,
+    "allow_peek_draw_pile": False,
     "configuration_name": "Default",
     "configuration_baseline": {},
     "enable_cards_visibility": False,

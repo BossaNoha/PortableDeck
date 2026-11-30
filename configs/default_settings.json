@@ -26,6 +26,7 @@
   "enable_score_counter": false,
   "allow_custom_score_changes": false,
   "allow_hand_reordering": false,
+  "allow_peek_draw_pile": false,
   "require_point_confirmation": false,
   "allow_take_from_table": false,
   "allow_move_table_card_to_discard": false,

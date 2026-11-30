@@ -1256,3 +1256,35 @@ python -m portable_deck.cli --players 2 --hand 5 --reorder-hand
 ```
 
 For example, `move-hand 1 3` changes `[A, B, C, D]` to `[B, C, A, D]`.
+
+
+Private peek at top draw cards
+-----------------------------
+Enable **Game Settings → Special actions → Allow private peek at top draw cards**
+with special actions enabled. Select an accessible **Draw source**, then choose
+**Peek at draw cards…** (also in the contextual **Special actions** menu). Enter
+how many cards to view. A modal private preview shows the actual remaining cards,
+top first, without drawing, reordering, shuffling or recycling. Main, shared and
+the current player's owned piles are supported; other players' piles are denied.
+Requests exceeding the remaining count are rejected rather than partially shown.
+
+The preview is available only to the active player, outside pending confirmations
+and shared offers. GUI previews close on further actions/full refresh or turn
+handoff. Cancelling the count dialog reveals nothing. The core returns an immutable
+private result: no card identities are added to public player snapshots, logs,
+saves or Undo entries. Saves still contain the normal authoritative draw order;
+they do not store a separate peek result. Existing Undo steps and checkpoints are
+unchanged by peeking. Presets, saves and restart retain the permission; old saves
+default to peeking disabled.
+
+CLI enables `peek COUNT` with `--peek-draw-pile`. Use `source ID` to choose a named
+pile. Plain output labels the private preview; JSON output emits the cards only
+in a dedicated `private_draw_peek` response for the current client, separate from
+the ordinary result record. This local terminal output remains visible in terminal
+history, like the active player's hand. A pending hotseat handoff blocks peeking.
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --peek-draw-pile
+```
+
+Then use `peek 2` to view the two top cards without moving them.
