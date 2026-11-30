@@ -17,15 +17,18 @@ class GameTableActions(TablePlacementActions):
     def recycle_discard_into_deck(self, draw_pile_id="main"):
         from .actionavailability import ActionContext, action_availability
         from .drawpiles import resolve_draw_pile
-        from .drawrecycling import recycling_sources
+        from .drawrecycling import recycling_sources, retained_discard_count
         if not action_availability(self, "recycle_discard", ActionContext(draw_pile_id=draw_pile_id)).allowed:
             return 0
         target = resolve_draw_pile(self, draw_pile_id)
         sources = recycling_sources(self, draw_pile_id)
-        count = sum(len(pile) for _, pile in sources)
+        retained = retained_discard_count(self, draw_pile_id)
+        count = 0
         for _, pile in sources:
-            target.cards.extend(pile)
-            pile.clear()
+            movable = max(0, len(pile) - retained)
+            target.cards.extend(pile[:movable])
+            del pile[:movable]
+            count += movable
         random.shuffle(target.cards)
         self.log_action(self.players[self.current_player_index].name, "recycle_discard", count=count,
                         **({"draw_pile_id": draw_pile_id, "source": sources[0][0]} if self.enable_linked_recycling else {}))

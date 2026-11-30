@@ -11,11 +11,12 @@ def normalize_recycling(links, setup, shared_count, personal_count):
     for pile_id, link in links.items():
         if not isinstance(pile_id, str) or pile_id not in owners:
             raise ValueError("Recycling links must refer to main or a configured draw pile.")
-        if (not isinstance(link, dict) or set(link) not in ({"personal", "pile_index"}, {"personal", "pile_index", "automatic"})
+        if (not isinstance(link, dict) or not {"personal", "pile_index"} <= set(link) <= {"personal", "pile_index", "automatic", "keep_top"}
                 or type(link["personal"]) is not bool or type(link["pile_index"]) is not int):
             raise ValueError("Each recycling link needs personal and pile_index.")
-        if type(link.get("automatic", False)) is not bool:
-            raise ValueError("Automatic recycling must be true or false.")
+        for flag in ("automatic", "keep_top"):
+            if type(link.get(flag, False)) is not bool:
+                raise ValueError(f"Recycling {flag} must be true or false.")
         count = personal_count if link["personal"] else shared_count
         if not 0 <= link["pile_index"] < count:
             raise ValueError("Recycling link refers to an unavailable discard pile.")
@@ -48,11 +49,24 @@ def recycling_sources(game, pile_id="main"):
     return ((f"{name} {index + 1}", piles[index]),)
 
 
+def retained_discard_count(game, pile_id="main"):
+    link = game.draw_pile_recycling.get(pile_id, {})
+    return 1 if game.enable_linked_recycling and link.get("keep_top", False) else 0
+
+
+def recyclable_card_count(game, pile_id="main", sources=None):
+    """Count only movable cards; share the rule with availability and drawing."""
+    if sources is None:
+        sources = recycling_sources(game, pile_id)
+    retained = retained_discard_count(game, pile_id)
+    return sum(max(0, len(cards) - retained) for _, cards in sources)
+
+
 def draw_capacity(game, pile_id="main"):
     pile = resolve_draw_pile(game, pile_id)
     total = len(pile.cards)
     link = game.draw_pile_recycling.get(pile_id, {})
     if (game.enable_linked_recycling and game.enable_discard_pile
             and game.allow_recycle_discard_to_deck and link.get("automatic", False)):
-        total += sum(len(cards) for _, cards in recycling_sources(game, pile_id))
+        total += recyclable_card_count(game, pile_id)
     return total

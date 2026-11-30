@@ -61,7 +61,9 @@ class DrawPileSettings:
         tk.Spinbox(frame, from_=1, to=20, textvariable=index, width=4).pack(side="left", padx=4)
         automatic = tk.BooleanVar(value=link.get("automatic", False) if link else False)
         tk.Checkbutton(frame, text="Automatically refill when drawing", variable=automatic).pack(anchor="w")
-        return {"frame": frame, "kind": kind, "index": index, "automatic": automatic}
+        keep_top = tk.BooleanVar(value=link.get("keep_top", False) if link else False)
+        tk.Checkbutton(frame, text="Keep top discard card when recycling", variable=keep_top).pack(anchor="w")
+        return {"frame": frame, "kind": kind, "index": index, "automatic": automatic, "keep_top": keep_top}
 
     def update_owners(self, *_):
         try: count = int(self.players_var.get())
@@ -195,6 +197,8 @@ class DrawPileSettings:
                 links[pile_id] = {"personal": kind == "Personal discard", "pile_index": int(controls["index"].get()) - 1}
                 if controls["automatic"].get():
                     links[pile_id]["automatic"] = True
+                if controls["keep_top"].get():
+                    links[pile_id]["keep_top"] = True
         add_link("main", self.main_link)
         for row in self.rows:
             add_link(row["id"].get(), row["link"])

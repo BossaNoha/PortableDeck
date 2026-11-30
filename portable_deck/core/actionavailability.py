@@ -156,13 +156,13 @@ def _evaluate_availability(g, action, context):
     if action == "recycle_discard":
         if draw_pile.cards:
             return ActionAvailability(False, "The draw deck must be empty before recycling.", "deck_not_empty")
-        from .drawrecycling import recycling_sources
+        from .drawrecycling import recycling_sources, recyclable_card_count
         try:
             sources = recycling_sources(g, context.draw_pile_id)
         except ActionValidationError as error:
             return ActionAvailability(False, str(error), error.code)
-        if not any(pile for _, pile in sources):
-            return ActionAvailability(False, "There are no discarded cards to recycle.", "empty_discard")
+        if not recyclable_card_count(g, context.draw_pile_id, sources):
+            return ActionAvailability(False, "There are no recyclable discarded cards.", "empty_discard")
     if action == "clear_table" and not g.table_cards:
         return ActionAvailability(False, "The table is empty.", "empty_table")
     if action == "leave_session" and not g.can_leave_session():

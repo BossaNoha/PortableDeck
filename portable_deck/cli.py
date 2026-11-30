@@ -312,6 +312,8 @@ def main(argv=None):
                         help="Restart with the next seat after the previous starter, overriding random selection")
     parser.add_argument("--starting-player-extra-cards", type=int, default=0, metavar="COUNT",
                         help="Additional initial hand cards for the resolved starting player")
+    parser.add_argument("--keep-top-discard", action="append", default=[], metavar="DRAW_ID",
+                        help="Leave the top card in this draw pile's linked discard during recycling")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -326,6 +328,10 @@ def main(argv=None):
                 if pile_id not in links:
                     raise ValueError("--auto-refill requires a --recycle-from association.")
                 links[pile_id]["automatic"] = True
+            for pile_id in args.keep_top_discard:
+                if pile_id not in links:
+                    raise ValueError("--keep-top-discard requires a --recycle-from association.")
+                links[pile_id]["keep_top"] = True
             starting_mode = args.starting_player if args.starting_player in {"first", "random"} else "chosen"
             starting_index = CLIClient.positive(args.starting_player) - 1 if starting_mode == "chosen" else 0
             initial_discards = [{"pile": CLIClient.positive(pile) - 1, "count": int(count), "source": source}

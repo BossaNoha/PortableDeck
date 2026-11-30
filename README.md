@@ -1177,3 +1177,28 @@ CLI uses `--starting-player-extra-cards COUNT`, for example:
 ```sh
 python -m portable_deck.cli --players 3 --hand 5 --starting-player random --starting-player-extra-cards 1 --rotate-starting-player-on-restart
 ```
+
+
+Keep the top discard card during recycling
+------------------------------------------
+In **Game Settings → Draw piles**, enable linked recycling and assign a discard
+source to the desired draw pile. Enable **Keep top discard card when recycling**
+for that link. The last (top) discard remains in place; only the cards below it
+are moved and shuffled. This works for shared discards and for an owned draw
+pile's personal discard. Other discard piles are untouched.
+
+Manual recycling and **Automatically refill when drawing** use the same rule.
+A discard containing zero or one card contributes no recyclable cards, so the
+action stays unavailable and automatic draws cannot consume the retained card.
+Batch draws include only actually movable cards in their capacity check. Saves,
+presets, Undo and restart preserve the link option; older links default to moving
+the entire discard. With linked recycling disabled, the legacy main-pile behavior
+is unchanged. The retained card can still be drawn explicitly using the separate
+Draw from discard action when that action is enabled.
+
+CLI repeats `--keep-top-discard DRAW_ID` alongside an existing
+`--recycle-from DRAW_ID TYPE PILE` association, optionally with `--auto-refill`:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --recycle-from main shared 1 --keep-top-discard main --auto-refill main
+```

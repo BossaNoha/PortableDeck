@@ -52,7 +52,8 @@ def build_rules_overview(game):
     ])
     add("draw_pile_recycling", "Linked recycling", g.enable_linked_recycling, [
         RuleEntry(f"recycle_{pile_id}", pile_id,
-                  ("Owner's personal discard " if link["personal"] else "Shared discard ") + str(link["pile_index"] + 1))
+                  ("Owner's personal discard " if link["personal"] else "Shared discard ") + str(link["pile_index"] + 1)
+                  + ("; keep top discard card" if link.get("keep_top", False) else ""))
         for pile_id, link in g.draw_pile_recycling.items()
     ])
     turn_rules = []
