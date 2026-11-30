@@ -8,6 +8,7 @@ DEFAULT_SETTINGS = {
     "initial_hand_counts": [],
     "starting_player_mode": "first",
     "starting_player_index": 0,
+    "rotate_starting_player_on_restart": False,
     "enable_initial_personal_piles": False,
     "initial_personal_piles": [],
     "enable_initial_table_cards": False,

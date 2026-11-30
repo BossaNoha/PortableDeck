@@ -111,6 +111,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         initial_hand_counts=None,
         starting_player_mode="first",
         starting_player_index=0,
+        rotate_starting_player_on_restart=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -200,6 +201,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.table_cards = []
         from .startingplayer import validate_starting_player
         validate_starting_player(starting_player_mode, starting_player_index, len(self.players))
+        from .startingplayer import validate_starter_rotation
+        validate_starter_rotation(rotate_starting_player_on_restart)
+        self.rotate_starting_player_on_restart = rotate_starting_player_on_restart
         self.starting_player_mode = starting_player_mode
         self.starting_player_index = starting_player_index
         self.round_start_player_index = 0
@@ -290,12 +294,14 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             self._session_controller = SessionController(self)
         return self._session_controller
 
-    def start(self, cards_per_player=5):
+    def start(self, cards_per_player=5, *, starting_player_override=None):
         if not isinstance(cards_per_player, int) or isinstance(cards_per_player, bool) or cards_per_player < 0:
             raise ValueError("cards_per_player must be a non-negative integer")
 
         from .startingplayer import validate_starting_player
         validate_starting_player(self.starting_player_mode, self.starting_player_index, len(self.players))
+        if starting_player_override is not None:
+            validate_starting_player("chosen", starting_player_override, len(self.players))
         if self.enable_draw_pile_setup:
             from .drawpilesetup import normalize_draw_pile_setup
             self.draw_pile_setup = normalize_draw_pile_setup(self.draw_pile_setup, len(self.players))
@@ -334,7 +340,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         from .initialdiscards import populate_initial_discards
         populate_initial_discards(self)
         from .startingplayer import select_starting_player
-        self.current_player_index = select_starting_player(self)
+        self.current_player_index = select_starting_player(self, starting_player_override)
         self.round_start_player_index = self.current_player_index
         self.ensure_initial_log()
 

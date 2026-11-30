@@ -96,6 +96,7 @@ def export_session(game):
         "current_player_index": game.current_player_index,
         "starting_player_mode": game.starting_player_mode,
         "starting_player_index": game.starting_player_index,
+        "rotate_starting_player_on_restart": game.rotate_starting_player_on_restart,
         "round_start_player_index": game.round_start_player_index,
         "history": game.history,
         "game_log": game.game_log,
@@ -212,6 +213,9 @@ def restore_session(game_class, state):
     if not 0 <= game.current_player_index < len(game.players):
         raise ValueError("Saved game has an invalid current player")
     from .startingplayer import validate_starting_player
+    from .startingplayer import validate_starter_rotation
+    game.rotate_starting_player_on_restart = state.get("rotate_starting_player_on_restart", False)
+    validate_starter_rotation(game.rotate_starting_player_on_restart)
     game.starting_player_mode = state.get("starting_player_mode", "first")
     game.starting_player_index = state.get("starting_player_index", 0)
     validate_starting_player(game.starting_player_mode, game.starting_player_index, len(game.players))

@@ -8,9 +8,12 @@ def create_configured_game(parameters):
     return Game(**copy.deepcopy(parameters))
 
 
-def start_prepared_game(game, cards_per_player, configuration_info):
+def start_prepared_game(game, cards_per_player, configuration_info, *, starting_player_override=None):
     game.configuration_info = copy.deepcopy(configuration_info)
-    game.start(cards_per_player)
+    if starting_player_override is None:
+        game.start(cards_per_player)
+    else:
+        game.start(cards_per_player, starting_player_override=starting_player_override)
     return game
 
 
@@ -25,7 +28,9 @@ def restart_game(game, keep_scores=False):
     if not game.reset_chip_accounts_on_restart:
         restarted.chip_balances = game.chip_balances.copy()
         restarted.chip_pot = game.chip_pot
-    start_prepared_game(restarted, game.cards_per_player, game.configuration_info)
+    from .startingplayer import restart_starting_player
+    start_prepared_game(restarted, game.cards_per_player, game.configuration_info,
+                        starting_player_override=restart_starting_player(game))
     # Configured piles were freshly populated by start; retain other runtime
     # pile identities as empty until they have their own initial setup rules.
     piles = restarted.draw_piles.snapshot()

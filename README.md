@@ -1120,12 +1120,35 @@ The round boundary follows the selected starter, so automatic round-end cleanup
 runs after the normal forward turn order returns to that seat. Existing reverse,
 skip, departed-player and manual-handoff rules still apply around this boundary.
 Presets keep the selection rule. Saves retain the current turn and the resolved
-round boundary, and loading/Undo never rerolls. Restart reapplies a chosen seat
-or chooses randomly again. Older saves retain the first-seat round boundary.
+round boundary, and loading/Undo never rerolls. By default, restart reapplies a chosen seat
+or chooses randomly again; the optional starter rotation takes priority. Older saves retain the first-seat round boundary.
 
 CLI accepts `--starting-player first`, `--starting-player random`, or a player
 number starting at 1:
 
 ```sh
 python -m portable_deck.cli --players 4 --starting-player 3
+```
+
+
+Rotate starting player on restart
+---------------------------------
+Enable **Game Settings → Turn order → Starting player → Rotate starter to next
+seat on restart** to move the starter one seat forward for each restarted game,
+wrapping back to the first seat. Rotation uses the previous game's initial
+starter, not whoever is currently taking a turn, and is independent of turn
+direction. Restart restores all players as usual, including departed players.
+
+The original first/chosen/random selection still applies to a new game. With
+rotation enabled, a restart uses the next seat instead of choosing randomly
+again. The selection rule itself is retained, so a new game from the same preset
+starts according to that rule. Round boundaries follow each new starter; dealing,
+initial layout and score/chip retention keep their existing behavior. Saves retain
+the rotation switch and the resolved previous starter; loading and Undo do not
+advance the rotation. Older saves default to rotation disabled.
+
+CLI adds `--rotate-starting-player-on-restart` for new games:
+
+```sh
+python -m portable_deck.cli --players 3 --starting-player random --rotate-starting-player-on-restart
 ```
