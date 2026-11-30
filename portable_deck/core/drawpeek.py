@@ -1,5 +1,6 @@
-"""Private, immutable look at remaining draw cards; never changes game state."""
+"""Private draw-pile previews and validated top-card reordering."""
 from dataclasses import dataclass
+from uuid import uuid4
 from .actionavailability import ActionContext, action_availability
 from .actionerrors import ActionValidationError
 
@@ -10,6 +11,7 @@ class DrawPeekView:
     draw_pile_id: str
     pile_name: str
     cards: tuple[str, ...]
+    token: str = ""
 
 
 def peek_draw_pile(game, count, draw_pile_id="main"):
@@ -27,4 +29,38 @@ def _peek_after_validation(game, count, draw_pile_id):
     if count > len(pile.cards):
         raise ActionValidationError("insufficient_cards", "The draw pile has too few remaining cards for this peek.")
     name = next(pile.name for pile in game.draw_piles.view() if pile.id == draw_pile_id)
-    return DrawPeekView(game.current_player_index, draw_pile_id, name, tuple(pile.cards[:count]))
+    token = ""
+    getattr(game, "_draw_peek_tickets", {}).clear()
+    if game.allow_reorder_draw_peek:
+        token = uuid4().hex
+        # A single transient capability, never serialized or exposed in public views.
+        game._draw_peek_tickets = {token: (game.current_player_index, draw_pile_id,
+                                          tuple(pile.cards), count, len(game.history))}
+    return DrawPeekView(game.current_player_index, draw_pile_id, name, tuple(pile.cards[:count]), token)
+
+
+def reorder_draw_peek(game, token, order, draw_pile_id="main"):
+    available = action_availability(game, "reorder_draw_peek", ActionContext(draw_pile_id=draw_pile_id))
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    return _reorder_after_validation(game, token, order, draw_pile_id)
+
+
+def _reorder_after_validation(game, token, order, draw_pile_id):
+    tickets = getattr(game, "_draw_peek_tickets", {})
+    ticket = tickets.get(token) if isinstance(token, str) else None
+    if ticket is None:
+        raise ActionValidationError("stale_preview", "Open a fresh private preview before reordering cards.")
+    viewer, source, original, count, history_size = ticket
+    pile = game.draw_piles.get(draw_pile_id)
+    if (viewer != game.current_player_index or source != draw_pile_id
+            or tuple(pile.cards) != original or len(game.history) != history_size):
+        raise ActionValidationError("stale_preview", "The draw pile or turn changed. Open a fresh preview.")
+    if (not isinstance(order, (list, tuple)) or len(order) != count
+            or any(type(index) is not int for index in order) or set(order) != set(range(count))):
+        raise ActionValidationError("invalid_order", "Use every preview position exactly once.")
+    if list(order) == list(range(count)):
+        raise ActionValidationError("same_order", "Choose a different card order.")
+    pile.cards[:count] = [original[index] for index in order]
+    game.log_action(game.players[viewer].name, "draw_cards_reordered", count=count, draw_pile_id=draw_pile_id)
+    return count

@@ -1288,3 +1288,36 @@ python -m portable_deck.cli --players 2 --hand 3 --peek-draw-pile
 ```
 
 Then use `peek 2` to view the two top cards without moving them.
+
+
+Reorder privately peeked top cards
+---------------------------------
+Enable **Special actions → Allow reordering privately peeked draw cards** together
+with private peeking and special actions. In **Peek at draw cards…**, select a
+card and use **Move up / Move down**. The list is a local draft: the pile changes
+only after **Apply top-card order**. Closing the preview or pressing Escape
+discards the draft. Only the viewed prefix changes; the remaining cards stay in
+place. An unchanged order is rejected without an Undo step.
+
+The core accepts only a complete permutation of the positions from a fresh
+private preview. Its opaque, one-use preview token is bound to the player, source
+and entire original draw order. A newer preview replaces the older one; gameplay
+actions, turn changes and Undo invalidate it. Direct source-order changes are
+also detected. Stale or invalid proposals leave all piles unchanged. Preview
+tokens are transient and never saved or restored by Undo; after load/restart or
+Undo, open a new preview before editing. Permissions still limit access to shared
+or the current player's owned draw piles. Public history records only the count
+and source metadata, never card names, the private permutation or the token.
+
+A confirmed order creates one Undo step and checkpoint. Saves preserve the new
+actual order, while presets/restart preserve the permission. Old saves default
+to reordering disabled; ordinary peeking remains read-only.
+
+CLI enables both peeking and editing with `--reorder-draw-peek`. After `peek 3`,
+use `reorder-peek 3 1 2` to put the original third card on top, followed by the
+original first and second. Every preview position must appear exactly once.
+The command uses the most recent preview of the currently selected source:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --reorder-draw-peek
+```

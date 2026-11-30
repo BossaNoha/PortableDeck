@@ -33,6 +33,7 @@ def format_game_event(event):
     if action == "discard":
         return f"{player} discarded {card} to {event.get('destination', 'the discard pile')}."
     messages = {
+        "draw_cards_reordered": f"{player} rearranged {event.get('count', 0)} top draw cards.",
         "hand_reordered": f"{player} rearranged their hand.",
         "draw_card": f"{player} drew a card.",
         "draw_from_discard": f"{player} took {card} from {event.get('destination', 'a discard pile')}.",
@@ -94,6 +95,9 @@ class GameLog:
 
     def record_event(self, event):
         event = copy.deepcopy(event)
+        tickets = getattr(self, "_draw_peek_tickets", None)
+        if tickets:
+            tickets.clear()
         self.history.append(event)
         message = format_game_event(event)
         if message:

@@ -6,6 +6,7 @@ class SpecialActionsSettings:
         self.shared_offer = tk.BooleanVar(value=settings.get("allow_shared_offer", False))
         self.deal = tk.BooleanVar(value=settings.get("allow_deal_cards", False))
         self.draw_multiple = tk.BooleanVar(value=settings.get("allow_draw_multiple_cards", False))
+        self.reorder_peek = tk.BooleanVar(value=settings.get("allow_reorder_draw_peek", False))
         self.peek = tk.BooleanVar(value=settings.get("allow_peek_draw_pile", False))
         self.shuffle = tk.BooleanVar(value=settings.get("allow_shuffle_draw_deck", False))
         self.draw = tk.BooleanVar(value=settings.get("allow_insert_draw_deck", False))
@@ -20,6 +21,9 @@ class SpecialActionsSettings:
         self.shuffle_check.pack(anchor="w")
         self.peek_check = tk.Checkbutton(parent, text="Allow private peek at top draw cards", variable=self.peek, wraplength=300, justify="left")
         self.peek_check.pack(anchor="w")
+        self.reorder_peek_check = tk.Checkbutton(parent, text="Allow reordering privately peeked draw cards", variable=self.reorder_peek, wraplength=300, justify="left")
+        self.reorder_peek_check.pack(anchor="w")
+        self.peek.trace_add("write", self.update)
         self.draw_multiple_check = tk.Checkbutton(parent, text="Allow drawing multiple cards at once", variable=self.draw_multiple, wraplength=300, justify="left")
         self.draw_multiple_check.pack(anchor="w")
         self.deal_check = tk.Checkbutton(parent, text="Allow dealing cards to all active players", variable=self.deal, wraplength=300, justify="left")
@@ -32,9 +36,10 @@ class SpecialActionsSettings:
         self.shared_offer_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.deal_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.draw_multiple_check.configure(state="normal" if self.enabled.get() else "disabled")
+        self.reorder_peek_check.configure(state="normal" if self.enabled.get() and self.peek.get() else "disabled")
         self.peek_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.shuffle_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.draw_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.discard_check.configure(state="normal" if self.enabled.get() and self.discard_var.get() else "disabled")
     def values(self):
-        return {"allow_peek_draw_pile": self.peek.get(), "allow_shared_offer": self.shared_offer.get(), "allow_deal_cards": self.deal.get(), "allow_draw_multiple_cards": self.draw_multiple.get(), "allow_shuffle_draw_deck": self.shuffle.get(), "enable_special_actions": self.enabled.get(), "allow_insert_draw_deck": self.draw.get(), "allow_insert_discard_pile": self.discard.get()}
+        return {"allow_reorder_draw_peek": self.reorder_peek.get(), "allow_peek_draw_pile": self.peek.get(), "allow_shared_offer": self.shared_offer.get(), "allow_deal_cards": self.deal.get(), "allow_draw_multiple_cards": self.draw_multiple.get(), "allow_shuffle_draw_deck": self.shuffle.get(), "enable_special_actions": self.enabled.get(), "allow_insert_draw_deck": self.draw.get(), "allow_insert_discard_pile": self.discard.get()}

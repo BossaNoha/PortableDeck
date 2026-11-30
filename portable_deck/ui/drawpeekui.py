@@ -11,12 +11,18 @@ class DrawPeekUI:
         self.gui = gui
         self.window = None
         self.view = None
+        self.order = []
+        self.cards_widget = None
+        self.apply_button = None
 
     def close(self):
         if self.window is not None and self.window.winfo_exists():
             self.window.destroy()
         self.window = None
         self.view = None
+        self.order = []
+        self.cards_widget = None
+        self.apply_button = None
 
     def show(self):
         self.close()
@@ -50,7 +56,9 @@ class DrawPeekUI:
         window.bind("<Escape>", lambda _: self.close())
         tk.Label(window, text=f"Private for {game.players[self.view.viewer].name} — {self.view.pile_name}",
                  padx=12, pady=8, wraplength=440, justify="left").pack(anchor="w")
-        tk.Label(window, text="Top card first. Cards stay in the pile, in this order.",
+        instruction = ("Top card first. Your draft order applies only after confirmation."
+                       if game.allow_reorder_draw_peek else "Top card first. Cards stay in the pile, in this order.")
+        tk.Label(window, text=instruction,
                  wraplength=440, justify="left").pack(anchor="w", padx=12)
         frame = tk.Frame(window)
         frame.pack(fill="both", expand=True, padx=12, pady=8)
@@ -59,9 +67,49 @@ class DrawPeekUI:
         cards = tk.Listbox(frame, width=45, height=min(12, count), yscrollcommand=scrollbar.set)
         cards.pack(fill="both", expand=True)
         scrollbar.configure(command=cards.yview)
-        for index, card in enumerate(self.view.cards, 1):
-            cards.insert("end", f"{index}. {card}")
+        self.cards_widget = cards
+        self.order = list(range(count))
+        if game.allow_reorder_draw_peek and count > 1:
+            controls = tk.Frame(window)
+            controls.pack(fill="x", padx=12, pady=4)
+            tk.Button(controls, text="Move up", command=lambda: self.move(-1)).pack(side="left")
+            tk.Button(controls, text="Move down", command=lambda: self.move(1)).pack(side="left", padx=5)
+            self.apply_button = tk.Button(controls, text="Apply top-card order", command=self.apply, state="disabled")
+            self.apply_button.pack(side="right")
+        self.render_order()
         tk.Button(window, text="Close private preview", command=self.close).pack(pady=(0, 10))
         window.grab_set()
         window.focus_set()
+        return result
+
+
+    def render_order(self, selected=None):
+        self.cards_widget.delete(0, "end")
+        for position, original in enumerate(self.order, 1):
+            self.cards_widget.insert("end", f"{position}. {self.view.cards[original]}")
+        if selected is not None:
+            self.cards_widget.selection_set(selected)
+            self.cards_widget.see(selected)
+        if self.apply_button is not None:
+            self.apply_button.configure(state="normal" if self.order != list(range(len(self.order))) else "disabled")
+
+    def move(self, direction):
+        selected = self.cards_widget.curselection()
+        if not selected:
+            return
+        index = selected[0]
+        target = index + direction
+        if not 0 <= target < len(self.order):
+            return
+        self.order[index], self.order[target] = self.order[target], self.order[index]
+        self.render_order(target)
+
+    def apply(self):
+        view, order = self.view, tuple(self.order)
+        if view is None:
+            return
+        result = self.gui.run_action(lambda: self.gui.session.execute(
+            "reorder_draw_peek", preview_token=view.token, order=order, draw_pile_id=view.draw_pile_id))
+        if not result.success:
+            messagebox.showwarning("Cannot reorder draw cards", result.message, parent=self.gui.root)
         return result

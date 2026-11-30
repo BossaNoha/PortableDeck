@@ -116,6 +116,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_custom_score_changes=False,
         allow_hand_reordering=False,
         allow_peek_draw_pile=False,
+        allow_reorder_draw_peek=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -248,6 +249,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_peek_draw_pile) is not bool:
             raise ValueError("allow_peek_draw_pile must be true or false")
         self.allow_peek_draw_pile = allow_peek_draw_pile
+        if type(allow_reorder_draw_peek) is not bool:
+            raise ValueError("allow_reorder_draw_peek must be true or false")
+        self.allow_reorder_draw_peek = allow_reorder_draw_peek
         self.allow_reduce_score = bool(allow_reduce_score)
         self.require_point_confirmation = require_point_confirmation and score_enabled
         self.scores = [0 for _ in self.players]
