@@ -3,7 +3,7 @@ from functools import wraps
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 
-from .chipdialogs import ask_chip_purchase, ask_pot_recipient, ask_pot_payout
+from .chipdialogs import ask_chip_purchase, ask_pot_recipient, ask_pot_payout, ask_pot_split
 from ..core.selectionsnapshot import build_selection_snapshot
 from ..core.chipoptions import build_chip_options
 
@@ -33,6 +33,10 @@ class ChipBankUI:
             self.partial_button = tk.Button(parent, text="Pay from pot…", command=self.take_partial_pot)
             self.partial_button.pack(side="left", padx=5)
             self.buttons.append(self.partial_button)
+        if self.gui.game.allow_split_pot:
+            self.split_button = tk.Button(parent, text="Split pot…", command=self.split_pot)
+            self.split_button.pack(side="left", padx=5)
+            self.buttons.append(self.split_button)
         self.update_action_buttons()
 
     @session_action
@@ -110,6 +114,24 @@ class ChipBankUI:
             messagebox.showwarning("Could not pay from pot", result.message, parent=self.gui.root)
         return result
 
+    def split_pot(self):
+        game = self.gui.game
+        options = build_chip_options(game)
+        if not self._check_available("split_pot", options):
+            return
+        snapshot = build_selection_snapshot(game)
+        payouts = ask_pot_split(self.gui.root, options)
+        if payouts is None:
+            return
+        current = build_selection_snapshot(self.gui.game)
+        if (current.session, current.owner) != (snapshot.session, snapshot.owner):
+            messagebox.showwarning("Turn changed", "Reopen the split dialog for the current player.", parent=self.gui.root)
+            return
+        result = self.gui.run_action(lambda: game.session.execute("split_pot", payouts=payouts))
+        if not result.success:
+            messagebox.showwarning("Could not split pot", result.message, parent=self.gui.root)
+        return result
+
     def _check_available(self, action, options):
         available = getattr(options, action)
         if not available.allowed:
@@ -125,3 +147,6 @@ class ChipBankUI:
             button.config(state="normal" if getattr(options, action).allowed else "disabled")
         if hasattr(self, "partial_button"):
             self.partial_button.config(state="normal" if options.take_partial_pot.allowed else "disabled")
+
+        if hasattr(self, "split_button"):
+            self.split_button.config(state="normal" if options.split_pot.allowed else "disabled")

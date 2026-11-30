@@ -1385,3 +1385,20 @@ python -m portable_deck.cli --players 3 --partial-pot-withdrawal
 ```
 
 For example, after `bet 50`, `pay-pot 2 20` pays player 2 and leaves 30 in the pot.
+
+
+### Custom pot splits
+
+Enable **Chip accounts → Allow splitting the pot with custom amounts** to show
+**Split pot…**. Enter a separate whole-number amount for each recipient; blank
+or zero rows receive nothing. At least two different players must receive chips.
+Amounts may differ, and any unpaid remainder stays in the pot. The sum cannot
+exceed the pot. Shared team accounts receive the sum of their members' payouts.
+
+When pot approval is enabled, every other active player approves the entire
+fixed distribution. No chips move until everyone approves; rejection cancels
+the request. The distribution survives save/load, and payment is one Undo action.
+The feature is off by default and independent of partial single-player payouts.
+
+CLI: `--split-pot` enables chip accounts and the feature. For example,
+`split-pot 1 60 3 25` pays 60 chips to player 1 and 25 to player 3.

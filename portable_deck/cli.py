@@ -18,7 +18,7 @@ from .core.sharedoffer import shared_offer_view
 from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pile
 
 
-HELP = "Commands: sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, score DELTA, move-hand CARD POSITION, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
+HELP = "Commands: sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
 class CLIClient:
@@ -118,7 +118,10 @@ class CLIClient:
             arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
                      "pending": 0, "approve": 0, "reject": 0, "point": 0, "score": 1, "move-hand": 2, "peek": 1,
                      "bet": 1, "pot": 1, "pay-pot": 2, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
-            if command == "reorder-peek":
+            if command == "split-pot":
+                if len(args) < 4 or len(args) % 2:
+                    raise ValueError("Use split-pot PLAYER AMOUNT PLAYER AMOUNT [...].")
+            elif command == "reorder-peek":
                 if len(args) < 2:
                     raise ValueError("Use reorder-peek with all preview positions in the desired order.")
             elif command == "bottom-peek":
@@ -193,7 +196,7 @@ class CLIClient:
                 return True
             parameters = {}
             actions = {"recycle": "recycle_discard", "insert-draw": "insert_draw_deck", "offer": "start_shared_offer", "choose-offer": "choose_shared_offer", "deal": "deal_cards", "discard-pile": "discard_whole_personal_pile", "take-pile": "take_whole_personal_pile", "transfer-pile": "transfer_personal_pile", "draw-many": "draw_cards", "shuffle": "shuffle_draw_deck", "discard-table-many": "discard_table_cards", "take-many": "take_table_cards", "give-many": "give_cards", "discard-many": "discard_cards", "play-many": "play_cards", "skip": "end_turn", "reverse": "reverse_turn_order", "draw": "draw_card", "play": "play_card", "end": "end_turn",
-                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "pay-pot": "take_partial_pot"}
+                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
             if command in {"approve", "reject"}:
                 prompt = build_turn_start_view(self.game).next_confirmation
                 if prompt is None:
@@ -246,6 +249,8 @@ class CLIClient:
                     parameters["card_index"] = self.positive(args[0]) - 1
                 elif command == "bet":
                     parameters["amount"] = self.positive(args[0])
+                elif command == "split-pot":
+                    parameters["payouts"] = [[self.positive(args[i]) - 1, self.positive(args[i+1])] for i in range(0, len(args), 2)]
                 elif command == "pay-pot":
                     parameters = {"player_index": self.positive(args[0]) - 1, "amount": self.positive(args[1])}
                 elif command == "pot":
@@ -350,6 +355,7 @@ def main(argv=None):
     parser.add_argument("--peek-draw-pile", action="store_true", help="Enable private peek COUNT at the selected draw source")
     parser.add_argument("--reorder-draw-peek", action="store_true", help="Enable private peeking and reorder-peek for top draw cards")
     parser.add_argument("--bottom-draw-peek", action="store_true", help="Enable private peeking and bottom-peek in original order")
+    parser.add_argument("--split-pot", action="store_true", help="Enable chip accounts and custom multi-player pot splits")
     parser.add_argument("--partial-pot-withdrawal", action="store_true", help="Enable chip accounts and pay-pot PLAYER AMOUNT")
     args = parser.parse_args(argv)
     try:
@@ -443,7 +449,8 @@ def main(argv=None):
                 "allow_custom_score_changes": args.custom_score_changes,
                 "allow_hand_reordering": args.reorder_hand,
                 "allow_reduce_score": args.allow_score_reduction,
-                "enable_chip_accounts": args.confirmations or args.partial_pot_withdrawal,
+                "enable_chip_accounts": args.confirmations or args.partial_pot_withdrawal or args.split_pot,
+                "allow_split_pot": args.split_pot,
                 "allow_partial_pot_withdrawal": args.partial_pot_withdrawal,
                 "require_point_confirmation": args.confirmations,
                 "require_pot_withdrawal_confirmation": args.confirmations,

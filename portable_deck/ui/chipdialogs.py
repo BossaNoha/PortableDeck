@@ -108,3 +108,55 @@ def ask_pot_recipient(parent, view, *, partial=False):
 def ask_pot_payout(parent, view):
     """Return (recipient, amount), or None when cancelled."""
     return ask_pot_recipient(parent, view, partial=True)
+
+
+def ask_pot_split(parent, view):
+    """Return explicit payouts; blank/zero rows do not participate."""
+    result = {}
+    dialog = tk.Toplevel(parent)
+    dialog.title("Split Pot")
+    dialog.transient(parent)
+    frame = tk.Frame(dialog, padx=14, pady=12)
+    frame.pack(fill="both", expand=True)
+    tk.Label(frame, text=f"Pot: {view.pot} chips. Enter each payout; leave others blank.").grid(
+        row=0, column=0, columnspan=2, sticky="w")
+    rows = []
+    summary = tk.StringVar()
+    def update_summary(*_):
+        try:
+            amounts = [int(value.get() or "0") for _, value in rows]
+            if any(n < 0 for n in amounts):
+                raise ValueError()
+            total = sum(amounts)
+            summary.set(f"Total: {total}; remaining pot: {view.pot - total}")
+        except ValueError:
+            summary.set("Enter non-negative whole numbers.")
+    for row, player in enumerate(view.players, 1):
+        tk.Label(frame, text=player.name).grid(row=row, column=0, sticky="w", padx=(0, 10))
+        value = tk.StringVar()
+        rows.append((player.index, value))
+        tk.Entry(frame, textvariable=value, width=12).grid(row=row, column=1, sticky="w")
+        value.trace_add("write", update_summary)
+    tk.Label(frame, textvariable=summary).grid(row=len(rows)+1, column=0, columnspan=2, sticky="w")
+    update_summary()
+    def confirm():
+        try:
+            amounts = [(i, int(value.get() or "0")) for i, value in rows]
+            if any(n < 0 for _, n in amounts):
+                raise ValueError()
+            payouts = [(i, n) for i, n in amounts if n]
+            if len(payouts) < 2 or sum(n for _, n in payouts) > view.pot:
+                raise ValueError()
+        except ValueError:
+            messagebox.showerror("Invalid split", "Enter positive whole amounts for at least two players, within the pot total.", parent=dialog)
+            return
+        result["payouts"] = payouts
+        dialog.destroy()
+    buttons = tk.Frame(frame)
+    buttons.grid(row=len(rows)+2, column=0, columnspan=2, sticky="e", pady=(8, 0))
+    tk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="left")
+    tk.Button(buttons, text="Request", command=confirm).pack(side="left", padx=4)
+    dialog.bind("<Return>", lambda _: confirm())
+    dialog.grab_set()
+    parent.wait_window(dialog)
+    return result.get("payouts")

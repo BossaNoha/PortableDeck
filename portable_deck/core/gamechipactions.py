@@ -1,5 +1,5 @@
 """Chip-account and shared-pot operations for the Game model."""
-from .chipvalidation import chip_action_error, pot_amount_error
+from .chipvalidation import chip_action_error, pot_amount_error, pot_split_error
 from .confirmationvalidation import validate_confirmation
 
 class ChipBankActions:
@@ -45,6 +45,34 @@ class ChipBankActions:
             return False, str(error)
         return self._request_pot_amount(recipient_index, amount)
 
+    def request_pot_split(self, payouts):
+        error = chip_action_error(self, "split_pot", payouts=payouts)
+        if error:
+            raise error
+        payouts = [list(payout) for payout in payouts]
+        requester = self.current_player_index
+        if self.require_pot_withdrawal_confirmation and any(i != requester for i in self.active_player_indices()):
+            self.pending_pot_withdrawal = {"requester": requester, "payouts": payouts, "confirmed_by": []}
+            self._record_pot_split("pot_split_requested", requester, payouts)
+            return True, "Pot split requested. Other players must approve the distribution."
+        return True, self._complete_pot_split(requester, payouts)
+
+    def _record_pot_split(self, action, requester, payouts):
+        self.record_event({"player": self.players[requester].name, "action": action,
+                           "payouts": [{"recipient": self.players[i].name, "amount": n} for i, n in payouts],
+                           "amount": sum(n for _, n in payouts)})
+
+    def _complete_pot_split(self, requester, payouts):
+        error = pot_split_error(self, payouts)
+        if error:
+            raise error
+        for player, amount in payouts:
+            self.chip_balances[self.chip_account_index(player)] += amount
+        self.chip_pot -= sum(amount for _, amount in payouts)
+        self.pending_pot_withdrawal = None
+        self._record_pot_split("pot_split_paid", requester, payouts)
+        return "The requested amounts were paid from the pot."
+
     def _request_pot_amount(self, recipient_index, amount=None):
         requester = self.current_player_index
         recipient = self.players[recipient_index].name
@@ -83,14 +111,15 @@ class ChipBankActions:
         request = self.pending_pot_withdrawal
         voter = self.current_player_index
         voter_name = self.players[voter].name
-        requester_name = self.players[request["requester"]].name
-        recipient_index = request["recipient"]
-        recipient_name = self.players[recipient_index].name
         if not approved:
             self.record_event({"player": voter_name, "action": "pot_withdrawal_denied"})
             self.pending_pot_withdrawal = None
             return True, f"{voter_name} rejected the pot withdrawal. The pot remains unchanged."
 
+        if "payouts" in request:
+            error = pot_split_error(self, request["payouts"])
+            if error:
+                raise error
         if "amount" in request:
             error = pot_amount_error(self, request["amount"])
             if error:
@@ -99,7 +128,9 @@ class ChipBankActions:
         self.record_event({"player": voter_name, "action": "pot_withdrawal_approved"})
         other_players = [index for index in self.active_player_indices() if index != request["requester"]]
         if all(index in request["confirmed_by"] for index in other_players):
-            return True, self._complete_pot_withdrawal(request["requester"], recipient_index, request.get("amount"))
+            if "payouts" in request:
+                return True, self._complete_pot_split(request["requester"], request["payouts"])
+            return True, self._complete_pot_withdrawal(request["requester"], request["recipient"], request.get("amount"))
         return True, f"{voter_name} approved. The remaining players will be asked on their turns."
 
     def _complete_pot_withdrawal(self, requester_index, recipient_index, amount=None):

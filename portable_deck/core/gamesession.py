@@ -37,6 +37,7 @@ def export_session(game):
         "allow_reorder_draw_peek": game.allow_reorder_draw_peek,
         "allow_bottom_draw_peek": game.allow_bottom_draw_peek,
         "allow_partial_pot_withdrawal": game.allow_partial_pot_withdrawal,
+        "allow_split_pot": game.allow_split_pot,
         "configuration_info": game.configuration_info,
         "enable_cards_visibility": game.enable_cards_visibility,
         "cards_visibility": game.cards_visibility,
@@ -280,6 +281,9 @@ def restore_session(game_class, state):
     )
     game.reset_chip_accounts_on_restart = state.get("reset_chip_accounts_on_restart", True)
     game.enable_chip_accounts = state.get("enable_chip_accounts", False)
+    game.allow_split_pot = state.get("allow_split_pot", False)
+    if type(game.allow_split_pot) is not bool:
+        raise ValueError("Saved allow_split_pot must be true or false")
     game.allow_partial_pot_withdrawal = state.get("allow_partial_pot_withdrawal", False)
     if type(game.allow_partial_pot_withdrawal) is not bool:
         raise ValueError("Saved allow_partial_pot_withdrawal must be true or false")
@@ -297,6 +301,11 @@ def restore_session(game_class, state):
     if isinstance(game.pending_pot_withdrawal, dict) and "amount" in game.pending_pot_withdrawal:
         from .chipvalidation import pot_amount_error
         error = pot_amount_error(game, game.pending_pot_withdrawal["amount"])
+        if error:
+            raise ValueError(str(error))
+    if isinstance(game.pending_pot_withdrawal, dict) and "payouts" in game.pending_pot_withdrawal:
+        from .chipvalidation import pot_split_error
+        error = pot_split_error(game, game.pending_pot_withdrawal["payouts"])
         if error:
             raise ValueError(str(error))
     game.undo_stack = state.get("undo_stack", [])

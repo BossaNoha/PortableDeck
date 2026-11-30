@@ -26,6 +26,7 @@ class ChipOptions:
     play_chips: ActionAvailability
     take_pot: ActionAvailability
     take_partial_pot: ActionAvailability
+    split_pot: ActionAvailability
 
 
 def build_chip_options(game):
@@ -39,4 +40,5 @@ def build_chip_options(game):
                        action_availability(game, "buy_chips"),
                        action_availability(game, "play_chips"),
                        action_availability(game, "take_pot"),
-                       action_availability(game, "take_partial_pot"))
+                       action_availability(game, "take_partial_pot"),
+                       action_availability(game, "split_pot"))

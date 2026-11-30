@@ -26,6 +26,10 @@ def format_game_event(event):
         return f"{player} played {card}; it was shuffled into draw pile {event['draw_pile_id']}."
     if action == "recycle_discard" and "draw_pile_id" in event:
         return f"{player} recycled {event.get('count', 0)} cards from {event.get('source', 'discard')} into draw pile {event['draw_pile_id']}."
+    if action in {"pot_split_requested", "pot_split_paid"}:
+        distribution = ", ".join(f"{p['recipient']}: {p['amount']}" for p in event["payouts"])
+        verb = "requested" if action == "pot_split_requested" else "paid"
+        return f"{player} {verb} a pot split: {distribution}."
     if action == "pot_withdrawal_requested" and event.get("partial", False):
         return f"{player} requested {amount} chips from the pot for {event.get('recipient', '')}."
     if action == "point_requested":
