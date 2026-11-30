@@ -14,6 +14,8 @@ class DrawPeekUI:
         self.order = []
         self.cards_widget = None
         self.apply_button = None
+        self.bottom_button = None
+        self.total_count = 0
 
     def close(self):
         if self.window is not None and self.window.winfo_exists():
@@ -23,6 +25,8 @@ class DrawPeekUI:
         self.order = []
         self.cards_widget = None
         self.apply_button = None
+        self.bottom_button = None
+        self.total_count = 0
 
     def show(self):
         self.close()
@@ -49,6 +53,7 @@ class DrawPeekUI:
             messagebox.showwarning("Cannot peek", result.message, parent=gui.root)
             return result
         self.view = result.value
+        self.total_count = next(pile.card_count for pile in draw_pile_options(game) if pile.id == source)
         window = self.window = tk.Toplevel(gui.root)
         window.title("Private draw-pile peek")
         window.transient(gui.root)
@@ -57,7 +62,7 @@ class DrawPeekUI:
         tk.Label(window, text=f"Private for {game.players[self.view.viewer].name} — {self.view.pile_name}",
                  padx=12, pady=8, wraplength=440, justify="left").pack(anchor="w")
         instruction = ("Top card first. Your draft order applies only after confirmation."
-                       if game.allow_reorder_draw_peek else "Top card first. Cards stay in the pile, in this order.")
+                       if game.allow_reorder_draw_peek or game.allow_bottom_draw_peek else "Top card first. Cards stay in the pile, in this order.")
         tk.Label(window, text=instruction,
                  wraplength=440, justify="left").pack(anchor="w", padx=12)
         frame = tk.Frame(window)
@@ -76,6 +81,9 @@ class DrawPeekUI:
             tk.Button(controls, text="Move down", command=lambda: self.move(1)).pack(side="left", padx=5)
             self.apply_button = tk.Button(controls, text="Apply top-card order", command=self.apply, state="disabled")
             self.apply_button.pack(side="right")
+        if game.allow_bottom_draw_peek:
+            self.bottom_button = tk.Button(window, text="Move previewed cards to bottom", command=lambda: self.apply("bottom"))
+            self.bottom_button.pack(anchor="e", padx=12, pady=4)
         self.render_order()
         tk.Button(window, text="Close private preview", command=self.close).pack(pady=(0, 10))
         window.grab_set()
@@ -90,8 +98,11 @@ class DrawPeekUI:
         if selected is not None:
             self.cards_widget.selection_set(selected)
             self.cards_widget.see(selected)
+        changed_order = self.order != list(range(len(self.order)))
         if self.apply_button is not None:
-            self.apply_button.configure(state="normal" if self.order != list(range(len(self.order))) else "disabled")
+            self.apply_button.configure(state="normal" if changed_order else "disabled")
+        if self.bottom_button is not None:
+            self.bottom_button.configure(state="normal" if changed_order or len(self.order) < self.total_count else "disabled")
 
     def move(self, direction):
         selected = self.cards_widget.curselection()
@@ -104,12 +115,13 @@ class DrawPeekUI:
         self.order[index], self.order[target] = self.order[target], self.order[index]
         self.render_order(target)
 
-    def apply(self):
+    def apply(self, destination="top"):
         view, order = self.view, tuple(self.order)
         if view is None:
             return
         result = self.gui.run_action(lambda: self.gui.session.execute(
-            "reorder_draw_peek", preview_token=view.token, order=order, draw_pile_id=view.draw_pile_id))
+            "bottom_draw_peek" if destination == "bottom" else "reorder_draw_peek",
+            preview_token=view.token, order=order, draw_pile_id=view.draw_pile_id))
         if not result.success:
             messagebox.showwarning("Cannot reorder draw cards", result.message, parent=self.gui.root)
         return result

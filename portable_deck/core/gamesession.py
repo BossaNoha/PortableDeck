@@ -35,6 +35,7 @@ def export_session(game):
         "allow_hand_reordering": game.allow_hand_reordering,
         "allow_peek_draw_pile": game.allow_peek_draw_pile,
         "allow_reorder_draw_peek": game.allow_reorder_draw_peek,
+        "allow_bottom_draw_peek": game.allow_bottom_draw_peek,
         "configuration_info": game.configuration_info,
         "enable_cards_visibility": game.enable_cards_visibility,
         "cards_visibility": game.cards_visibility,
@@ -235,6 +236,9 @@ def restore_session(game_class, state):
     game.cards_drawn_this_turn = state["cards_drawn_this_turn"]
     game.cards_per_player = state.get("cards_per_player")
     game.allow_reduce_score = state.get("allow_reduce_score", False)
+    game.allow_bottom_draw_peek = state.get("allow_bottom_draw_peek", False)
+    if type(game.allow_bottom_draw_peek) is not bool:
+        raise ValueError("Saved allow_bottom_draw_peek must be true or false")
     game.allow_reorder_draw_peek = state.get("allow_reorder_draw_peek", False)
     if type(game.allow_reorder_draw_peek) is not bool:
         raise ValueError("Saved allow_reorder_draw_peek must be true or false")

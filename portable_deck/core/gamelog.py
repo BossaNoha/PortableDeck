@@ -33,6 +33,7 @@ def format_game_event(event):
     if action == "discard":
         return f"{player} discarded {card} to {event.get('destination', 'the discard pile')}."
     messages = {
+        "draw_cards_bottomed": f"{player} moved {event.get('count', 0)} peeked draw cards to the bottom.",
         "draw_cards_reordered": f"{player} rearranged {event.get('count', 0)} top draw cards.",
         "hand_reordered": f"{player} rearranged their hand.",
         "draw_card": f"{player} drew a card.",

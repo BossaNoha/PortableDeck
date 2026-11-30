@@ -1321,3 +1321,34 @@ The command uses the most recent preview of the currently selected source:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --reorder-draw-peek
 ```
+
+
+Move privately peeked cards to the bottom
+----------------------------------------
+Enable **Special actions → Allow moving privately peeked cards to bottom** with
+private peeking enabled. The private preview adds **Move previewed cards to bottom**.
+Confirmation moves the entire previewed group below the remaining draw cards,
+preserving the group's top-to-bottom order. For example, peeking at `[A, B]` in
+`[A, B, C, D]` and moving them to the bottom produces `[C, D, A, B]`.
+
+This permission is independent of **Allow reordering privately peeked draw cards**.
+Without reordering, the group stays in its original order. With both permissions,
+use Move up/Move down first to choose the group's order. Other remaining cards
+keep their relative order. Moving the whole pile in its unchanged order is a
+no-op and creates no Undo entry. Single peeked cards can be moved when at least
+one other card remains. No cards are drawn, copied or shuffled.
+
+The same fresh-preview, source ownership and stale-state checks apply. The move
+is one transaction, checkpoint and Undo step; public logs contain no private card
+names or permutation. Cancelling the preview does not change the pile. Saves keep
+the actual new order, while presets/restart retain the permission. Old saves
+have this option disabled.
+
+CLI enables peeking and the move with `--bottom-draw-peek`. After `peek 2`, use
+`bottom-peek` to preserve the original order. An explicit order such as
+`bottom-peek 2 1` additionally requires `--reorder-draw-peek` and must include
+every preview position exactly once:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 3 --bottom-draw-peek
+```

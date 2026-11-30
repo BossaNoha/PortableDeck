@@ -28,6 +28,7 @@
   "allow_hand_reordering": false,
   "allow_peek_draw_pile": false,
   "allow_reorder_draw_peek": false,
+  "allow_bottom_draw_peek": false,
   "require_point_confirmation": false,
   "allow_take_from_table": false,
   "allow_move_table_card_to_discard": false,

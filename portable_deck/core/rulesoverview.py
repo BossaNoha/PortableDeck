@@ -150,6 +150,8 @@ def build_rules_overview(game):
     add("interactions", "Player interactions", g.enable_interactions,
         [RuleEntry(key, label) for key, label in INTERACTIONS.items() if g.interaction_allowed(key)])
     special = []
+    if g.allow_bottom_draw_peek and g.allow_peek_draw_pile:
+        special.append(RuleEntry("bottom_draw_peek", "Move privately peeked cards to the bottom"))
     if g.allow_reorder_draw_peek and g.allow_peek_draw_pile:
         special.append(RuleEntry("reorder_draw_peek", "Reorder privately peeked top draw cards"))
     if g.allow_peek_draw_pile:

@@ -48,6 +48,7 @@ DEFAULT_SETTINGS = {
     "allow_hand_reordering": False,
     "allow_peek_draw_pile": False,
     "allow_reorder_draw_peek": False,
+    "allow_bottom_draw_peek": False,
     "configuration_name": "Default",
     "configuration_baseline": {},
     "enable_cards_visibility": False,
