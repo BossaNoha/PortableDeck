@@ -310,6 +310,8 @@ def main(argv=None):
                         help="Starting player for new games: first (default), random, or a player number")
     parser.add_argument("--rotate-starting-player-on-restart", action="store_true",
                         help="Restart with the next seat after the previous starter, overriding random selection")
+    parser.add_argument("--starting-player-extra-cards", type=int, default=0, metavar="COUNT",
+                        help="Additional initial hand cards for the resolved starting player")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -346,6 +348,7 @@ def main(argv=None):
                 "starting_player_mode": starting_mode,
                 "starting_player_index": starting_index,
                 "rotate_starting_player_on_restart": args.rotate_starting_player_on_restart,
+                "starting_player_extra_cards": args.starting_player_extra_cards,
                 "deal_starting_hands_from_piles": bool(args.initial_hand_source),
                 "initial_hand_sources": args.initial_hand_source,
                 "enable_individual_initial_hands": bool(args.initial_hand_count),

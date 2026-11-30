@@ -1152,3 +1152,28 @@ CLI adds `--rotate-starting-player-on-restart` for new games:
 ```sh
 python -m portable_deck.cli --players 3 --starting-player random --rotate-starting-player-on-restart
 ```
+
+
+Extra initial cards for the starter
+----------------------------------
+Set **Game Settings → Turn order → Starting player → Extra starting cards** to a
+nonnegative count. Zero (the default) disables the bonus. The resolved starting
+player receives this many cards in addition to their common or individual base
+hand size, from their own configured initial hand source. This also works when
+the base hand size is zero. Cards are dealt in the normal round-robin order using
+the resulting hand sizes; seats and initial table placement stay unchanged.
+
+The bonus follows chosen/random starters and starter rotation on restart.
+Shared draw-source demand includes only one starter bonus, together with all
+other initial destinations. For a random start, validation and **Check deck**
+check every possible starter without rolling or shuffling; every candidate must
+have sufficient capacity in their source. A restart with rotation validates the
+specific next starter. If that source is too small, restart fails without changing
+the original game. Saves and Undo preserve live hands; restart deals the bonus
+fresh rather than increasing configured base counts. Old saves default to zero.
+
+CLI uses `--starting-player-extra-cards COUNT`, for example:
+
+```sh
+python -m portable_deck.cli --players 3 --hand 5 --starting-player random --starting-player-extra-cards 1 --rotate-starting-player-on-restart
+```

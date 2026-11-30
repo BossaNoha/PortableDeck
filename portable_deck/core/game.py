@@ -112,6 +112,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         starting_player_mode="first",
         starting_player_index=0,
         rotate_starting_player_on_restart=False,
+        starting_player_extra_cards=0,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -204,6 +205,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         from .startingplayer import validate_starter_rotation
         validate_starter_rotation(rotate_starting_player_on_restart)
         self.rotate_starting_player_on_restart = rotate_starting_player_on_restart
+        from .initialhands import validate_starter_extra_cards
+        validate_starter_extra_cards(starting_player_extra_cards)
+        self.starting_player_extra_cards = starting_player_extra_cards
         self.starting_player_mode = starting_player_mode
         self.starting_player_index = starting_player_index
         self.round_start_player_index = 0
@@ -308,10 +312,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             if any(entry["id"] in {pile.id for pile in self.draw_piles.view()} for entry in self.draw_pile_setup):
                 raise ValueError("Initial draw pile IDs already exist in this session.")
         from .drawpilesetup import starting_card_requirement
-        required_cards = starting_card_requirement(self, cards_per_player)
+        required_cards = starting_card_requirement(self, cards_per_player, starting_player=starting_player_override)
         available_cards = len(self.deck.flat_deck)
         if required_cards > available_cards:
-            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards or self.enable_initial_discard_piles or self.enable_individual_initial_hands:
+            if self.enable_draw_pile_setup or self.enable_initial_personal_piles or self.enable_initial_table_cards or self.enable_initial_discard_piles or self.enable_individual_initial_hands or self.starting_player_extra_cards:
                 raise ValueError(f"Starting hands and configured piles require {required_cards} cards; the deck has {available_cards}.")
             raise ValueError(
                 f"Cannot deal {cards_per_player} cards to {len(self.players)} players: "
@@ -323,8 +327,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         from .drawpilesetup import populate_draw_piles
         if self.deal_starting_hands_from_piles:
             populate_draw_piles(self)
+        from .startingplayer import select_starting_player
+        starting_player = select_starting_player(self, starting_player_override) if self.starting_player_extra_cards else None
         from .initialhands import initial_hand_sizes
-        hand_sizes = initial_hand_sizes(self, cards_per_player)
+        hand_sizes = initial_hand_sizes(self, cards_per_player, starting_player)
         for round_index in range(max(hand_sizes, default=0)):
             for index, player in enumerate(self.players):
                 if round_index >= hand_sizes[index]:
@@ -339,8 +345,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         populate_initial_table(self)
         from .initialdiscards import populate_initial_discards
         populate_initial_discards(self)
-        from .startingplayer import select_starting_player
-        self.current_player_index = select_starting_player(self, starting_player_override)
+        self.current_player_index = (starting_player if starting_player is not None
+                                     else select_starting_player(self, starting_player_override))
         self.round_start_player_index = self.current_player_index
         self.ensure_initial_log()
 

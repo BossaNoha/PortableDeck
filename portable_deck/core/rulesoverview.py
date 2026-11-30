@@ -61,6 +61,8 @@ def build_rules_overview(game):
             RuleEntry("starting_player_mode", "Starting player selection", g.starting_player_mode),
             RuleEntry("round_start_player", "Initial starter / round boundary", g.players[g.round_start_player_index].name),
         ])
+    if g.starting_player_extra_cards:
+        turn_rules.append(RuleEntry("starting_player_extra_cards", "Extra initial cards for the starter", g.starting_player_extra_cards))
     if g.rotate_starting_player_on_restart:
         turn_rules.append(RuleEntry("rotate_starting_player_on_restart", "Rotate starting player to the next seat on restart"))
     if g.allow_skip_next_player:

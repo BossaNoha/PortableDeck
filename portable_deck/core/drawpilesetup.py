@@ -57,7 +57,13 @@ def normalize_hand_sources(enabled, sources, player_count):
     return list(sources)
 
 
-def starting_card_requirement(game, hand_size):
+def starting_card_requirement(game, hand_size, *, starting_player=None):
+    from .initialhands import validate_starter_extra_cards
+    validate_starter_extra_cards(game.starting_player_extra_cards)
+    if game.starting_player_extra_cards and starting_player is None:
+        candidates = (range(len(game.players)) if game.starting_player_mode == "random" else
+                      [game.starting_player_index if game.starting_player_mode == "chosen" else 0])
+        return max(starting_card_requirement(game, hand_size, starting_player=player) for player in candidates)
     setup = game.draw_pile_setup if game.enable_draw_pile_setup else []
     total = sum(entry["count"] for entry in setup if entry.get("mode") != "independent")
     from .initialpersonalpiles import active_initial_personal_piles
@@ -67,7 +73,7 @@ def starting_card_requirement(game, hand_size):
     entries = {entry["id"]: entry for entry in setup}
     demand = {}
     from .initialhands import initial_hand_sizes
-    hand_sizes = initial_hand_sizes(game, hand_size)
+    hand_sizes = initial_hand_sizes(game, hand_size, starting_player)
     requests = [(player, source, hand_sizes[player]) for player, source in enumerate(sources)]
     requests.extend((entry["owner"], entry["source"], entry["count"]) for entry in personal if entry["count"])
     from .initialtable import initial_table_count, initial_table_positions

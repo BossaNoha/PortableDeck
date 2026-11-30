@@ -97,6 +97,7 @@ def export_session(game):
         "starting_player_mode": game.starting_player_mode,
         "starting_player_index": game.starting_player_index,
         "rotate_starting_player_on_restart": game.rotate_starting_player_on_restart,
+        "starting_player_extra_cards": game.starting_player_extra_cards,
         "round_start_player_index": game.round_start_player_index,
         "history": game.history,
         "game_log": game.game_log,
@@ -216,6 +217,9 @@ def restore_session(game_class, state):
     from .startingplayer import validate_starter_rotation
     game.rotate_starting_player_on_restart = state.get("rotate_starting_player_on_restart", False)
     validate_starter_rotation(game.rotate_starting_player_on_restart)
+    from .initialhands import validate_starter_extra_cards
+    game.starting_player_extra_cards = state.get("starting_player_extra_cards", 0)
+    validate_starter_extra_cards(game.starting_player_extra_cards)
     game.starting_player_mode = state.get("starting_player_mode", "first")
     game.starting_player_index = state.get("starting_player_index", 0)
     validate_starting_player(game.starting_player_mode, game.starting_player_index, len(game.players))

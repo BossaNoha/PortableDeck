@@ -14,7 +14,8 @@ class StartingPlayerSettings:
         self.mode = tk.StringVar(value=self.MODES[mode])
         self.player_index = tk.IntVar(value=settings.get("starting_player_index", 0))
         self.rotate = tk.BooleanVar(value=settings.get("rotate_starting_player_on_restart", False))
-        self.active = tk.BooleanVar(value=mode != "first" or self.rotate.get())
+        self.extra_cards = tk.StringVar(value=str(settings.get("starting_player_extra_cards", 0)))
+        self.active = tk.BooleanVar(value=mode != "first" or self.rotate.get() or settings.get("starting_player_extra_cards", 0) > 0)
         frame = tk.LabelFrame(parent, text="Starting player", padx=5, pady=4)
         frame.pack(fill="x", pady=4)
         ttk.Combobox(frame, state="readonly", textvariable=self.mode, values=list(self.MODES.values()),
@@ -25,6 +26,13 @@ class StartingPlayerSettings:
                        command=self.update, wraplength=280, justify="left").pack(anchor="w")
         tk.Label(frame, text="Rotation takes priority over a new random choice on restart. Dealing and seats stay in the same order.",
                  wraplength=280, justify="left").pack(anchor="w", pady=3)
+        bonus = tk.Frame(frame)
+        bonus.pack(anchor="w", pady=3)
+        tk.Label(bonus, text="Extra starting cards:").pack(side="left")
+        tk.Spinbox(bonus, from_=0, to=100000, width=6, textvariable=self.extra_cards).pack(side="left", padx=4)
+        tk.Label(frame, text="Added to the starter's hand from that player's source. Zero disables the bonus.",
+                 wraplength=280, justify="left").pack(anchor="w")
+        self.extra_cards.trace_add("write", self.update)
         self.mode.trace_add("write", self.update)
         players_var.trace_add("write", self.refresh_players)
         self.refresh_players()
@@ -45,8 +53,10 @@ class StartingPlayerSettings:
         self.choice.current(index)
 
     def update(self, *_):
-        mode = self.values()["starting_player_mode"]
-        self.active.set(mode != "first" or self.rotate.get())
+        mode = next(key for key, label in self.MODES.items() if label == self.mode.get())
+        try: bonus = int(self.extra_cards.get())
+        except ValueError: bonus = 0
+        self.active.set(mode != "first" or self.rotate.get() or bonus > 0)
         if mode == "chosen": self.choice.pack(anchor="w", pady=3)
         else: self.choice.pack_forget()
         self.fit_window()
@@ -54,4 +64,5 @@ class StartingPlayerSettings:
     def values(self):
         mode = next(key for key, label in self.MODES.items() if label == self.mode.get())
         return {"starting_player_mode": mode, "starting_player_index": self.player_index.get(),
-                "rotate_starting_player_on_restart": self.rotate.get()}
+                "rotate_starting_player_on_restart": self.rotate.get(),
+                "starting_player_extra_cards": int(self.extra_cards.get())}

@@ -2,6 +2,7 @@
   "starting_player_mode": "first",
   "starting_player_index": 0,
   "rotate_starting_player_on_restart": false,
+  "starting_player_extra_cards": 0,
   "enable_individual_initial_hands": false,
   "initial_hand_counts": [],
   "enable_initial_discard_piles": false,
