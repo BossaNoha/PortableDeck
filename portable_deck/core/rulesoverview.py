@@ -56,6 +56,11 @@ def build_rules_overview(game):
         for pile_id, link in g.draw_pile_recycling.items()
     ])
     turn_rules = []
+    if g.starting_player_mode != "first":
+        turn_rules.extend([
+            RuleEntry("starting_player_mode", "Starting player selection", g.starting_player_mode),
+            RuleEntry("round_start_player", "Initial starter / round boundary", g.players[g.round_start_player_index].name),
+        ])
     if g.allow_skip_next_player:
         turn_rules.append(RuleEntry("allow_skip_next_player", "End the turn and skip the next active player"))
     if g.allow_choose_next_player:

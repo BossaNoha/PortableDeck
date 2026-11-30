@@ -113,6 +113,7 @@ class SettingsWindow:
 
         def update_pile_names(*_):
             if game_settings is not None:
+                game_settings.starting_player.refresh_players()
                 game_settings.initial_hands.update_names()
                 game_settings.personal_piles.update_names()
                 game_settings.roles_teams.update_names()

@@ -15,6 +15,7 @@ from .drawpilesettings import DrawPileSettings
 from .initialtablesettings import InitialTableSettings
 from .initialdiscardsettings import InitialDiscardSettings
 from .initialhandsettings import InitialHandSettings
+from .startingplayersettings import StartingPlayerSettings
 
 
 class GameSettingsPanel:
@@ -301,6 +302,8 @@ class GameSettingsPanel:
         self.player_leaving = PlayerLeavingSettings(leaving, self.settings, self.score_var, self.chip_accounts_var, self.score_limits)
 
         turns = section("Turn order")
+        self.starting_player = StartingPlayerSettings(turns, self.settings, self.players_var,
+                                                      self.category_changed, self.player_name)
         add_tooltip(tk.Checkbutton(turns, text="Allow skipping the next player",
                                   variable=self.skip_next_player_var, wraplength=280, justify="left"),
                     "End the current turn and skip one active player in the current direction. "
@@ -337,7 +340,7 @@ class GameSettingsPanel:
         self.section_states = {
             "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
-            "Turn order": (self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
+            "Turn order": (self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
             "Flipping cards": (self.flipping.enabled,),
             "Special actions": (self.special_actions.enabled,),
             "Scoring": (self.score_var,),
@@ -464,6 +467,7 @@ class GameSettingsPanel:
             **self.initial_table.values(),
             **self.initial_discards.values(),
             **self.initial_hands.values(),
+            **self.starting_player.values(),
             **self.flipping.values(),
             "allow_reduce_score": self.reduce_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),

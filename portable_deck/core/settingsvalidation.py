@@ -172,6 +172,11 @@ def validate_settings_and_game(values):
             settings["initial_hand_counts"], settings["num_players"])
     except ValueError as error:
         invalid(str(error), "enable_individual_initial_hands", "initial_hand_counts")
+    from .startingplayer import validate_starting_player
+    try:
+        validate_starting_player(settings["starting_player_mode"], settings["starting_player_index"], settings["num_players"])
+    except ValueError as error:
+        invalid(str(error), "starting_player_mode", "starting_player_index")
     args = {key: value for key, value in settings.items() if key in params}
     args.update(deck_path=resolve_deck_path(settings["deck_path"]),
                 player_names=settings["player_names"] if settings["use_custom_player_names"] else None,

@@ -1106,3 +1106,26 @@ CLI repeats `--initial-hand-count COUNT` once per player, in player order:
 ```sh
 python -m portable_deck.cli --players 2 --initial-hand-count 5 --initial-hand-count 6
 ```
+
+
+Starting player
+---------------
+In **Game Settings → Turn order → Starting player**, choose **First player
+(default)**, **Choose player**, or **Random player**. A chosen player is a seat,
+so changing a display name does not change the selection. Seats and initial
+round-robin dealing stay in their original order; this setting selects whose
+turn starts after preparation. Initial table placement also stays unchanged.
+
+The round boundary follows the selected starter, so automatic round-end cleanup
+runs after the normal forward turn order returns to that seat. Existing reverse,
+skip, departed-player and manual-handoff rules still apply around this boundary.
+Presets keep the selection rule. Saves retain the current turn and the resolved
+round boundary, and loading/Undo never rerolls. Restart reapplies a chosen seat
+or chooses randomly again. Older saves retain the first-seat round boundary.
+
+CLI accepts `--starting-player first`, `--starting-player random`, or a player
+number starting at 1:
+
+```sh
+python -m portable_deck.cli --players 4 --starting-player 3
+```

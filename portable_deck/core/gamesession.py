@@ -94,6 +94,9 @@ def export_session(game):
         "personal_discard_pile_count": game.personal_discard_pile_count,
         "table_cards": game.table_cards,
         "current_player_index": game.current_player_index,
+        "starting_player_mode": game.starting_player_mode,
+        "starting_player_index": game.starting_player_index,
+        "round_start_player_index": game.round_start_player_index,
         "history": game.history,
         "game_log": game.game_log,
         "cards_drawn_this_turn": game.cards_drawn_this_turn,
@@ -208,6 +211,13 @@ def restore_session(game_class, state):
     game.current_player_index = state["current_player_index"]
     if not 0 <= game.current_player_index < len(game.players):
         raise ValueError("Saved game has an invalid current player")
+    from .startingplayer import validate_starting_player
+    game.starting_player_mode = state.get("starting_player_mode", "first")
+    game.starting_player_index = state.get("starting_player_index", 0)
+    validate_starting_player(game.starting_player_mode, game.starting_player_index, len(game.players))
+    game.round_start_player_index = state.get("round_start_player_index", 0)
+    if type(game.round_start_player_index) is not int or not 0 <= game.round_start_player_index < len(game.players):
+        raise ValueError("Saved round starting player is invalid.")
     game.history = state["history"]
     game.game_log = state.get("game_log", state.get("gui_log", []))
     game.cards_drawn_this_turn = state["cards_drawn_this_turn"]

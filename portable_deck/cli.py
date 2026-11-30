@@ -306,6 +306,8 @@ def main(argv=None):
                         help="Fill a shared discard pile at game start; pile numbers start at 1. Repeat as needed.")
     parser.add_argument("--initial-hand-count", action="append", type=int, default=[], metavar="COUNT",
                         help="Individual starting hand size; repeat once per player to enable individual counts")
+    parser.add_argument("--starting-player", default="first", metavar="first|random|PLAYER",
+                        help="Starting player for new games: first (default), random, or a player number")
     args = parser.parse_args(argv)
     try:
         if args.load:
@@ -320,6 +322,8 @@ def main(argv=None):
                 if pile_id not in links:
                     raise ValueError("--auto-refill requires a --recycle-from association.")
                 links[pile_id]["automatic"] = True
+            starting_mode = args.starting_player if args.starting_player in {"first", "random"} else "chosen"
+            starting_index = CLIClient.positive(args.starting_player) - 1 if starting_mode == "chosen" else 0
             initial_discards = [{"pile": CLIClient.positive(pile) - 1, "count": int(count), "source": source}
                                 for pile, count, source in args.initial_discard_pile]
             initial_personal = [{"owner": CLIClient.positive(owner) - 1,
@@ -337,6 +341,8 @@ def main(argv=None):
                               "definition": definition.to_data()})
             game = create_game({
                 "num_players": args.players,
+                "starting_player_mode": starting_mode,
+                "starting_player_index": starting_index,
                 "deal_starting_hands_from_piles": bool(args.initial_hand_source),
                 "initial_hand_sources": args.initial_hand_source,
                 "enable_individual_initial_hands": bool(args.initial_hand_count),

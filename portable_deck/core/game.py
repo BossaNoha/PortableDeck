@@ -109,6 +109,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         initial_discard_piles=None,
         enable_individual_initial_hands=False,
         initial_hand_counts=None,
+        starting_player_mode="first",
+        starting_player_index=0,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -196,6 +198,11 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             [[] for _ in range(personal_discard_pile_count)] for _ in self.players
         ]
         self.table_cards = []
+        from .startingplayer import validate_starting_player
+        validate_starting_player(starting_player_mode, starting_player_index, len(self.players))
+        self.starting_player_mode = starting_player_mode
+        self.starting_player_index = starting_player_index
+        self.round_start_player_index = 0
         self.current_player_index = 0
         self.history = []
         self.game_log = []
@@ -287,6 +294,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if not isinstance(cards_per_player, int) or isinstance(cards_per_player, bool) or cards_per_player < 0:
             raise ValueError("cards_per_player must be a non-negative integer")
 
+        from .startingplayer import validate_starting_player
+        validate_starting_player(self.starting_player_mode, self.starting_player_index, len(self.players))
         if self.enable_draw_pile_setup:
             from .drawpilesetup import normalize_draw_pile_setup
             self.draw_pile_setup = normalize_draw_pile_setup(self.draw_pile_setup, len(self.players))
@@ -324,6 +333,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         populate_initial_table(self)
         from .initialdiscards import populate_initial_discards
         populate_initial_discards(self)
+        from .startingplayer import select_starting_player
+        self.current_player_index = select_starting_player(self)
+        self.round_start_player_index = self.current_player_index
         self.ensure_initial_log()
 
     def restart(self, keep_scores=False):
@@ -457,15 +469,13 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         else:
             automatic = next((i for i in reversed(active) if i < self.current_player_index), active[-1])
         following = next_player if next_player is not None else automatic
-        round_ended = next_player is None and (
-            following <= self.current_player_index if self.turn_direction == 1
-            else following >= self.current_player_index)
+        from .startingplayer import crosses_round_boundary
+        round_ended = next_player is None and crosses_round_boundary(self, self.current_player_index, following)
         if skip_next:
             skipped = automatic
             ordered = active if self.turn_direction == 1 else list(reversed(active))
             following = ordered[(ordered.index(skipped) + 1) % len(ordered)]
-            round_ended = round_ended or (
-                following <= skipped if self.turn_direction == 1 else following >= skipped)
+            round_ended = round_ended or crosses_round_boundary(self, skipped, following)
             self.log_action(self.players[self.current_player_index].name, "player_skipped",
                             target=self.players[skipped].name)
         if next_player is not None:
