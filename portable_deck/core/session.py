@@ -189,6 +189,7 @@ class SessionController:
             "buy_chips": lambda: g.buy_chips(parameters["player_index"], parameters["amount"]),
             "play_chips": lambda: g.play_chips(parameters["amount"]),
             "take_pot": lambda: g.request_pot_withdrawal(parameters["player_index"]),
+            "take_partial_pot": lambda: g.request_partial_pot_withdrawal(parameters.get("player_index"), parameters.get("amount")),
             "move_hand_card": lambda: g.move_hand_card(card, parameters.get("target_index")),
             "request_point": lambda: g.request_point(),
             "change_score": lambda: g.request_score_change(parameters.get("delta")),
@@ -215,12 +216,12 @@ class SessionController:
                 if action in {"discard_card", "discard_table_card"} and discard_destination(
                         g, parameters.get("pile_index", 0), parameters.get("personal", False)) is None:
                     raise ActionValidationError("invalid_pile", "Choose a valid discard destination.")
-                if action in {"buy_chips", "play_chips", "take_pot"}:
+                if action in {"buy_chips", "play_chips", "take_pot", "take_partial_pot"}:
                     error = chip_action_error(g, action, parameters.get("player_index"), parameters.get("amount"))
                     if error:
                         raise error
                 raw = handlers[action]()
-                if action in {"play_chips", "take_pot", "request_point", "reduce_score", "change_score", "leave_session", "return_player", "confirm_point", "confirm_pot"}:
+                if action in {"play_chips", "take_pot", "take_partial_pot", "request_point", "reduce_score", "change_score", "leave_session", "return_player", "confirm_point", "confirm_pot"}:
                     success, message = raw
                 else:
                     success = raw is not None and raw is not False

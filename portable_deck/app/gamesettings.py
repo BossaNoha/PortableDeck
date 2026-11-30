@@ -23,6 +23,7 @@ class GameSettingsPanel:
         self.starting_hand_var = starting_hand_var if starting_hand_var is not None else tk.StringVar(value=str(settings.get("cards_per_player", 5)))
         self.color_categories_var = color_categories_var if color_categories_var is not None else tk.BooleanVar(value=settings.get("color_game_settings_categories", False))
         self.custom_names_var = custom_names_var if custom_names_var is not None else tk.BooleanVar(value=settings.get("use_custom_player_names", False))
+        self.partial_pot_var = tk.BooleanVar(value=settings.get("allow_partial_pot_withdrawal", False))
         self.reset_chips_var = tk.BooleanVar(value=settings.get("reset_chip_accounts_on_restart", True))
         self.shared_chips_var = tk.BooleanVar(value=settings.get("share_team_chips", False))
         self.hand_reordering_var = tk.BooleanVar(value=settings.get("allow_hand_reordering", False))
@@ -287,6 +288,9 @@ class GameSettingsPanel:
                        variable=self.reset_chips_var, wraplength=280, justify="left").grid(
                            row=3, column=0, columnspan=2, sticky="w", pady=(5, 0))
 
+        tk.Checkbutton(self.chip_settings_frame, text="Allow partial pot withdrawals", variable=self.partial_pot_var,
+                       wraplength=280, justify="left").grid(row=4, column=0, columnspan=2, sticky="w", pady=(5, 0))
+
         personal = section("Personal piles on table")
         self.personal_piles = PersonalPileSettings(personal, self.settings, self.players_var, self.category_layout.schedule_layout, self.player_name)
 
@@ -512,6 +516,7 @@ class GameSettingsPanel:
             ),
             "reset_chip_accounts_on_restart": self.reset_chips_var.get(),
             "enable_chip_accounts": self.chip_accounts_var.get(),
+            "allow_partial_pot_withdrawal": self.partial_pot_var.get(),
             "minimum_bet": minimum_bet,
             "starting_balance": starting_balance,
             "require_pot_withdrawal_confirmation": (

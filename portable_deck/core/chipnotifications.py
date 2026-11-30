@@ -22,8 +22,10 @@ def pot_confirmation_notification(game):
     request = g.pending_pot_withdrawal
     requester, beneficiary = request["requester"], request["recipient"]
     voter = g.current_player_index
+    amount = request.get("amount", g.chip_pot)
+    what = f"{amount} chips from the pot" if "amount" in request else f"the {g.chip_pot}-chip pot"
     return PotConfirmationNotification(
-        "pot_approval", voter, requester, beneficiary, g.chip_pot,
+        "pot_approval", voter, requester, beneficiary, amount,
         "Confirm pot withdrawal",
-        f"{g.players[requester].name} requested to give the {g.chip_pot}-chip pot "
+        f"{g.players[requester].name} requested to give {what} "
         f"to {g.players[beneficiary].name}.\n\nAs {g.players[voter].name}, do you approve?")

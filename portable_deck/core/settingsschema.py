@@ -49,6 +49,7 @@ DEFAULT_SETTINGS = {
     "allow_peek_draw_pile": False,
     "allow_reorder_draw_peek": False,
     "allow_bottom_draw_peek": False,
+    "allow_partial_pot_withdrawal": False,
     "configuration_name": "Default",
     "configuration_baseline": {},
     "enable_cards_visibility": False,

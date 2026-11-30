@@ -94,7 +94,8 @@ def build_rules_overview(game):
         RuleEntry("starting_balance", "Starting balance", g.starting_balance),
         RuleEntry("minimum_bet", "Minimum bet", g.minimum_bet),
         RuleEntry("restart", "Restart", "reset balances and pot" if g.reset_chip_accounts_on_restart else "keep balances and pot")
-    ] + flags((("share_team_chips", "Shared chips within team"),
+    ] + flags((("allow_partial_pot_withdrawal", "Partial pot withdrawals"),
+               ("share_team_chips", "Shared chips within team"),
                ("require_pot_withdrawal_confirmation", "Other players approve pot withdrawal"))))
     table = flags((("allow_take_from_table", "Take table cards into hand"),
         ("allow_move_table_card_to_discard", "Discard table cards"),

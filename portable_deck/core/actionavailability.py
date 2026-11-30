@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "insert_draw_deck", "insert_discard_pile",
+    "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -84,6 +84,7 @@ def _evaluate_availability(g, action, context):
         "recycle_discard": g.enable_discard_pile and g.allow_recycle_discard_to_deck,
         "clear_table": g.enable_table and g.allow_manual_table_cleanup and g.enable_discard_pile,
         "leave_session": g.enable_player_leaving,
+        "take_partial_pot": g.enable_chip_accounts and g.allow_partial_pot_withdrawal,
         "buy_chips": g.enable_chip_accounts, "play_chips": g.enable_chip_accounts, "take_pot": g.enable_chip_accounts,
         "insert_draw_deck": g.enable_special_actions and g.allow_insert_draw_deck,
         "insert_discard_pile": g.enable_special_actions and g.allow_insert_discard_pile and g.enable_discard_pile,
@@ -150,11 +151,11 @@ def _evaluate_availability(g, action, context):
                 return ActionAvailability(False, "This personal pile is empty.", "empty_pile")
     if action in {"request_point", "reduce_score", "change_score"} and g.pending_point_request:
         return ActionAvailability(False, "Wait for the other players to confirm the previous score change.", "score_approval_pending")
-    if action in {"play_chips", "take_pot"} and g.pending_pot_withdrawal:
+    if action in {"play_chips", "take_pot", "take_partial_pot"} and g.pending_pot_withdrawal:
         return ActionAvailability(False, "Wait for the pending pot withdrawal to be approved.", "pot_approval_pending")
     if action == "play_chips" and g.chip_balance(g.current_player_index) < g.minimum_bet:
         return ActionAvailability(False, f"Minimum bet: {g.minimum_bet} chips. Available: {g.chip_balance(g.current_player_index)}.", "insufficient_chips")
-    if action == "take_pot" and g.chip_pot == 0:
+    if action in {"take_pot", "take_partial_pot"} and g.chip_pot == 0:
         return ActionAvailability(False, "The pot is empty.", "empty_pot")
     from .drawrecycling import draw_capacity
     if action in {"draw_card", "draw_cards"} and draw_capacity(g, context.draw_pile_id) == 0:

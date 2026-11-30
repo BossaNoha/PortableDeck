@@ -1352,3 +1352,36 @@ every preview position exactly once:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --bottom-draw-peek
 ```
+
+
+Partial pot withdrawals
+-----------------------
+Enable **Game Settings → Chip accounts → Allow partial pot withdrawals** with
+chip accounts enabled. **Pay from pot…** lets the current player choose a recipient
+and a positive whole-number amount up to the current pot. Only that amount moves
+to the recipient's existing chip account; the remainder stays in the pot. Shared
+team accounts behave as with the existing **Take Pot** action. A payout need not
+meet the minimum bet, and the explicit amount may also equal the whole pot.
+**Take Pot** still requests the entire pot and works independently of this option.
+
+If pot approval is enabled, the request freezes the selected amount and recipient.
+Each other active player sees the exact amount, and no chips move until all approve.
+Rejection leaves the pot and balances unchanged. Bets and further withdrawals stay
+blocked during approval as before. Final approval rechecks available chips rather
+than allowing a negative pot. The requested amount is never replaced by the full
+pot at completion. Old pending full-pot requests keep their original behavior.
+
+One payout or approval is one transaction and Undo step. Saves resume pending
+partial requests with their original amount; presets/restart retain the permission
+and existing chip-retention settings. Old saves default to partial withdrawals
+disabled. Cancelling the dialog does nothing, and a changed turn requires reopening it.
+
+CLI enables chip accounts and `pay-pot PLAYER AMOUNT` with
+`--partial-pot-withdrawal`. Player numbers start at 1. Add `--confirmations` to
+require approval; the existing `pot PLAYER` command still takes the full pot:
+
+```sh
+python -m portable_deck.cli --players 3 --partial-pot-withdrawal
+```
+
+For example, after `bet 50`, `pay-pot 2 20` pays player 2 and leaves 30 in the pot.

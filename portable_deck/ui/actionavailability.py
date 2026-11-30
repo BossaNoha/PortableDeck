@@ -44,7 +44,7 @@ def gui_action_bindings(gui):
                 if getattr(gui, name, None) is not None]
     chips = getattr(gui, "chip_bank_ui", None)
     if chips is not None:
-        for name, action in (("buy_button", "buy_chips"), ("play_button", "play_chips"), ("take_button", "take_pot")):
+        for name, action in (("buy_button", "buy_chips"), ("play_button", "play_chips"), ("take_button", "take_pot"), ("partial_button", "take_partial_pot")):
             button = getattr(chips, name, None)
             if button is not None:
                 bindings.append((button, action))

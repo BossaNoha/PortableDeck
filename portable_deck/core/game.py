@@ -118,6 +118,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_peek_draw_pile=False,
         allow_reorder_draw_peek=False,
         allow_bottom_draw_peek=False,
+        allow_partial_pot_withdrawal=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -231,6 +232,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.allow_recycle_discard_to_deck = bool(allow_recycle_discard_to_deck)
         self.reset_chip_accounts_on_restart = bool(reset_chip_accounts_on_restart)
         self.enable_chip_accounts = bool(enable_chip_accounts)
+        if type(allow_partial_pot_withdrawal) is not bool:
+            raise ValueError("allow_partial_pot_withdrawal must be true or false")
+        self.allow_partial_pot_withdrawal = allow_partial_pot_withdrawal
         self.minimum_bet = minimum_bet
         self.starting_balance = starting_balance
         self.require_pot_withdrawal_confirmation = bool(require_pot_withdrawal_confirmation)

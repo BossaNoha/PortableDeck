@@ -25,6 +25,7 @@ class ChipOptions:
     buy_chips: ActionAvailability
     play_chips: ActionAvailability
     take_pot: ActionAvailability
+    take_partial_pot: ActionAvailability
 
 
 def build_chip_options(game):
@@ -37,4 +38,5 @@ def build_chip_options(game):
                        max(1, status.minimum_bet or 1), status.chip_pot,
                        action_availability(game, "buy_chips"),
                        action_availability(game, "play_chips"),
-                       action_availability(game, "take_pot"))
+                       action_availability(game, "take_pot"),
+                       action_availability(game, "take_partial_pot"))
