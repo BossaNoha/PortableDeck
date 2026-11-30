@@ -25,6 +25,7 @@ class GameSettingsPanel:
         self.custom_names_var = custom_names_var if custom_names_var is not None else tk.BooleanVar(value=settings.get("use_custom_player_names", False))
         self.reset_chips_var = tk.BooleanVar(value=settings.get("reset_chip_accounts_on_restart", True))
         self.shared_chips_var = tk.BooleanVar(value=settings.get("share_team_chips", False))
+        self.hand_reordering_var = tk.BooleanVar(value=settings.get("allow_hand_reordering", False))
         self.reduce_score_var = tk.BooleanVar(value=settings.get("allow_reduce_score", False))
         self.custom_score_var = tk.BooleanVar(value=settings.get("allow_custom_score_changes", False))
         self.shared_score_var = tk.BooleanVar(value=settings.get("share_team_score", False))
@@ -120,6 +121,10 @@ class GameSettingsPanel:
 
         self.initial_hands = InitialHandSettings(section("Starting hands"), self.settings, self.players_var,
                                                  self.starting_hand_var, self.category_changed, self.player_name)
+
+        hand = section("Hand")
+        tk.Checkbutton(hand, text="Allow rearranging cards in hand", variable=self.hand_reordering_var,
+                       wraplength=280, justify="left").pack(anchor="w")
 
         scoring = section("Scoring")
         add_tooltip(tk.Checkbutton(
@@ -341,6 +346,7 @@ class GameSettingsPanel:
         self.flipping.enabled.trace_add("write", self.update_feature_controls)
 
         self.section_states = {
+            "Hand": (self.hand_reordering_var,),
             "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
             "Turn order": (self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
@@ -473,6 +479,7 @@ class GameSettingsPanel:
             **self.initial_hands.values(),
             **self.starting_player.values(),
             **self.flipping.values(),
+            "allow_hand_reordering": self.hand_reordering_var.get(),
             "allow_reduce_score": self.reduce_score_var.get(),
             "allow_custom_score_changes": self.custom_score_var.get(),
             "share_team_chips": self.shared_chips_var.get(),

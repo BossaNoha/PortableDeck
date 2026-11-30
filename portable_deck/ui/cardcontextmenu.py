@@ -16,7 +16,7 @@ def card_menu_entries(gui, location):
     if location == "hand":
         include("play_button", game.enable_table or (not game.enable_discard_pile and not game.enable_interactions))
         include("discard_button", game.enable_discard_pile)
-        for name in ("play_face_down_button", "personal_pile_button", "flip_hand_button"):
+        for name in ("play_face_down_button", "personal_pile_button", "flip_hand_button", "move_hand_card_button"):
             include(name)
         include("play_at_spot_button", gui.selection.target_position is not None)
         if hasattr(gui, "interactions_ui") and game.interaction_allowed("give_card"):

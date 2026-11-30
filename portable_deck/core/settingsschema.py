@@ -45,6 +45,7 @@ DEFAULT_SETTINGS = {
     "enable_score_warning": False, "score_warning": 80,
     "allow_reduce_score": False,
     "allow_custom_score_changes": False,
+    "allow_hand_reordering": False,
     "configuration_name": "Default",
     "configuration_baseline": {},
     "enable_cards_visibility": False,

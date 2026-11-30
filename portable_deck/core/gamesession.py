@@ -32,6 +32,7 @@ def export_session(game):
         "score_alerts_seen": game.score_alerts_seen,
         "allow_reduce_score": game.allow_reduce_score,
         "allow_custom_score_changes": game.allow_custom_score_changes,
+        "allow_hand_reordering": game.allow_hand_reordering,
         "configuration_info": game.configuration_info,
         "enable_cards_visibility": game.enable_cards_visibility,
         "cards_visibility": game.cards_visibility,
@@ -232,6 +233,9 @@ def restore_session(game_class, state):
     game.cards_drawn_this_turn = state["cards_drawn_this_turn"]
     game.cards_per_player = state.get("cards_per_player")
     game.allow_reduce_score = state.get("allow_reduce_score", False)
+    game.allow_hand_reordering = state.get("allow_hand_reordering", False)
+    if type(game.allow_hand_reordering) is not bool:
+        raise ValueError("Saved allow_hand_reordering must be true or false")
     game.allow_custom_score_changes = state.get("allow_custom_score_changes", False)
     if type(game.allow_custom_score_changes) is not bool:
         raise ValueError("Saved allow_custom_score_changes must be true or false")

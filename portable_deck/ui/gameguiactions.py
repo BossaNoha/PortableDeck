@@ -417,6 +417,32 @@ class GameGUIActions:
             return result
         return self.run_action(action)
 
+    def move_selected_hand_card(self):
+        from ..core.actionavailability import ActionContext, action_availability
+        snapshot = build_selection_snapshot(self.game)
+        self.selection.synchronize(snapshot)
+        source = self.selection.hand_index
+        available = action_availability(self.game, "move_hand_card", ActionContext(hand_index=source))
+        if not available.allowed:
+            messagebox.showwarning("Cannot move hand card", available.reason, parent=self.root)
+            return
+        position = simpledialog.askinteger(
+            "Move card in hand", f"New position (1–{snapshot.hand_count}):",
+            parent=self.root, minvalue=1, maxvalue=snapshot.hand_count, initialvalue=source + 1)
+        if position is None:
+            return
+        current = build_selection_snapshot(self.game)
+        if (current.session, current.owner, current.hand_revision) != (snapshot.session, snapshot.owner, snapshot.hand_revision):
+            messagebox.showwarning("Hand changed", "Select the card again before moving it.", parent=self.root)
+            return
+        result = self.run_action(lambda: self.session.execute("move_hand_card", card_index=source, target_index=position - 1))
+        if result.success:
+            self.selection.select_hand(position - 1, toggle=False)
+            self.hand_frame.update_hand()
+        else:
+            messagebox.showwarning("Cannot move hand card", result.message, parent=self.root)
+        return result
+
     def change_current_score(self):
         from ..core.actionavailability import action_availability
         available = action_availability(self.game, "change_score")
@@ -574,6 +600,8 @@ class GameGUIActions:
         buttons.extend(self.table_action_buttons)
         if hasattr(self, "flip_hand_button"):
             buttons.append(self.flip_hand_button)
+        if hasattr(self, "move_hand_card_button"):
+            buttons.append(self.move_hand_card_button)
         if hasattr(self, "special_actions_ui"):
             buttons.extend(self.special_actions_ui.buttons)
         if hasattr(self, "visible_hands_button"):

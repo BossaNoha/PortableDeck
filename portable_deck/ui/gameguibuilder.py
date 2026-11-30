@@ -115,6 +115,9 @@ class GameGUIBuilder:
         )
         if self.game.enable_discard_pile:
             self.discard_button.pack(side="left", padx=5)
+        if self.game.allow_hand_reordering:
+            self.move_hand_card_button = tk.Button(self.card_actions_frame, text="Move card in hand…", command=self.move_selected_hand_card)
+            self.move_hand_card_button.pack(side="left", padx=5)
 
         self.play_button = tk.Button(
             self.card_actions_frame,

@@ -179,6 +179,7 @@ class SessionController:
             "buy_chips": lambda: g.buy_chips(parameters["player_index"], parameters["amount"]),
             "play_chips": lambda: g.play_chips(parameters["amount"]),
             "take_pot": lambda: g.request_pot_withdrawal(parameters["player_index"]),
+            "move_hand_card": lambda: g.move_hand_card(card, parameters.get("target_index")),
             "request_point": lambda: g.request_point(),
             "change_score": lambda: g.request_score_change(parameters.get("delta")),
             "reduce_score": lambda: g.reduce_score(),

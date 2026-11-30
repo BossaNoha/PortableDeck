@@ -77,6 +77,7 @@ class ContextActions:
             include("play_face_down_button")
             include("personal_pile_button")
             include("flip_hand_button")
+            include("move_hand_card_button")
             if hasattr(self, "give_button"):
                 shown.append(self.give_button)
                 self.give_button.configure(state="normal" if selected_action_available(gui, "give_card") else "disabled")

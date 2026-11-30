@@ -114,6 +114,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         rotate_starting_player_on_restart=False,
         starting_player_extra_cards=0,
         allow_custom_score_changes=False,
+        allow_hand_reordering=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -240,6 +241,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_custom_score_changes) is not bool:
             raise ValueError("allow_custom_score_changes must be true or false")
         self.allow_custom_score_changes = allow_custom_score_changes
+        if type(allow_hand_reordering) is not bool:
+            raise ValueError("allow_hand_reordering must be true or false")
+        self.allow_hand_reordering = allow_hand_reordering
         self.allow_reduce_score = bool(allow_reduce_score)
         self.require_point_confirmation = require_point_confirmation and score_enabled
         self.scores = [0 for _ in self.players]
@@ -365,6 +369,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             entry = {"player": player_name, "action": "draw_multiple", "count": self.cards_drawn_this_turn}
             self.record_event(entry)
             self.cards_drawn_this_turn = 0
+
+    def move_hand_card(self, source, target):
+        from .handordering import move_hand_card
+        return move_hand_card(self, source, target)
 
     def deal_card_to_current(self, draw_pile_id="main"):
         from .drawpiles import resolve_draw_pile

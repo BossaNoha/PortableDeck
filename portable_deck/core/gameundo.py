@@ -44,12 +44,18 @@ class GameUndoActions:
         self.team_scores = state.get("team_scores", self.team_scores).copy()
         self.personal_piles = copy.deepcopy(state.get("personal_piles", self.personal_piles))
         self.deck.flat_deck = copy.deepcopy(state["remaining_deck"])
+        previous_players = self.players
         self.players = []
         for saved_player in state["players"]:
             player = Player(saved_player["name"])
             player.revealed_indices = set(saved_player.get("revealed_indices", []))
             player.hand = copy.deepcopy(saved_player["hand"])
             self.players.append(player)
+            owner = len(self.players) - 1
+            if (owner >= len(previous_players) or player.hand != previous_players[owner].hand
+                    or player.revealed_indices != previous_players[owner].revealed_indices):
+                from .selectionsnapshot import invalidate_hand_snapshot
+                invalidate_hand_snapshot(self, owner)
         from .drawpiles import DrawPiles
         self.draw_piles = DrawPiles(self.deck.draw_pile, len(self.players))
         if "draw_piles" in state:

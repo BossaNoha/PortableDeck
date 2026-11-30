@@ -53,3 +53,10 @@ def build_selection_snapshot(game):
     markers.table = markers.updated(markers.table, game.table_cards)
     return SelectionSnapshot(markers.session, owner, markers.hands[owner][1],
                              markers.table[1], len(hand), len(game.table_cards))
+
+
+def invalidate_hand_snapshot(game, owner):
+    """Invalidate cached selection after a positional move, even for equal labels."""
+    markers = getattr(game, "_selection_markers", None)
+    if markers is not None:
+        markers.hands.pop(owner, None)

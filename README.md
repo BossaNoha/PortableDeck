@@ -1229,3 +1229,30 @@ python -m portable_deck.cli --players 3 --custom-score-changes --allow-score-red
 ```
 
 Then use `score +120` or `score -30`. The existing `point` command still adds one.
+
+
+Rearrange cards in hand
+----------------------
+Enable **Game Settings → Hand → Allow rearranging cards in hand**. Select a card
+and use **Move card in hand…**, either from the hand action controls or its
+right-click menu. Enter its final position (starting at 1). Other cards keep their
+relative order. This moves the card within the current player's hand without
+playing, discarding, drawing or transferring it. Revealed status follows the
+specific moved card, including when several cards have the same label.
+
+The moved card stays selected in the GUI. Cancellation does nothing, and a changed
+hand/turn requires selecting the card again. Existing hand-to-table drag behavior
+is unchanged. Same-position moves are rejected without creating an Undo entry.
+Public logs contain no card identities. Presets, saves and restart keep the
+permission; saved hands keep their actual order and Undo restores the previous
+order and revealed states. Restart deals fresh hands as usual. Old saves default
+to rearranging disabled.
+
+CLI enables `move-hand CARD POSITION` with `--reorder-hand`. Both numbers start
+at 1; POSITION is the final slot after moving the card:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 5 --reorder-hand
+```
+
+For example, `move-hand 1 3` changes `[A, B, C, D]` to `[B, C, A, D]`.

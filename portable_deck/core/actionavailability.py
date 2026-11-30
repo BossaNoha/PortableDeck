@@ -26,7 +26,7 @@ class ActionAvailability:
 ACTIONS = frozenset((
     "discard_table_cards", "take_table_cards", "discard_cards", "play_cards", "reverse_turn_order", "draw_card", "discard_card", "play_card", "play_face_down", "play_personal_pile", "take_personal_pile", "swap_table_card",
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
-    "flip_table_card", "move_table_card", "request_point", "reduce_score", "change_score",
+    "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
     "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
@@ -61,6 +61,7 @@ def _evaluate_availability(g, action, context):
         "deal_cards": g.enable_special_actions and g.allow_deal_cards,
         "start_shared_offer": g.enable_special_actions and g.allow_shared_offer,
         "draw_card": True,
+        "move_hand_card": g.allow_hand_reordering,
         "discard_card": g.enable_discard_pile,
         "play_card": g.enable_table or (not g.enable_discard_pile and not g.enable_interactions),
         "swap_table_card": g.enable_table and g.allow_positioned_play and g.occupied_slot_action == "swap",
@@ -126,7 +127,7 @@ def _evaluate_availability(g, action, context):
         return ActionAvailability(False, "Too few cards to deal one to each active player.", "insufficient_cards")
     if action in {"take_table_cards", "discard_table_cards"} and len(g.table_cards) < 2:
         return ActionAvailability(False, "At least two table cards are needed.", "not_enough_cards")
-    if action in {"play_cards", "discard_cards", "give_cards"} and len(g.players[g.current_player_index].hand) < 2:
+    if action in {"play_cards", "discard_cards", "give_cards", "move_hand_card"} and len(g.players[g.current_player_index].hand) < 2:
         return ActionAvailability(False, "At least two hand cards are needed.", "not_enough_cards")
     if action in {"play_personal_pile", "take_personal_pile"}:
         if context.owner is not None or context.pile_index is not None:
@@ -179,7 +180,7 @@ def _evaluate_availability(g, action, context):
         if rule["no_chips"] and g.enable_chip_accounts:
             details.append(f"Your chip account must be empty. Available: {g.chip_balance(g.current_player_index)}.")
         return ActionAvailability(False, ("All conditions required. " if rule["match"] == "all" else "At least one condition required. ") + " ".join(details), "leave_conditions_not_met")
-    hand_actions = {"play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
+    hand_actions = {"move_hand_card", "play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
     if (action in hand_actions or action in {"insert_draw_deck", "insert_discard_pile"}) and context.hand_index is None:
         return ActionAvailability(False, "Select a card in your hand first.", "selection_required")
     if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"} and context.table_index is None:

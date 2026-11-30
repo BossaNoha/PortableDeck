@@ -56,6 +56,7 @@ def build_rules_overview(game):
                   + ("; keep top discard card" if link.get("keep_top", False) else ""))
         for pile_id, link in g.draw_pile_recycling.items()
     ])
+    add("hand_ordering", "Hand", g.allow_hand_reordering, [RuleEntry("allow_hand_reordering", "Move cards within your hand")])
     turn_rules = []
     if g.starting_player_mode != "first":
         turn_rules.extend([
