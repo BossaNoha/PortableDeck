@@ -88,6 +88,8 @@ def export_session(game):
         "enable_initial_table_cards": game.enable_initial_table_cards,
         "initial_table_card_count": game.initial_table_card_count,
         "initial_table_source": game.initial_table_source,
+        "enable_initial_table_layout": game.enable_initial_table_layout,
+        "initial_table_layout": game.initial_table_layout,
         "enable_initial_discard_piles": game.enable_initial_discard_piles,
         "initial_discard_piles": game.initial_discard_piles,
         "enable_linked_recycling": game.enable_linked_recycling,
@@ -374,6 +376,10 @@ def restore_session(game_class, state):
     game.enable_initial_table_cards = state.get("enable_initial_table_cards", False)
     game.initial_table_card_count = state.get("initial_table_card_count", 0)
     game.initial_table_source = state.get("initial_table_source", "main")
+    from .initialtable import normalize_initial_table_layout
+    game.enable_initial_table_layout = state.get("enable_initial_table_layout", False)
+    game.initial_table_layout = normalize_initial_table_layout(game.enable_initial_table_layout,
+        state.get("initial_table_layout", []), game.initial_table_card_count)
     validate_initial_table(game.enable_initial_table_cards, game.initial_table_card_count, game.initial_table_source)
     game.initialize_roles_teams(state.get("enable_roles_teams", False), state.get("enable_dealer", False),
                                 state.get("enable_teams", False), state.get("team_count", 1),
@@ -404,5 +410,7 @@ def restore_session(game_class, state):
         raise ValueError("Saved enable_linked_recycling must be true or false")
     game.draw_pile_recycling = normalize_recycling(state.get("draw_pile_recycling", {}), game.draw_pile_setup, game.shared_discard_pile_count, game.personal_discard_pile_count)
     game.apply_feature_settings()
+    from .initialtable import validate_custom_table_geometry
+    validate_custom_table_geometry(game)
     game.ensure_initial_log()
     return game

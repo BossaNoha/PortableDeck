@@ -50,7 +50,9 @@ class GameTableActions(TablePlacementActions):
         table_entry["card"] = replacement
         table_entry["player"] = player.name
         player.draw_card(returned_card)
-        self.log_action(player.name, "swap_table_card", replacement, returned_card=returned_card)
+        face_up = table_entry.get("face_up", True)
+        self.log_action(player.name, "swap_table_card", replacement if face_up else None,
+                        **({"returned_card": returned_card} if face_up else {}))
         return replacement, returned_card
 
     def take_from_table(self, index):

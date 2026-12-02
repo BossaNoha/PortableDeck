@@ -155,11 +155,13 @@ def validate_settings_and_game(values):
             settings["enable_initial_personal_piles"], settings["initial_personal_piles"], counts)
     except ValueError as error:
         invalid(str(error), "initial_personal_piles")
-    from .initialtable import validate_initial_table
+    from .initialtable import validate_initial_table, normalize_initial_table_layout
     try:
         validate_initial_table(settings["enable_initial_table_cards"], settings["initial_table_card_count"], settings["initial_table_source"])
+        settings["initial_table_layout"] = normalize_initial_table_layout(settings["enable_initial_table_layout"],
+            settings["initial_table_layout"], settings["initial_table_card_count"])
     except ValueError as error:
-        invalid(str(error), "enable_initial_table_cards", "initial_table_card_count", "initial_table_source")
+        invalid(str(error), "enable_initial_table_cards", "initial_table_card_count", "initial_table_source", "enable_initial_table_layout", "initial_table_layout")
     from .initialdiscards import normalize_initial_discards
     try:
         settings["initial_discard_piles"] = normalize_initial_discards(settings["enable_initial_discard_piles"],
@@ -200,7 +202,7 @@ def validate_settings_and_game(values):
     try:
         required = starting_card_requirement(game, settings["cards_per_player"])
     except ValueError as error:
-        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles", "enable_initial_table_cards", "initial_table_card_count", "initial_table_source", "initial_discard_piles", "initial_hand_counts", "starting_player_extra_cards")
+        invalid(str(error), "initial_hand_sources", "draw_pile_setup", "initial_personal_piles", "enable_initial_table_cards", "initial_table_card_count", "initial_table_source", "enable_initial_table_layout", "initial_table_layout", "initial_discard_piles", "initial_hand_counts", "starting_player_extra_cards")
     if required > len(game.deck.flat_deck):
         invalid("Not enough cards for starting hands and configured piles.", "draw_pile_setup", "cards_per_player", "initial_personal_piles", "initial_table_card_count", "initial_discard_piles", "initial_hand_counts", "starting_player_extra_cards")
     return settings, game

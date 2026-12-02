@@ -57,6 +57,10 @@ def build_rules_overview(game):
         for pile_id, link in g.draw_pile_recycling.items()
     ])
     add("hand_ordering", "Hand", g.allow_hand_reordering, [RuleEntry("allow_hand_reordering", "Move cards within your hand")])
+    add("initial_table_layout", "Initial table layout", g.enable_table and g.enable_initial_table_cards and g.enable_initial_table_layout,
+        [RuleEntry(f"initial_table_slot_{index}", f"Card {index + 1}",
+                   f"Row {entry['position'][0] + 1}, column {entry['position'][1] + 1}; " + ("face up" if entry["face_up"] else "face down"))
+         for index, entry in enumerate(g.initial_table_layout)])
     turn_rules = []
     if g.starting_player_mode != "first":
         turn_rules.extend([

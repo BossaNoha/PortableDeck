@@ -1044,14 +1044,14 @@ python -m portable_deck.cli --players 2 --hand 3 --initial-personal-pile 1 1 4 m
 Initial shared table cards
 --------------------------
 In **Game Settings → Table → Table settings → Initial table cards**, enable
-**Place face-up cards at game start**, set a count and choose a shared draw source.
+**Place cards at game start**, set a count and choose a shared draw source.
 Main and additional shared piles are supported; player-owned draw piles cannot
 supply initial shared table cards. Zero places no cards. Disabling the table
 also disables this initial placement without erasing the configuration.
 
 Cards are placed after starting hands and personal piles, using the same automatic
-positions as normal plays. Placement follows the existing table limits and the
-player-row layout when enabled. All cards are face up and marked as **Setup**.
+positions as normal plays by default. Placement follows the existing table limits
+and the player-row layout when enabled. Default cards are face up and marked as **Setup**.
 Combined source demand and available positions are checked before any shuffle or
 deal. **Check deck** includes both checks. Presets, saves, Undo and restart retain
 this setup; loading a save preserves the live table rather than dealing again.
@@ -1061,6 +1061,40 @@ CLI uses `--initial-table-cards COUNT SOURCE`, for example:
 ```sh
 python -m portable_deck.cli --players 2 --hand 3 --initial-table-cards 1 main
 ```
+
+Enable **Custom positions and facing** to give each starting table card a fixed
+row, column and facing. Enter one line per card, in draw order, for example:
+
+```text
+1 1 down
+1 2 up
+2 1 down
+```
+
+Rows and columns start at 1 in both the form and CLI. The example places three
+cards in different slots, with only the second face up. The number of lines must
+match the starting table count. Positions must be distinct and within enabled
+table limits; player-row layouts also require an existing player's row. Explicit
+slots may have gaps and do not need to be adjacent. Switching custom layout off
+restores automatic face-up placement while retaining its saved configuration.
+
+This controls the initial layout independently of permissions to play face down
+or flip cards during play. Enable the existing flipping rules when players need
+to reveal cards. Face-down identities stay hidden in table views and in public
+move/swap events. Presets, save/load, restart and New deal retain the layout.
+Loading preserves the current table and does not reapply the initial arrangement.
+
+CLI: repeat `--initial-table-slot ROW COLUMN up|down` in draw order. For example:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 0 --initial-table-slot 1 1 down --initial-table-slot 1 2 up --initial-table-slot 2 1 down
+```
+
+Without `--initial-table-cards`, the count is inferred from the slots and the
+source is `main`. With `--initial-table-cards COUNT SOURCE`, all slots use that
+shared source and the explicit count must match. The option is off by default;
+existing presets and saves continue using automatic face-up placement.
+
 
 
 Initial shared discard cards

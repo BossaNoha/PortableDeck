@@ -153,7 +153,8 @@ class TablePlacementActions:
 
         entry["position"] = list(position)
         self._compact_main_line()
-        self.log_action(self.players[self.current_player_index].name, "move_table_card", entry["card"])
+        self.log_action(self.players[self.current_player_index].name, "move_table_card",
+                        entry["card"] if entry.get("face_up", True) else None)
         return entry["card"]
 
     def default_table_position(self):
