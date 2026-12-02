@@ -219,6 +219,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("deal_to_hand_size", "Deal active hands up to a chosen size"))
     if g.allow_reveal_to_table and g.allow_reveal_multiple_cards:
         special.append(RuleEntry("reveal_many_to_table", "Reveal multiple top draw cards onto the table"))
+    if g.allow_draw_from_bottom:
+        special.append(RuleEntry("draw_from_bottom", "Draw cards from the bottom of the selected draw pile"))
     if g.allow_transfer_draw_cards:
         special.append(RuleEntry("transfer_draw_cards", "Transfer top cards between accessible draw piles"))
     if g.allow_deal_draw_to_personal_pile:

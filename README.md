@@ -2213,3 +2213,30 @@ older saves default to disabled.
 CLI: **--transfer-draw-cards**, select **source ID** if needed, then use
 **transfer-draw COUNT TARGET top|bottom**. For example,
 **transfer-draw 2 reserve bottom** moves two top cards to the bottom of reserve.
+
+
+Draw cards from the bottom of a draw pile
+----------------------------------------
+Enable **Game Settings → Special actions → Allow drawing from the bottom of a
+draw pile**, with special actions enabled. The option is disabled by default and
+independent of ordinary multi-card drawing. **Draw from bottom…**, also in the
+contextual **Special actions** menu, lets the player choose a positive count.
+
+Cards enter the current player's hand from the bottom inward: a top-first pile
+[A, B, C] drawn twice from bottom gives C then B and leaves A. Named-source access
+rules apply. The whole batch must fit the remaining turn draw budget and source
+capacity before the first draw. The same linked automatic recycling rules as
+ordinary draws apply, including retained discard-top cards. Refilling happens
+only when the source becomes empty; it is not done for a rejected batch.
+
+Bottom draws share the existing draw counter with top draws, discard draws and
+private search taking. They fulfill the current player's effective draw minimum,
+consume their effective draw maximum and respect the no-drawing-after-play rule.
+Public history records that a bottom draw occurred without card identities;
+only the normal authorized hand view shows the drawn cards. A batch forms one
+Undo step and one checkpoint, including any recycling. The GUI count prompt is
+bounded by supply and remaining budget and rechecks the turn before submitting.
+
+Saves and presets retain the permission; restart and new deals retain it, and
+older saves default to disabled. CLI: **--draw-from-bottom**, then
+**draw-bottom COUNT**, optionally after **source ID**.
