@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "discard_draw_cards", "place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "deal_draw_to_personal_pile", "discard_draw_cards", "place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -52,6 +52,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "deal_draw_to_personal_pile": g.enable_special_actions and g.allow_deal_draw_to_personal_pile and g.enable_table and g.enable_personal_piles,
         "discard_draw_cards": g.enable_special_actions and g.allow_discard_draw_cards and g.enable_discard_pile,
         "place_draw_face_down": g.enable_special_actions and g.allow_place_draw_face_down and g.enable_table,
         "reveal_many_to_table": g.enable_special_actions and g.allow_reveal_to_table and g.allow_reveal_multiple_cards and g.enable_table,
@@ -183,11 +184,15 @@ def _evaluate_availability(g, action, context):
             reveal_table_position(g, context.target_position)
         except ActionValidationError as error:
             return ActionAvailability(False, str(error), error.code)
+    if action == "deal_draw_to_personal_pile":
+        from .drawpersonal import draw_personal_targets
+        if not draw_personal_targets(g):
+            return ActionAvailability(False, "No accessible active personal pile is available.", "no_eligible_piles")
     if action == "discard_draw_cards":
         from .pileoptions import discard_destinations
         if not discard_destinations(g, g.current_player_index):
             return ActionAvailability(False, "No discard destination is available.", "no_discard_destination")
-    if action in {"discard_draw_cards", "place_draw_face_down", "reveal_to_table", "reveal_many_to_table", "peek_draw_pile", "search_draw_pile", "take_searched_card"} and not draw_pile.cards:
+    if action in {"deal_draw_to_personal_pile", "discard_draw_cards", "place_draw_face_down", "reveal_to_table", "reveal_many_to_table", "peek_draw_pile", "search_draw_pile", "take_searched_card"} and not draw_pile.cards:
         return ActionAvailability(False, "The draw pile is empty.", "empty_deck")
     if action == "deal_to_hand_size" and not draw_pile.cards:
         return ActionAvailability(False, "The selected draw pile is empty.", "empty_deck")

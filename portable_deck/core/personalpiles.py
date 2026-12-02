@@ -133,6 +133,11 @@ class PersonalPileActions:
         if card is None:
             return None
         self.cards_played_this_turn += 1
+        self._insert_personal_pile_card(owner, pile, card)
+        self.log_action(self.players[self.current_player_index].name, "play_to_personal_pile", card, owner=self.players[owner].name, pile=pile)
+        return card
+
+    def _insert_personal_pile_card(self, owner, pile, card):
         cards = self.personal_piles[owner][pile]
         rule = self.personal_pile_settings[owner][pile]
         if rule["ordered"] and rule["order_by"] == "time" and rule["new_card"] == "bottom":
@@ -141,8 +146,6 @@ class PersonalPileActions:
             cards.append(card)
         if rule["ordered"] and rule["order_by"] == "size":
             cards.sort(key=self.personal_card_sort_key, reverse=rule["size_order"] == "down")
-        self.log_action(self.players[self.current_player_index].name, "play_to_personal_pile", card, owner=self.players[owner].name, pile=pile)
-        return card
 
     def take_from_personal_pile(self, owner, pile):
         if not self.can_access_personal_pile(owner, pile) or not self.personal_piles[owner][pile]:

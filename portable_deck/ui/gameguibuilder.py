@@ -342,6 +342,9 @@ class GameGUIBuilder:
             if self.game.allow_discard_draw_cards:
                 self.discard_draw_cards_button = tk.Button(self.card_actions_frame, text="Discard top draw cards…", command=self.discard_draw_cards)
                 self.discard_draw_cards_button.pack(side="left", padx=5)
+            if self.game.allow_deal_draw_to_personal_pile:
+                self.deal_draw_to_pile_button = tk.Button(self.card_actions_frame, text="Deal draw cards to personal pile…", command=self.deal_draw_to_personal_pile)
+                self.deal_draw_to_pile_button.pack(side="left", padx=5)
             if self.game.allow_new_deal:
                 self.new_deal_button = tk.Button(self.card_actions_frame, text="New deal…", command=self.new_deal)
                 self.new_deal_button.pack(side="left", padx=5)

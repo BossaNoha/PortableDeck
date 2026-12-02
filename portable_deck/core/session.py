@@ -158,6 +158,7 @@ class SessionController:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile preview ready.")
         from .piletransfer import _transfer_after_validation, _take_after_validation as _take_pile_after_validation, _discard_after_validation
+        from .drawpersonal import deal_draw_to_personal_pile
         from .drawdiscard import discard_draw_cards
         from .revealtotable import reveal_to_table, reveal_many_to_table, place_draw_face_down
         from .dealtohandsize import deal_to_hand_size
@@ -173,6 +174,7 @@ class SessionController:
             "start_shared_offer": lambda: start_shared_offer(g, context.draw_pile_id),
             "choose_shared_offer": lambda: choose_shared_offer(g, card),
             "deal_to_hand_size": lambda: deal_to_hand_size(g, parameters.get("target_size"), context.draw_pile_id, parameters.get("player_targets")),
+            "deal_draw_to_personal_pile": lambda: deal_draw_to_personal_pile(g, parameters.get("count"), parameters.get("owner"), parameters.get("pile_index"), context.draw_pile_id),
             "discard_draw_cards": lambda: discard_draw_cards(g, parameters.get("count"), parameters.get("pile_index", 0), parameters.get("personal", False), context.draw_pile_id),
             "place_draw_face_down": lambda: place_draw_face_down(g, parameters.get("count", 1), context.draw_pile_id),
             "reveal_many_to_table": lambda: reveal_many_to_table(g, parameters.get("count"), context.draw_pile_id),

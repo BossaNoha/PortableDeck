@@ -95,6 +95,7 @@
   "allow_reveal_multiple_cards": false,
   "allow_place_draw_face_down": false,
   "allow_discard_draw_cards": false,
+  "allow_deal_draw_to_personal_pile": false,
   "allow_deal_to_hand_size": false,
   "allow_individual_deal_targets": false,
   "allow_deal_cards": false,

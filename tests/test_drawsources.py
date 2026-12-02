@@ -16,7 +16,7 @@ from tests.test_turnhandoff import HandoffGUI
 class DrawSourceTests(unittest.TestCase):
     def game(self):
         game = Game(2, str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"), enable_undo=True,
-                    enable_special_actions=True, allow_draw_multiple_cards=True, allow_draw_to_hand_size=True, allow_deal_to_hand_size=True, allow_reveal_to_table=True, allow_reveal_multiple_cards=True, allow_place_draw_face_down=True, allow_discard_draw_cards=True,
+                    enable_special_actions=True, allow_draw_multiple_cards=True, allow_draw_to_hand_size=True, allow_deal_to_hand_size=True, allow_reveal_to_table=True, allow_reveal_multiple_cards=True, allow_place_draw_face_down=True, allow_discard_draw_cards=True, enable_personal_piles=True, allow_deal_draw_to_personal_pile=True,
                     allow_shuffle_draw_deck=True, allow_deal_cards=True, allow_shared_offer=True, allow_peek_draw_pile=True, allow_search_draw_pile=True, allow_reorder_draw_peek=True, allow_bottom_draw_peek=True)
         game.allow_insert_draw_deck = True
         game.allow_recycle_discard_to_deck = True

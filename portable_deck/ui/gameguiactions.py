@@ -248,6 +248,12 @@ class GameGUIActions:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
 
+    def deal_draw_to_personal_pile(self):
+        from .drawpersonalui import DrawPersonalUI
+        if not hasattr(self, "draw_personal_ui"):
+            self.draw_personal_ui = DrawPersonalUI(self)
+        return self.draw_personal_ui.show()
+
     def discard_draw_cards(self):
         from .drawdiscardui import DrawDiscardUI
         if not hasattr(self, "draw_discard_ui"):
@@ -694,6 +700,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "draw_personal_ui"):
+            self.draw_personal_ui.close()
         if hasattr(self, "draw_discard_ui"):
             self.draw_discard_ui.close()
         if hasattr(self, "deal_recipients_ui"):
@@ -759,6 +767,8 @@ class GameGUIActions:
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):
             buttons.append(self.transfer_pile_cards_button)
+        if hasattr(self, "deal_draw_to_pile_button"):
+            buttons.append(self.deal_draw_to_pile_button)
         if hasattr(self, "discard_draw_cards_button"):
             buttons.append(self.discard_draw_cards_button)
         if hasattr(self, "place_draw_face_down_button"):

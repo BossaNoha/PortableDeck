@@ -2154,3 +2154,32 @@ restart and new deals retain it, and older saves default to disabled.
 CLI: **--discard-draw-cards**, then **discard-draw COUNT shared|personal PILE**,
 with pile numbers starting at one. Use **source ID** first for a named draw pile.
 For example, **discard-draw 2 shared 1** moves two top cards to shared discard 1.
+
+
+Deal top draw cards directly to a personal pile
+-----------------------------------------------
+Enable **Game Settings → Special actions → Allow dealing top draw cards to a
+personal pile**, together with special actions, table and personal piles.
+The option is disabled by default. **Deal draw cards to personal pile…**, also
+in the contextual **Special actions** menu, opens a count and target selector.
+The currently selected accessible draw pile provides the cards.
+
+Targets are personal piles owned by active players that the current player can
+access, including other players' piles when access rules permit. The core checks
+the target and entire source batch before removing any card. Invalid or
+inaccessible targets, departed owners and insufficient source cards refuse the
+whole action. Empty sources are not automatically recycled or switched.
+
+Each top card is inserted using the same rules as normal hand-to-pile play:
+append at top, insert at bottom for time-ordered bottom placement, or sort by
+size and direction. Existing cards remain in the destination. Card identities
+are public like other personal table-pile cards; history records each card and
+target. Cards never enter a hand, and the distribution neither consumes nor
+fulfills individual turn draw/play limits or closes drawing after play.
+
+The dialog rechecks turn owner/session and available target piles on submission.
+A successful batch forms one Undo step and one checkpoint. Saves and presets
+retain the permission; restart and new deals retain it, and older saves default
+to disabled. CLI: **--deal-draw-to-personal-pile** also enables personal piles;
+use **deal-pile COUNT PLAYER PILE**, with player and pile numbers starting at one.
+Choose **source ID** first to use a named draw pile.
