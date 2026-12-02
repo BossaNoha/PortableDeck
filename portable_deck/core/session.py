@@ -345,6 +345,10 @@ class SessionController:
         error = end_turn_hand_limit_error(self.game)
         if error:
             return ActionAvailability(False, str(error), error.code)
+        from .turndrawminimum import end_turn_draw_minimum_error
+        error = end_turn_draw_minimum_error(self.game)
+        if error:
+            return ActionAvailability(False, str(error), error.code)
         return ActionAvailability(True)
 
     def next_player_options(self):

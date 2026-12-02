@@ -137,6 +137,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         turn_draw_limit=1,
         enable_individual_draw_limits=False,
         individual_draw_limits=None,
+        enable_turn_draw_minimum=False,
+        turn_draw_minimum=1,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -164,10 +166,15 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_turn_draw_limit(enable_turn_draw_limit, turn_draw_limit)
         self.enable_turn_draw_limit = enable_turn_draw_limit
         self.turn_draw_limit = turn_draw_limit
+        self.enable_turn_draw_minimum = enable_turn_draw_minimum
+        self.turn_draw_minimum = turn_draw_minimum
         from .turndrawlimit import normalize_individual_draw_limits
         self.enable_individual_draw_limits = enable_individual_draw_limits
         self.individual_draw_limits = normalize_individual_draw_limits(enable_individual_draw_limits,
             [] if individual_draw_limits is None else individual_draw_limits, num_players)
+        from .turndrawminimum import validate_draw_bounds
+        validate_draw_bounds(self.enable_turn_draw_minimum, self.turn_draw_minimum, self.enable_turn_draw_limit,
+            self.turn_draw_limit, self.enable_individual_draw_limits, self.individual_draw_limits, num_players)
         from .handlimit import normalize_individual_hand_limits
         self.enable_individual_hand_limits = enable_individual_hand_limits
         self.individual_hand_limits = normalize_individual_hand_limits(enable_individual_hand_limits,
@@ -568,6 +575,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
                 raise ActionValidationError("confirmation_required", "Complete the pending confirmation first.")
         from .handlimit import end_turn_hand_limit_error
         error = end_turn_hand_limit_error(self)
+        if error:
+            raise error
+        from .turndrawminimum import end_turn_draw_minimum_error
+        error = end_turn_draw_minimum_error(self)
         if error:
             raise error
         self.log_draws_for_turn()

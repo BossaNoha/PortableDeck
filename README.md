@@ -1729,3 +1729,25 @@ sets a common maximum of two, zero for player 1 and four for player 3.
 Repeat **--player-draw-limit PLAYER COUNT** for different players (numbered from
 one). This option enables the draw limit; without **--turn-draw-limit**, players
 without overrides inherit the default maximum of one.
+
+
+Minimum draws before ending a turn
+---------------------------------
+Enable **Game Settings → Turn order → Require draws before ending turn** and
+set **Minimum draws**. The rule is disabled by default; zero adds no requirement.
+The minimum works independently of the optional maximum. If both are enabled,
+the minimum cannot exceed any player's effective maximum, including overrides.
+
+Ordinary draws, multi-card draws, cards taken through private draw-pile search,
+and draws from discard piles all count. Starting hands, dealing to players,
+shared offers and card transfers do not count. The GUI displays the outstanding
+requirement and disables Next turn, manual handoff and Skip until it is met.
+The core also checks these actions for CLI and when confirming hotseat handoff.
+The requirement remains in force when draw sources are empty; it does not draw,
+recycle or waive the minimum automatically. Use it with sufficient draw supply
+or recycling configured for the session. Leaving the session remains governed
+by the existing leaving settings.
+
+Undo and saved sessions retain the draw count. A new turn, restart or new deal
+starts a fresh count. Presets retain the minimum setting. CLI:
+**--turn-draw-minimum 2**; optionally combine with **--turn-draw-limit 3**.
