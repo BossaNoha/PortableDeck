@@ -45,6 +45,7 @@ class GameSettingsPanel:
         self.skip_next_player_var = tk.BooleanVar(value=settings.get("allow_skip_next_player", False))
         self.reverse_turn_order_var = tk.BooleanVar(value=settings.get("allow_reverse_turn_order", False))
         self.empty_draw_waiver_var = tk.BooleanVar(value=settings.get("waive_draw_minimum_when_empty", False))
+        self.block_draw_after_play_var = tk.BooleanVar(value=settings.get("block_draw_after_play", False))
         self.draw_before_play_var = tk.BooleanVar(value=settings.get("require_draw_minimum_before_play", False))
         self.draw_minimum_var = tk.BooleanVar(value=settings.get("enable_turn_draw_minimum", False))
         self.draw_minimum_count_var = tk.StringVar(value=str(settings.get("turn_draw_minimum", 1)))
@@ -357,6 +358,8 @@ class GameSettingsPanel:
         self.draw_before_play_check.pack(anchor="w", padx=18)
         self.draw_minimum_var.trace_add("write", self.update_draw_minimum_controls)
         self.update_draw_minimum_controls()
+        tk.Checkbutton(turns, text="No drawing after playing a card", variable=self.block_draw_after_play_var,
+                       wraplength=280, justify="left").pack(anchor="w")
         tk.Checkbutton(turns, text="Limit cards played per turn", variable=self.play_limit_var,
                        wraplength=280, justify="left").pack(anchor="w")
         play_limit_row = tk.Frame(turns)
@@ -424,7 +427,7 @@ class GameSettingsPanel:
             "Hand": (self.hand_reordering_var,),
             "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
-            "Turn order": (self.play_limit_var, self.draw_minimum_var, self.draw_limit_var, self.hand_limit_var, self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
+            "Turn order": (self.block_draw_after_play_var, self.play_limit_var, self.draw_minimum_var, self.draw_limit_var, self.hand_limit_var, self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
             "Flipping cards": (self.flipping.enabled,),
             "Special actions": (self.special_actions.enabled,),
             "Scoring": (self.score_var,),
@@ -554,6 +557,7 @@ class GameSettingsPanel:
             "turn_draw_minimum": int(self.draw_minimum_count_var.get()),
             "waive_draw_minimum_when_empty": self.empty_draw_waiver_var.get(),
             "require_draw_minimum_before_play": self.draw_before_play_var.get(),
+            "block_draw_after_play": self.block_draw_after_play_var.get(),
             "enable_turn_play_limit": self.play_limit_var.get(),
             "turn_play_limit": int(self.play_limit_count_var.get()),
             "enable_turn_draw_limit": self.draw_limit_var.get(),

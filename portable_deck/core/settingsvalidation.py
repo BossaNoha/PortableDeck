@@ -189,13 +189,14 @@ def validate_settings_and_game(values):
             settings["individual_play_limits"], settings["num_players"])
     except ValueError as error:
         invalid(str(error), "enable_turn_play_limit", "turn_play_limit", "enable_individual_play_limits", "individual_play_limits", "require_draw_minimum_before_play")
-    from .turndrawlimit import validate_turn_draw_limit, normalize_individual_draw_limits
+    from .turndrawlimit import validate_turn_draw_limit, normalize_individual_draw_limits, validate_draw_after_play
     try:
+        validate_draw_after_play(settings["block_draw_after_play"])
         validate_turn_draw_limit(settings["enable_turn_draw_limit"], settings["turn_draw_limit"])
         settings["individual_draw_limits"] = normalize_individual_draw_limits(settings["enable_individual_draw_limits"],
             settings["individual_draw_limits"], settings["num_players"])
     except ValueError as error:
-        invalid(str(error), "enable_turn_draw_limit", "turn_draw_limit", "enable_individual_draw_limits", "individual_draw_limits")
+        invalid(str(error), "enable_turn_draw_limit", "turn_draw_limit", "enable_individual_draw_limits", "individual_draw_limits", "block_draw_after_play")
     from .turndrawminimum import validate_draw_bounds, validate_empty_draw_waiver, normalize_individual_draw_minimums
     try:
         validate_empty_draw_waiver(settings["waive_draw_minimum_when_empty"])

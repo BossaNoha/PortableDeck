@@ -43,7 +43,18 @@ def remaining_turn_draws(game):
     return max(0, effective_turn_draw_limit(game) - turn_draws_used(game))
 
 
+def validate_draw_after_play(enabled):
+    if type(enabled) is not bool:
+        raise ValueError("block_draw_after_play must be true or false")
+
+
+def drawing_closed(game):
+    return game.block_draw_after_play and game.cards_played_this_turn > 0
+
+
 def turn_draw_limit_error(game, count=1):
+    if drawing_closed(game):
+        return ActionValidationError("draw_after_play_blocked", "Drawing is closed after playing a card this turn.")
     remaining = remaining_turn_draws(game)
     if remaining is not None and count > remaining:
         return ActionValidationError("draw_limit_exceeded",

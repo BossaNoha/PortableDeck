@@ -53,6 +53,9 @@ def validate_empty_draw_waiver(enabled):
 
 def has_draw_supply(game):
     """Inspect reachable sources without drawing, recycling or checking turn-end actions."""
+    from .turndrawlimit import drawing_closed
+    if drawing_closed(game):
+        return False
     from .drawpiles import draw_pile_options
     from .drawrecycling import draw_capacity, recyclable_card_count
     for pile in draw_pile_options(game):

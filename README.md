@@ -1895,3 +1895,33 @@ A new turn resets draw usage; Undo and saved sessions restore it. The setting is
 retained in presets, restart and new deals. Older saves default to disabled.
 CLI: **--turn-draw-minimum 2 --draw-minimum-before-play**. The second option alone
 does not enable the main minimum rule.
+
+
+Optional no drawing after playing
+---------------------------------
+Enable **Game Settings → Turn order → No drawing after playing a card**.
+The setting is disabled by default and independent of maximum draw/play limits.
+CLI: **--no-draw-after-play**.
+
+The first successful counted play from the current hand closes drawing for the
+rest of that turn. All previously documented play paths count, including table
+swaps, personal-pile plays and fallback play back into the draw pile. Discarding,
+transfers, special placement and rearrangement of existing table cards do not
+close drawing. Failed plays do not close it either.
+
+Once closed, ordinary draws, multi-card draws, drawing to a target hand size,
+search-result taking and draws from discard are refused before changing cards
+or recycling automatically. Switching sources does not reopen drawing. Private
+search and peek remain available, with taking disabled. Dealing to all active
+players and shared offers remain separate distribution actions.
+
+If a positive draw minimum applies, it must be met (or waived under the enabled
+empty-supply rule) before the first play. This prevents closing drawing while
+still owing mandatory draws. After a waived first play closes drawing, that
+minimum remains waived for the turn even if cards return to a source: they are
+no longer legally drawable. Other turn-ending requirements still apply.
+
+The status shows **drawing closed after playing**. A new turn, including manual
+handoff or skip, reopens drawing; reversing direction does not. Undo restores
+the phase using the existing play count. New deals and restart reset the count;
+saves and presets preserve the setting. Older saves default to disabled.

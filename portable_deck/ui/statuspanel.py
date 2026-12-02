@@ -29,7 +29,7 @@ class StatusPanel(tk.LabelFrame):
             self.hand_limit_label.pack(anchor="w")
 
         self.draw_limit_label = tk.Label(self, text="", wraplength=620, justify="left")
-        if status.turn_draw_limit is not None or status.turn_draw_minimum is not None:
+        if status.turn_draw_limit is not None or status.turn_draw_minimum is not None or status.draw_closed_after_play:
             self.draw_limit_label.pack(anchor="w")
 
         self.play_limit_label = tk.Label(self, text="", wraplength=620, justify="left")
@@ -73,7 +73,7 @@ class StatusPanel(tk.LabelFrame):
             if status.hand_limit_excess:
                 message += f" — reduce your hand by {status.hand_limit_excess} to end the turn"
             self.hand_limit_label.config(text=message)
-        if status.turn_draw_limit is None and status.turn_draw_minimum is None:
+        if status.turn_draw_limit is None and status.turn_draw_minimum is None and not status.draw_closed_after_play:
             self.draw_limit_label.pack_forget()
         else:
             if not self.draw_limit_label.winfo_manager():
@@ -88,6 +88,8 @@ class StatusPanel(tk.LabelFrame):
                     message += f"; minimum {status.turn_draw_minimum} ({status.turn_draw_missing} still required to end turn)"
             if status.require_draw_minimum_before_play and status.turn_draw_missing and not status.turn_draw_minimum_waived:
                 message += "; draw before playing"
+            if status.draw_closed_after_play:
+                message += "; drawing closed after playing"
             self.draw_limit_label.config(text=message)
         if status.turn_play_limit is None:
             self.play_limit_label.pack_forget()

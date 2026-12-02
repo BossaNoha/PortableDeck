@@ -74,6 +74,7 @@ class SessionStatus:
     cards_played_this_turn: int = 0
     turn_play_remaining: int | None = None
     require_draw_minimum_before_play: bool = False
+    draw_closed_after_play: bool = False
 
 
 def build_session_status(game):
@@ -133,6 +134,7 @@ def build_session_status(game):
     from .handlimit import hand_limit_excess
     from .turndrawminimum import missing_turn_draws, draw_minimum_waived
     from .turnplaylimit import remaining_turn_plays
+    from .turndrawlimit import drawing_closed
     return SessionStatus(tuple(players), tuple(teams), tuple(accounts), len(g.deck.flat_deck),
         discard, len(g.table_cards) + personal_count if g.enable_table else None,
         g.chip_pot if g.enable_chip_accounts else None,
@@ -142,4 +144,5 @@ def build_session_status(game):
         effective_turn_draw_limit(g), turn_draws_used(g), remaining_turn_draws(g),
         effective_turn_draw_minimum(g), missing_turn_draws(g), draw_minimum_waived(g),
         effective_turn_play_limit(g), g.cards_played_this_turn, remaining_turn_plays(g),
-        g.require_draw_minimum_before_play and g.enable_turn_draw_minimum)
+        (g.require_draw_minimum_before_play or g.block_draw_after_play) and g.enable_turn_draw_minimum,
+        drawing_closed(g))

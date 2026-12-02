@@ -48,7 +48,7 @@ def validate_draw_before_play(enabled):
 
 
 def require_turn_plays(game, count=1):
-    if game.require_draw_minimum_before_play:
+    if game.require_draw_minimum_before_play or game.block_draw_after_play:
         from .turndrawminimum import missing_turn_draws, draw_minimum_waived
         missing = missing_turn_draws(game)
         if missing and not draw_minimum_waived(game):

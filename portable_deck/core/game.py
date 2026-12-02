@@ -148,6 +148,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         enable_individual_play_limits=False,
         individual_play_limits=None,
         require_draw_minimum_before_play=False,
+        block_draw_after_play=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -175,6 +176,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_turn_draw_limit(enable_turn_draw_limit, turn_draw_limit)
         self.enable_turn_draw_limit = enable_turn_draw_limit
         self.turn_draw_limit = turn_draw_limit
+        from .turndrawlimit import validate_draw_after_play
+        validate_draw_after_play(block_draw_after_play)
+        self.block_draw_after_play = block_draw_after_play
         from .turnplaylimit import validate_turn_play_limit
         validate_turn_play_limit(enable_turn_play_limit, turn_play_limit)
         self.enable_turn_play_limit = enable_turn_play_limit
