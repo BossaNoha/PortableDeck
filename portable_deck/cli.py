@@ -381,6 +381,7 @@ def main(argv=None):
     parser.add_argument("--hand", type=int, default=3)
     parser.add_argument("--confirmations", action="store_true", help="Enable score/chip accounts and approval requests")
     parser.add_argument("--confirm-next-turn", action="store_true", help="Require ready after end before advancing the turn")
+    parser.add_argument("--end-turn-hand-limit", type=int, metavar="COUNT", help="Require at most COUNT hand cards to end a turn; zero requires an empty hand")
     parser.add_argument("--choose-next-player", action="store_true", help="Allow end PLAYER for new games")
     parser.add_argument("--reverse-turn-order", action="store_true", help="Allow reverse for new games")
     parser.add_argument("--skip-next-player", action="store_true", help="Allow skip for new games")
@@ -507,6 +508,8 @@ def main(argv=None):
                 "deck_path": str(Path(args.deck).absolute()),
                 "enable_undo": True,
                 "allow_choose_next_player": args.choose_next_player,
+                "enable_end_turn_hand_limit": args.end_turn_hand_limit is not None,
+                "end_turn_hand_limit": args.end_turn_hand_limit if args.end_turn_hand_limit is not None else 7,
                 "allow_reverse_turn_order": args.reverse_turn_order,
                 "allow_skip_next_player": args.skip_next_player,
                 "allow_play_multiple_cards": args.play_multiple_cards,

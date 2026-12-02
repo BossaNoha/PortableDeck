@@ -40,6 +40,8 @@ class GameSettingsPanel:
         self.play_multiple_var = tk.BooleanVar(value=settings.get("allow_play_multiple_cards", False))
         self.skip_next_player_var = tk.BooleanVar(value=settings.get("allow_skip_next_player", False))
         self.reverse_turn_order_var = tk.BooleanVar(value=settings.get("allow_reverse_turn_order", False))
+        self.hand_limit_var = tk.BooleanVar(value=settings.get("enable_end_turn_hand_limit", False))
+        self.hand_limit_count_var = tk.StringVar(value=str(settings.get("end_turn_hand_limit", 7)))
         self.choose_next_player_var = tk.BooleanVar(value=settings.get("allow_choose_next_player", False))
         self.players_var = players_var or tk.StringVar(value=str(settings.get("num_players", 3)))
         self.table_limits_var = tk.BooleanVar(value=settings.get("enable_table_limits", False))
@@ -319,6 +321,17 @@ class GameSettingsPanel:
         self.player_leaving = PlayerLeavingSettings(leaving, self.settings, self.score_var, self.chip_accounts_var, self.score_limits)
 
         turns = section("Turn order")
+        tk.Checkbutton(turns, text="Limit hand size when ending turn", variable=self.hand_limit_var,
+                       wraplength=280, justify="left").pack(anchor="w")
+        hand_limit_row = tk.Frame(turns)
+        hand_limit_row.pack(anchor="w", padx=18, pady=(0, 5))
+        tk.Label(hand_limit_row, text="Maximum cards:").pack(side="left")
+        self.hand_limit_input = tk.Spinbox(hand_limit_row, from_=0, to=100000, width=6, textvariable=self.hand_limit_count_var)
+        self.hand_limit_input.pack(side="left", padx=5)
+        self.hand_limit_var.trace_add("write", self.update_hand_limit_controls)
+        self.update_hand_limit_controls()
+        tk.Label(turns, text="Cards may exceed this limit during the turn. Zero requires an empty hand to end the turn.",
+                 wraplength=280, justify="left").pack(anchor="w")
         self.starting_player = StartingPlayerSettings(turns, self.settings, self.players_var,
                                                       self.category_changed, self.player_name)
         add_tooltip(tk.Checkbutton(turns, text="Allow skipping the next player",
@@ -462,6 +475,9 @@ class GameSettingsPanel:
             self.button.config(text="Game Settings ▸")
         self.root.after_idle(self.fit_window)
 
+    def update_hand_limit_controls(self, *_):
+        self.hand_limit_input.configure(state="normal" if self.hand_limit_var.get() else "disabled")
+
     def values(self):
         minimum_bet = int(self.minimum_bet_var.get())
         starting_balance = int(self.starting_balance_var.get())
@@ -469,6 +485,8 @@ class GameSettingsPanel:
         rows, columns = int(self.table_rows_var.get()), int(self.table_columns_var.get())
         return {
             "allow_choose_next_player": self.choose_next_player_var.get(),
+            "enable_end_turn_hand_limit": self.hand_limit_var.get(),
+            "end_turn_hand_limit": int(self.hand_limit_count_var.get()),
             "allow_reverse_turn_order": self.reverse_turn_order_var.get(),
             "allow_skip_next_player": self.skip_next_player_var.get(),
             "allow_play_multiple_cards": self.play_multiple_var.get(),

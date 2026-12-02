@@ -84,14 +84,19 @@ class PanelRefreshTests(unittest.TestCase):
         g = self.game()
         g.allow_reverse_turn_order = True
         g.turn_direction = -1
+        g.enable_end_turn_hand_limit = True
+        g.end_turn_hand_limit = 2
+        g.players[0].hand = ["A", "B", "C"]
         status = build_player_session_view(g, 0).status
         panel = SimpleNamespace(player_labels=[Mock(), Mock()], deck_label=Mock(),
                                 discard_label=Mock(), table_label=Mock(), chip_pot_label=None,
-                                turn_direction_label=Mock())
+                                turn_direction_label=Mock(), hand_limit_label=Mock())
         with patch("portable_deck.ui.statuspanel.build_session_status", side_effect=AssertionError("unexpected query")):
             StatusPanel.update_status(panel, status)
         panel.table_label.config.assert_called_once_with(text="Cards on Table: 0")
         panel.turn_direction_label.config.assert_called_once_with(text="Turn direction: reverse")
+        panel.hand_limit_label.config.assert_called_once_with(
+            text="End-turn hand limit: 2 — reduce your hand by 1 to end the turn")
 
     def test_pile_renderer_uses_supplied_snapshot_without_game_access(self):
         g = self.game()

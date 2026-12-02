@@ -71,6 +71,8 @@ def export_session(game):
         "personal_piles": game.personal_piles,
         "enable_table": game.enable_table,
         "allow_choose_next_player": game.allow_choose_next_player,
+        "enable_end_turn_hand_limit": game.enable_end_turn_hand_limit,
+        "end_turn_hand_limit": game.end_turn_hand_limit,
         "allow_reverse_turn_order": game.allow_reverse_turn_order,
         "allow_skip_next_player": game.allow_skip_next_player,
         "allow_play_multiple_cards": game.allow_play_multiple_cards,
@@ -154,6 +156,10 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    from .handlimit import validate_end_turn_hand_limit
+    game.enable_end_turn_hand_limit = state.get("enable_end_turn_hand_limit", False)
+    game.end_turn_hand_limit = state.get("end_turn_hand_limit", 7)
+    validate_end_turn_hand_limit(game.enable_end_turn_hand_limit, game.end_turn_hand_limit)
     game.allow_choose_next_player = state.get("allow_choose_next_player", False)
     if not isinstance(game.allow_choose_next_player, bool):
         raise ValueError("Saved allow_choose_next_player must be true or false")

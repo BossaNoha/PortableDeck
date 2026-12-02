@@ -63,6 +63,8 @@
   "confirm_next_turn": false,
   "confirm_skip": false,
   "allow_choose_next_player": false,
+  "enable_end_turn_hand_limit": false,
+  "end_turn_hand_limit": 7,
   "allow_reverse_turn_order": false,
   "allow_skip_next_player": false,
   "allow_play_multiple_cards": false,

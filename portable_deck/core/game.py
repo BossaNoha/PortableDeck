@@ -129,6 +129,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_transfer_personal_cards=False,
         allow_take_personal_cards=False,
         allow_discard_personal_cards=False,
+        enable_end_turn_hand_limit=False,
+        end_turn_hand_limit=7,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -148,6 +150,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_discard_personal_cards) is not bool:
             raise ValueError("allow_discard_personal_cards must be true or false")
         self.allow_discard_personal_cards = allow_discard_personal_cards
+        from .handlimit import validate_end_turn_hand_limit
+        validate_end_turn_hand_limit(enable_end_turn_hand_limit, end_turn_hand_limit)
+        self.enable_end_turn_hand_limit = enable_end_turn_hand_limit
+        self.end_turn_hand_limit = end_turn_hand_limit
         if not isinstance(allow_take_whole_personal_pile, bool):
             raise ValueError("allow_take_whole_personal_pile must be true or false")
         self.allow_take_whole_personal_pile = allow_take_whole_personal_pile
@@ -536,6 +542,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             if self.current_player_must_confirm_point() or self.current_player_must_confirm_pot_withdrawal():
                 from .actionerrors import ActionValidationError
                 raise ActionValidationError("confirmation_required", "Complete the pending confirmation first.")
+        from .handlimit import end_turn_hand_limit_error
+        error = end_turn_hand_limit_error(self)
+        if error:
+            raise error
         self.log_draws_for_turn()
         active = self.active_player_indices()
         if not active:

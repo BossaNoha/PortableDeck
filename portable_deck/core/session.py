@@ -336,6 +336,10 @@ class SessionController:
             error = next_player_error(self.game, next_player)
             if error:
                 return ActionAvailability(False, str(error), error.code)
+        from .handlimit import end_turn_hand_limit_error
+        error = end_turn_hand_limit_error(self.game)
+        if error:
+            return ActionAvailability(False, str(error), error.code)
         return ActionAvailability(True)
 
     def next_player_options(self):

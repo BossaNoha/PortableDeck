@@ -233,6 +233,35 @@ and one autosave. The rule defaults to off, is stored in presets/saves and is
 preserved by restart. CLI: enable `--play-multiple-cards` for new games, then
 use `play-many 1 3 4` (card numbers refer to the hand before the batch).
 
+Enable **Game Settings → Turn order → Limit hand size when ending turn** and set
+**Maximum cards** to restrict the current player's hand when ending their turn.
+The option defaults to off, with a saved default maximum of 7. Zero requires an
+empty hand. All hand cards count, including revealed cards; table and personal
+piles do not count as hand cards.
+
+The limit applies to **Next turn**, manual passing (including passing to yourself)
+and skipping the next player. Being exactly at the limit is allowed. Card-gaining
+actions and initial dealing may exceed it; reduce the hand using the configured
+play, give or discard actions before ending the turn. No cards are automatically
+discarded. The destination player's hand size does not block the outgoing turn;
+they must meet their own limit when their turn ends. Leaving the session remains
+subject to the existing leaving rules and is not blocked by this hand limit.
+
+The status panel shows the active maximum and how many cards must leave the hand.
+Turn-ending controls and their refusal reasons refresh after actions and Undo.
+The core also enforces the rule for direct turn-ending calls. Hotseat and skip
+confirmation recheck the current hand before committing; a changed hand can
+reject a pending handoff, which can then be cancelled to resume the current turn.
+Revealing an already committed New deal remains possible above the limit, because
+that reveal does not end a turn.
+
+Presets, save/load, restart and New deal retain the option. Old presets and saves
+default to no restriction. CLI: `--end-turn-hand-limit 2` enables the rule with a
+maximum of two cards; `--end-turn-hand-limit 0` requires an empty hand. Commands
+`end`, `end PLAYER` and `skip` use the same check and return a clear refusal above
+the limit, without changing the turn, history or Undo stack. JSON status exposes
+`end_turn_hand_limit` (null when off) and `hand_limit_excess`, without card names.
+
 Enable **Game Settings → Turn order → Allow skipping the next player** to add
 **Skip next player** in the GUI. This optional rule defaults to off. It ends the
 current turn and skips one active player in the current direction; departed

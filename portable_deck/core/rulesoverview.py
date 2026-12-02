@@ -74,6 +74,8 @@ def build_rules_overview(game):
         turn_rules.append(RuleEntry("starting_player_extra_cards", "Extra initial cards for the starter", g.starting_player_extra_cards))
     if g.rotate_starting_player_on_restart:
         turn_rules.append(RuleEntry("rotate_starting_player_on_restart", "Rotate starting player to the next seat on restart"))
+    if g.enable_end_turn_hand_limit:
+        turn_rules.append(RuleEntry("end_turn_hand_limit", "Maximum hand size when ending the turn", g.end_turn_hand_limit))
     if g.allow_skip_next_player:
         turn_rules.append(RuleEntry("allow_skip_next_player", "End the turn and skip the next active player"))
     if g.allow_choose_next_player:
