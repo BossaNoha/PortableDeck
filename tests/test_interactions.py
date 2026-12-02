@@ -11,7 +11,7 @@ class InteractionTests(unittest.TestCase):
         for action in INTERACTIONS:
             with self.subTest(action=action):
                 game = self.game()
-                if action == "give_cards":
+                if action in {"give_cards", "request_card_exchange"}:
                     game.players[0].hand.append("B of Test")
                 before = game.capture_undo_state()
                 saved = Mock(return_value=None)
@@ -23,7 +23,10 @@ class InteractionTests(unittest.TestCase):
                 self.assertTrue(result.events)
                 self.assertEqual(len(game.undo_stack), 1)
                 saved.assert_called_once_with(game)
-                if action in {"give_card", "give_cards"}:
+                if action == "request_card_exchange":
+                    self.assertIsNotNone(game.pending_card_exchange)
+                    self.assertEqual(game.players[0].hand, before["players"][0]["hand"])
+                elif action in {"give_card", "give_cards"}:
                     self.assertIn("A of Test", game.players[1].hand)
                 elif action == "steal_chips":
                     self.assertEqual(game.chip_balance(0), 105)

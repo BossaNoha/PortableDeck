@@ -1425,3 +1425,37 @@ to filter names (case-insensitive substring). `take-search 2` takes the second
 result. Results are emitted as `private_draw_search` in JSON mode; generic result
 messages never include card names. After taking a card, search again before
 choosing another. `undo` returns the selected card to its original position.
+
+
+### Confirmed two-way card exchanges
+
+Enable **Player interactions → Offer cards in a confirmed two-way exchange**.
+The option is off by default. In **Player interactions**, choose the exchange
+and a recipient, then select one or more cards from your own hand to offer.
+
+The recipient reviews the offer privately on their turn and selects one or more
+of their own cards in return. On the requester's next turn, they review both
+sides and accept or reject. The sides may contain different numbers of cards.
+No cards move before final acceptance; both transfers then happen as one action
+and one Undo/checkpoint. Received cards are hidden, and untouched hand cards
+retain their relative order and reveal state. Either participant may cancel on
+their turn. Only one exchange may be pending at a time.
+
+The normal turn order continues during negotiation. Changing a hand that has
+already committed cards (including drawing or reordering), or a participant
+leaving, automatically cancels the offer in the same action. Undo restores it.
+The recipient may change their hand before making a return offer. Other players'
+actions do not cancel the exchange. A pending pot or score approval must finish
+before proposing or accepting offers; cancellation remains available.
+
+Use **Review card exchange…** to reopen the negotiation. Only the participants
+see the offered cards, each on their own turn; public logs show names and counts.
+Hotseat handoff closes the private dialog. Pending offers survive save/load;
+restarting a game clears them while retaining the configured option.
+
+CLI: enable `--card-exchange`. For example, `exchange-offer 2 1 3` offers hand
+cards 1 and 3 to player 2. On their turn, `exchange` displays the private offer
+and their own numbered hand; `exchange-return 2` proposes their second card in
+return. The requester uses `exchange` to review both offers on their turn, then
+`exchange-accept` to settle. Either participant can use `exchange-cancel` to
+reject or cancel. JSON mode emits private contents only in `private_card_exchange`.

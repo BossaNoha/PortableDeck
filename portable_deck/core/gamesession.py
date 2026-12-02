@@ -21,6 +21,7 @@ def export_session(game):
         "allow_draw_multiple_cards": game.allow_draw_multiple_cards,
         "allow_deal_cards": game.allow_deal_cards,
         "allow_shared_offer": game.allow_shared_offer,
+        "pending_card_exchange": game.pending_card_exchange,
         "pending_shared_offer": game.pending_shared_offer,
         "allow_insert_discard_pile": game.allow_insert_discard_pile,
         "reset_chip_accounts_on_restart": game.reset_chip_accounts_on_restart,
@@ -389,6 +390,8 @@ def restore_session(game_class, state):
                                  state.get("enable_score_warning", False), state.get("score_warning", 80))
     game.score_alerts_seen = state.get("score_alerts_seen", {})
     game.configuration_info = state.get("configuration_info", {"name": "Unknown", "modified": None})
+    from .cardexchange import restore_card_exchange
+    game.pending_card_exchange = restore_card_exchange(game, state.get("pending_card_exchange"))
     from .sharedoffer import restore_shared_offer
     game.pending_shared_offer = restore_shared_offer(game, state.get("pending_shared_offer"))
     from .drawrecycling import normalize_recycling

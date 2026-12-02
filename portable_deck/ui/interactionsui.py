@@ -6,7 +6,10 @@ from ..core.interactions import INTERACTIONS, build_interaction_options
 class InteractionsUI:
     def __init__(self, gui):
         self.gui = gui
-        self.button = tk.Button(gui.card_actions_frame, text="Player interactions", command=self.show)
+        if gui.game.interaction_allowed("request_card_exchange"):
+            from .cardexchangeui import CardExchangeUI
+            gui.exchange_ui = CardExchangeUI(gui)
+        self.button = tk.Button(gui.card_actions_frame, text="Player interactions — exchange pending" if gui.game.pending_card_exchange else "Player interactions", command=self.show)
         self.button.pack(side="left", padx=5)
 
     def show(self, initial_action=None):
@@ -19,6 +22,11 @@ class InteractionsUI:
         dialog.title("Player interactions")
         dialog.transient(gui.root)
         dialog.grab_set()
+        if game.pending_card_exchange is not None and hasattr(gui, "exchange_ui"):
+            def review_exchange():
+                dialog.destroy()
+                return gui.exchange_ui.show()
+            tk.Button(dialog, text="Review card exchange…", command=review_exchange).pack(fill="x", padx=10, pady=8)
         selected_action = tk.StringVar(value=INTERACTIONS[initial_action if initial_action in actions else actions[0]])
         tk.OptionMenu(dialog, selected_action, *[INTERACTIONS[key] for key in actions]).pack(fill="x", padx=10, pady=8)
         tk.Label(dialog, text="Choose a player (ignored for random discard):").pack(anchor="w", padx=10)
@@ -54,6 +62,9 @@ class InteractionsUI:
                 messagebox.showwarning("Cannot interact", reason, parent=dialog)
                 refresh_targets()
                 return
+            if action == "request_card_exchange":
+                dialog.destroy()
+                return gui.exchange_ui.offer(target)
             if action == "give_cards":
                 dialog.destroy()
                 return gui.give_multiple_cards(target)

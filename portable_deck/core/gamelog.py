@@ -9,6 +9,16 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "card_exchange_offered":
+        return f"{player} offered {event['count']} cards in an exchange with {target}."
+    if action == "card_exchange_returned":
+        return f"{player} proposed {event['count']} cards in return to {target}."
+    if action == "card_exchange_completed":
+        return f"{player} exchanged {event['offered_count']} cards for {event['returned_count']} cards with {target}."
+    if action == "card_exchange_cancelled":
+        return f"{player} cancelled the card exchange."
+    if action == "card_exchange_expired":
+        return "Card exchange cancelled because a committed hand or participant changed."
     if action == "draw_card_searched":
         return f"{player} took a chosen card from a draw pile."
     if action == "draw_multiple":
@@ -112,6 +122,8 @@ class GameLog:
         message = format_game_event(event)
         if message:
             self.game_log.append(message)
+        from .cardexchange import expire_changed_exchange
+        expire_changed_exchange(self)
         return event
 
     def log_action(self, player_name, action, card=None, **details):

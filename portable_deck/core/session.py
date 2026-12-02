@@ -217,6 +217,16 @@ class SessionController:
             if action == "give_cards":
                 handlers[action] = lambda: g.interact(action, parameters.get("target"),
                                                      card_indices=parameters.get("card_indices"))
+        if action == "request_card_exchange":
+            from .cardexchange import _request_exchange
+            handlers[action] = lambda: _request_exchange(g, parameters.get("target"), parameters.get("card_indices"))
+        if action in {"respond_card_exchange", "accept_card_exchange", "cancel_card_exchange"}:
+            from .cardexchange import _respond_exchange, _accept_exchange, _cancel_exchange
+            handlers[action] = lambda: {
+                "respond_card_exchange": lambda: _respond_exchange(g, parameters.get("exchange_id"), parameters.get("card_indices")),
+                "accept_card_exchange": lambda: _accept_exchange(g, parameters.get("exchange_id")),
+                "cancel_card_exchange": lambda: _cancel_exchange(g, parameters.get("exchange_id")),
+            }[action]()
         if action not in handlers:
             raise ValueError(f"No execution handler for action: {action}")
         before = g.capture_undo_state()

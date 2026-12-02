@@ -138,6 +138,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             raise ValueError("allow_discard_whole_personal_pile must be true or false")
         self.allow_discard_whole_personal_pile = allow_discard_whole_personal_pile
         self.pending_shared_offer = None
+        self.pending_card_exchange = None
         self.turn_direction = 1
         if not isinstance(allow_skip_next_player, bool):
             raise ValueError("allow_skip_next_player must be true or false")

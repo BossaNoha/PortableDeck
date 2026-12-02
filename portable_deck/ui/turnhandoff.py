@@ -8,6 +8,8 @@ class TurnHandoff:
         self.visible = False
 
     def show(self):
+        if hasattr(self.gui, "exchange_ui"):
+            self.gui.exchange_ui.close()
         if hasattr(self.gui, "search_ui"):
             self.gui.search_ui.close()
         if hasattr(self.gui, "peek_ui"):

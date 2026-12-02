@@ -18,7 +18,7 @@ from .core.sharedoffer import shared_offer_view
 from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pile
 
 
-HELP = "Commands: sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
+HELP = "Commands: exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
 class CLIClient:
@@ -52,6 +52,8 @@ class CLIClient:
         if self.game.pending_shared_offer is not None:
             self.show_shared_offer()
             return
+        if self.game.pending_card_exchange is not None:
+            self.write("A card exchange is pending. Use exchange to review it privately on your turn.")
         work = build_turn_start_view(self.game)
         for notice in work.notifications:
             if self.structured:
@@ -119,8 +121,14 @@ class CLIClient:
             command, args = parts[0].lower(), parts[1:]
             arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
                      "pending": 0, "approve": 0, "reject": 0, "point": 0, "score": 1, "move-hand": 2, "peek": 1,
-                     "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
-            if command == "search-deck":
+                     "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "exchange": 0, "exchange-accept": 0, "exchange-cancel": 0, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
+            if command == "exchange-offer":
+                if len(args) < 2:
+                    raise ValueError("Use exchange-offer PLAYER CARD [CARD ...].")
+            elif command == "exchange-return":
+                if not args:
+                    raise ValueError("Use exchange-return CARD [CARD ...].")
+            elif command == "search-deck":
                 if len(args) > 1:
                     raise ValueError('Use search-deck [QUERY]; quote a query containing spaces.')
             elif command == "split-pot":
@@ -164,6 +172,22 @@ class CLIClient:
                             "Confirm with ready or cancel the pending handoff first."))
                 return True
             self.sync_draw_source()
+            if command == "exchange":
+                from .core.cardexchange import card_exchange_view
+                view = card_exchange_view(self.game)
+                if self.structured:
+                    self.emit("private_card_exchange", exchange=asdict(view))
+                else:
+                    self.write(view.message or "No card exchange is pending.")
+                    if view.offered:
+                        self.write("Offered: " + ", ".join(view.offered))
+                    if view.returned:
+                        self.write("In return: " + ", ".join(view.returned))
+                    if view.hand:
+                        self.write("Your hand:")
+                        for index, card in enumerate(view.hand, 1):
+                            self.write(f"{index}. {card}")
+                return True
             if command == "sources":
                 options = draw_pile_options(self.game)
                 if self.structured:
@@ -201,7 +225,7 @@ class CLIClient:
                 return True
             parameters = {}
             actions = {"recycle": "recycle_discard", "insert-draw": "insert_draw_deck", "offer": "start_shared_offer", "choose-offer": "choose_shared_offer", "deal": "deal_cards", "discard-pile": "discard_whole_personal_pile", "take-pile": "take_whole_personal_pile", "transfer-pile": "transfer_personal_pile", "draw-many": "draw_cards", "shuffle": "shuffle_draw_deck", "discard-table-many": "discard_table_cards", "take-many": "take_table_cards", "give-many": "give_cards", "discard-many": "discard_cards", "play-many": "play_cards", "skip": "end_turn", "reverse": "reverse_turn_order", "draw": "draw_card", "play": "play_card", "end": "end_turn",
-                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "search-deck": "search_draw_pile", "take-search": "take_searched_card", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
+                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "exchange-offer": "request_card_exchange", "exchange-return": "respond_card_exchange", "exchange-accept": "accept_card_exchange", "exchange-cancel": "cancel_card_exchange", "search-deck": "search_draw_pile", "take-search": "take_searched_card", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
             if command in {"approve", "reject"}:
                 prompt = build_turn_start_view(self.game).next_confirmation
                 if prompt is None:
@@ -213,7 +237,15 @@ class CLIClient:
                 action, parameters = prompt.action, {"approved": command == "approve"}
             else:
                 action = actions[command]
-                if command == "search-deck":
+                if command == "exchange-offer":
+                    parameters = {"target": self.positive(args[0]) - 1,
+                                  "card_indices": [self.positive(value) - 1 for value in args[1:]]}
+                elif command in {"exchange-return", "exchange-accept", "exchange-cancel"}:
+                    pending = self.game.pending_card_exchange
+                    parameters = {"exchange_id": pending["id"] if pending else None}
+                    if command == "exchange-return":
+                        parameters["card_indices"] = [self.positive(value) - 1 for value in args]
+                elif command == "search-deck":
                     parameters["query"] = args[0] if args else ""
                 elif command == "take-search":
                     view = self.draw_search_preview
@@ -330,6 +362,7 @@ def main(argv=None):
     parser.add_argument("--confirm-skip", action="store_true", help="Require confirm-skip before skipping a player")
     parser.add_argument("--play-multiple-cards", action="store_true", help="Allow play-many for new games")
     parser.add_argument("--discard-multiple-cards", action="store_true", help="Allow discard-many for new games")
+    parser.add_argument("--card-exchange", action="store_true", help="Enable confirmed two-way card exchanges")
     parser.add_argument("--give-multiple-cards", action="store_true", help="Allow give-many for new games")
     parser.add_argument("--take-multiple-cards", action="store_true", help="Allow take-many for new games")
     parser.add_argument("--discard-multiple-table-cards", action="store_true", help="Allow discard-table-many for new games")
@@ -467,8 +500,8 @@ def main(argv=None):
                 "allow_deal_cards": args.deal_cards,
                 "allow_draw_multiple_cards": args.draw_multiple_cards,
                 "allow_shuffle_draw_deck": args.shuffle_draw_deck,
-                "enable_interactions": args.give_multiple_cards,
-                "interaction_options": {"give_cards": args.give_multiple_cards},
+                "enable_interactions": args.give_multiple_cards or args.card_exchange,
+                "interaction_options": {"give_cards": args.give_multiple_cards, "request_card_exchange": args.card_exchange},
                 "enable_score_counter": args.confirmations or args.custom_score_changes or args.allow_score_reduction,
                 "allow_custom_score_changes": args.custom_score_changes,
                 "allow_hand_reordering": args.reorder_hand,

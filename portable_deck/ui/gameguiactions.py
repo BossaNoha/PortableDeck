@@ -314,10 +314,14 @@ class GameGUIActions:
 
 
     def refresh_session_panels(self):
+        if hasattr(self, "exchange_ui"):
+            self.exchange_ui.close()
         if hasattr(self, "search_ui"):
             self.search_ui.close()
         if hasattr(self, "peek_ui"):
             self.peek_ui.close()
+        if hasattr(self, "interactions_ui"):
+            self.interactions_ui.button.configure(text="Player interactions — exchange pending" if self.game.pending_card_exchange else "Player interactions")
         self.selection.synchronize(build_selection_snapshot(self.game))
         view = build_player_session_view(self.game, self.game.current_player_index,
                                          hand_index=self.selection.hand_index)
@@ -331,6 +335,8 @@ class GameGUIActions:
         self.chip_bank_ui.update_action_buttons()
 
     def run_action(self, action, *args):
+        if hasattr(self, "exchange_ui"):
+            self.exchange_ui.close()
         if hasattr(self, "search_ui"):
             self.search_ui.close()
         if hasattr(self, "peek_ui"):
@@ -542,6 +548,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "exchange_ui"):
+            self.exchange_ui.close()
         if hasattr(self, "search_ui"):
             self.search_ui.close()
         if hasattr(self, "peek_ui"):

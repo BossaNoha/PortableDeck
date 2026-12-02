@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from .actionerrors import ActionValidationError
 
 INTERACTIONS = {
+    "request_card_exchange": "Offer cards in a confirmed two-way exchange",
     "take_random_card": "Take a random card from a chosen player",
     "discard_random_card": "Discard a random card from a random player",
     "give_card": "Give a selected card to a chosen player",
@@ -25,7 +26,7 @@ def interaction_target_error(game, action, target):
         return ActionValidationError("invalid_target", "Choose another player.")
     if target in game.left_players:
         return ActionValidationError("target_left", "This player has left the session.")
-    if action in {"take_random_card", "discard_random_card", "peek_random_card", "peek_all_cards"} and not game.players[target].hand:
+    if action in {"take_random_card", "discard_random_card", "peek_random_card", "peek_all_cards", "request_card_exchange"} and not game.players[target].hand:
         return ActionValidationError("target_hand_empty", "The chosen player has no cards.")
     if action == "steal_chips":
         if game.chip_account_index(target) == game.chip_account_index(game.current_player_index):
@@ -95,6 +96,13 @@ class PlayerInteractions:
             raise ActionValidationError("action_disabled", "This interaction is disabled.")
         if self.current_player_must_confirm_point() or self.current_player_must_confirm_pot_withdrawal():
             raise ActionValidationError("confirmation_required", "Complete the pending confirmation first.")
+        if action == "request_card_exchange":
+            from .actionavailability import action_availability
+            from .cardexchange import _request_exchange
+            available = action_availability(self, action)
+            if not available.allowed:
+                raise ActionValidationError(available.code, available.reason)
+            return _request_exchange(self, target, card_indices)
         actor = self.current_player_index
         if action == "discard_random_card":
             candidates = [i for i, player in enumerate(self.players) if i != actor and i not in self.left_players and player.hand]

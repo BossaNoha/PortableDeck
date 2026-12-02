@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -43,11 +43,17 @@ def action_availability(game, action, context=None):
         return ActionAvailability(True)
     if action == "choose_shared_offer":
         return ActionAvailability(False, "No shared offer is pending.", "no_shared_offer")
+    if action == "cancel_card_exchange":
+        from .cardexchange import exchange_action_error
+        error = exchange_action_error(game, action)
+        return ActionAvailability(False, str(error), error.code) if error else ActionAvailability(True)
     return _evaluate_availability(game, action, context or ActionContext())
 
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "respond_card_exchange": g.interaction_allowed("request_card_exchange"),
+        "accept_card_exchange": g.interaction_allowed("request_card_exchange"),
         "discard_table_cards": g.enable_table and g.enable_discard_pile and g.allow_move_table_card_to_discard and g.allow_discard_multiple_table_cards,
         "take_table_cards": g.enable_table and g.allow_take_from_table and g.allow_take_multiple_cards,
         "play_cards": g.enable_table and g.allow_play_multiple_cards,
@@ -108,6 +114,18 @@ def _evaluate_availability(g, action, context):
                 return ActionAvailability(False, message, "invalid_selection")
     if g.current_player_must_confirm_point() or g.current_player_must_confirm_pot_withdrawal():
         return ActionAvailability(False, "Complete the pending confirmation first.", "confirmation_required")
+    if action in {"respond_card_exchange", "accept_card_exchange"}:
+        from .cardexchange import exchange_action_error
+        error = exchange_action_error(g, action)
+        if error:
+            return ActionAvailability(False, str(error), error.code)
+    if action == "request_card_exchange":
+        if g.pending_card_exchange is not None:
+            return ActionAvailability(False, "Finish or cancel the pending card exchange first.", "card_exchange_pending")
+        if g.pending_point_request or g.pending_pot_withdrawal:
+            return ActionAvailability(False, "Complete pending confirmations first.", "confirmation_required")
+        if not g.players[g.current_player_index].hand:
+            return ActionAvailability(False, "You have no cards to offer.", "empty_hand")
     from .drawpiles import uses_draw_source, resolve_draw_pile
     from .actionerrors import ActionValidationError
     draw_pile = g.deck.draw_pile
