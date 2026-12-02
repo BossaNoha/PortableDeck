@@ -15,6 +15,9 @@ def format_game_event(event):
         return f"{player} took {event['count']} selected cards from {event['source']} pile {event['source_pile']} into their hand."
     if action == "transfer_personal_cards":
         return f"{player} moved {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {target} pile {event['target_pile']}."
+    if action == "deal_cards" and "individual_counts" in event:
+        summary = ", ".join(f"{name}: {count}" for name, count in event["individual_counts"])
+        return f"{player} dealt {event['total']} cards ({summary})."
     if action == "deal_to_hand_size" and "player_targets" in event:
         return f"{player} dealt {event['count']} cards to fill active hands to individual targets."
     if action == "deal_to_hand_size":
@@ -81,7 +84,7 @@ def format_game_event(event):
         "transfer_personal_pile": f"{player} moved {event.get('count', 0)} cards from {event.get('source', '')} pile {event.get('source_pile', 0)} to {target} pile {event.get('target_pile', 0)}.",
         "shared_offer_started": f"{player} opened a shared offer of {event.get('count', 0)} cards.",
         "shared_offer_chosen": f"{player} chose {card} from the shared offer.",
-        "deal_cards": f"{player} dealt {event.get('count', 0)} cards to each active player.",
+        "deal_cards": f"{player} dealt {event.get('count', 0)} cards to each recipient.",
         "shuffle_draw_deck": f"{player} shuffled the draw deck.",
         "recycle_discard": f"The discard pile was recycled into the draw deck ({event.get('count', 0)} cards).",
         "round_ended": "The round has ended.",

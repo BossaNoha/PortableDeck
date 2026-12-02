@@ -20,7 +20,7 @@ class SpecialActions:
             raise ValueError("allow_shared_offer must be true or false")
         self.allow_shared_offer = offer
 
-    def deal_cards(self, count, draw_pile_id="main", recipients=None):
+    def deal_cards(self, count, draw_pile_id="main", recipients=None, player_counts=None):
         from .actionavailability import ActionContext, action_availability
         from .actionerrors import ActionValidationError
         available = action_availability(self, "deal_cards", ActionContext(draw_pile_id=draw_pile_id))
@@ -43,17 +43,32 @@ class SpecialActions:
                     or len(set(recipients)) != len(recipients)):
                 raise ActionValidationError("invalid_target", "Choose each active recipient at most once, with at least one recipient.")
             players = [owner for owner in players if owner in recipients]
-        total = count * len(players)
+        if player_counts is not None:
+            if not self.allow_individual_deal_counts or not self.allow_choose_deal_recipients:
+                raise ActionValidationError("action_disabled", "Individual deal counts are disabled.")
+            if (not isinstance(player_counts, list) or len(player_counts) != len(self.players)
+                    or any(value is not None and (type(value) is not int or value < 0) for value in player_counts)):
+                raise ActionValidationError("invalid_count", "Choose one nonnegative count or null for each player.")
+        counts = {owner: count if player_counts is None or player_counts[owner] is None
+                  else player_counts[owner] for owner in players}
+        total = sum(counts.values())
+        if not total:
+            raise ActionValidationError("invalid_count", "Deal at least one card in total.")
         if total > len(pile.cards):
             raise ActionValidationError("insufficient_cards", "The draw deck has too few cards for the entire deal.")
-        for _ in range(count):
+        for round_index in range(max(counts.values())):
             for player in players:
+                if round_index >= counts[player]:
+                    continue
                 card = (self.deck if draw_pile_id == "main" else pile).draw_card()
                 if card is None:
                     raise ActionValidationError("action_rejected", "The cards could not be dealt.")
                 self.players[player].draw_card(card)
+        details = ({"individual_counts": tuple((self.players[i].name, counts[i]) for i in players if counts[i]),
+                    "total": total} if player_counts is not None else {})
         self.log_action(self.players[self.current_player_index].name, "deal_cards", count=count,
-                        recipients=tuple(self.players[player].name for player in players), draw_pile_id=draw_pile_id)
+                        recipients=tuple(self.players[player].name for player in players if counts[player]),
+                        draw_pile_id=draw_pile_id, **details)
         return total
 
     def draw_cards(self, count, draw_pile_id="main"):

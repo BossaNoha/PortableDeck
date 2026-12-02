@@ -207,6 +207,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("peek_draw_pile", "Private peek at top draw cards"))
     if g.allow_shared_offer:
         special.append(RuleEntry("shared_offer", "Reveal a shared offer; each active player chooses one card"))
+    if g.allow_deal_cards and g.allow_choose_deal_recipients and g.allow_individual_deal_counts:
+        special.append(RuleEntry("allow_individual_deal_counts", "Individual card counts for deal recipients"))
     if g.allow_deal_cards and g.allow_choose_deal_recipients:
         special.append(RuleEntry("allow_choose_deal_recipients", "Choose active recipients for fixed-count dealing"))
     if g.allow_deal_cards:

@@ -46,6 +46,7 @@ DEFAULT_SETTINGS = {
     "allow_individual_deal_targets": False,
     "allow_deal_cards": False,
     "allow_choose_deal_recipients": False,
+    "allow_individual_deal_counts": False,
     "allow_new_deal": False,
     "allow_shared_offer": False,
     "allow_insert_draw_deck": False, "allow_insert_discard_pile": False,

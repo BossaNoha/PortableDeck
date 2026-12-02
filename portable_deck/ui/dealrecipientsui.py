@@ -41,12 +41,20 @@ class DealRecipientsUI:
         self.count = tk.StringVar(value='1')
         tk.Entry(body, textvariable=self.count, width=8).grid(row=1, column=1)
         self.recipients = {}
+        self.player_counts = {}
         row = 2
+        if gui.game.allow_individual_deal_counts:
+            tk.Label(body, text="Blank counts use the common number; zero adds no cards.",
+                     wraplength=420, justify="left").grid(row=row, column=0, columnspan=2, pady=8)
+            row += 1
         for player in self.status.players:
             if not player.active:
                 continue
             chosen = self.recipients[player.index] = tk.BooleanVar(value=True)
             tk.Checkbutton(body, text=player.name, variable=chosen).grid(row=row, column=0, sticky='w')
+            if gui.game.allow_individual_deal_counts:
+                value = self.player_counts[player.index] = tk.StringVar()
+                tk.Entry(body, textvariable=value, width=8).grid(row=row, column=1)
             row += 1
         tk.Button(body, text='Deal', command=self.submit).grid(row=row, column=1, pady=(12, 0))
         tk.Button(body, text='Cancel', command=self.close).grid(row=row, column=0, pady=(12, 0), sticky='w')
@@ -68,8 +76,19 @@ class DealRecipientsUI:
             messagebox.showwarning('Invalid count', 'Choose a positive whole number of cards per player.', parent=self.window)
             return
         recipients = [owner for owner, selected in self.recipients.items() if selected.get()]
+        quantities = {}
+        if getattr(self, 'player_counts', {}):
+            counts = [None] * len(fresh.players)
+            try:
+                for owner in recipients:
+                    value = self.player_counts[owner].get()
+                    counts[owner] = int(value) if value.strip() else None
+            except ValueError:
+                messagebox.showwarning('Invalid counts', 'Use whole numbers or leave individual counts blank.', parent=self.window)
+                return
+            quantities['player_counts'] = counts
         result = gui.run_action(lambda: gui.session.execute('deal_cards', count=count,
-                                recipients=recipients, **self.parameters))
+                                recipients=recipients, **quantities, **self.parameters))
         if result.success:
             self.close()
         else:

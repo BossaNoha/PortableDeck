@@ -2016,3 +2016,33 @@ deals retain the permission; older saves default to disabled.
 CLI: **--choose-deal-recipients** also enables fixed-count dealing. Then use
 **deal 2 1 3** to give two cards each to players 1 and 3. Player numbers start at
 one; **deal 2** without recipients retains the original all-active-player action.
+
+
+Individual counts for deal recipients
+-------------------------------------
+Under **Game Settings → Special actions**, enable **Allow individual card counts
+for deal recipients**, together with recipient selection and fixed-count dealing.
+The new option is disabled by default.
+
+The **Deal cards…** form retains a positive common count and recipient checkboxes,
+with an optional count beside each active player. Blank values inherit the common
+count. Zero sends that selected player no cards. Counts for unselected players
+are ignored, and at least one card must be dealt in total. These are additional
+cards, independent of current hand sizes; use target-hand-size dealing when the
+intent is to fill each hand to a total size instead.
+
+The core validates all counts and total capacity before moving any cards. Cards
+are dealt one per round in the existing turn direction until each selected
+recipient has received their count. Insufficient capacity and invalid counts
+change nothing. The action remains separate from individual turn draw budgets
+and forms one Undo step and one checkpoint. Public history records actual
+recipient counts without card identities.
+
+Saves and presets retain the permission; per-action counts are entered anew and
+recorded in history. Restart and new deals retain the permission, while older
+saves default it to disabled. CLI: enable **--individual-deal-counts** (also enables
+dealing and recipient selection), then use **deal-counts 1 3 2 0 3 2** to send
+three cards to player 1, none to player 2 and two to player 3. Pairs are
+**PLAYER COUNT**, with player numbers starting at one. Only listed players are
+recipients; each player may appear once. Existing **deal COUNT [PLAYER ...]**
+continues to use one common count.
