@@ -20,6 +20,7 @@ def export_session(game):
         "allow_shuffle_draw_deck": game.allow_shuffle_draw_deck,
         "allow_draw_multiple_cards": game.allow_draw_multiple_cards,
         "allow_draw_to_hand_size": game.allow_draw_to_hand_size,
+        "allow_reveal_to_table": game.allow_reveal_to_table,
         "allow_deal_to_hand_size": game.allow_deal_to_hand_size,
         "allow_individual_deal_targets": game.allow_individual_deal_targets,
         "allow_deal_cards": game.allow_deal_cards,
@@ -485,6 +486,9 @@ def restore_session(game_class, state):
     game.initialize_table_limits(state.get("enable_table_limits", False), state.get("max_table_rows", 3), state.get("max_table_columns", 5), state.get("limit_table_rows", True), state.get("limit_table_columns", True))
     game.initialize_flipping(state.get("enable_flipping", False), state.get("allow_flip_hand", False),
                              state.get("allow_flip_table", False), state.get("allow_flip_player_cards", False))
+    game.allow_reveal_to_table = state.get("allow_reveal_to_table", False)
+    if type(game.allow_reveal_to_table) is not bool:
+        raise ValueError("allow_reveal_to_table must be true or false")
     game.allow_individual_deal_counts = state.get("allow_individual_deal_counts", False)
     if type(game.allow_individual_deal_counts) is not bool:
         raise ValueError("allow_individual_deal_counts must be true or false")

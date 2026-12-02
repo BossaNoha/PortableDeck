@@ -2046,3 +2046,30 @@ three cards to player 1, none to player 2 and two to player 3. Pairs are
 **PLAYER COUNT**, with player numbers starting at one. Only listed players are
 recipients; each player may appear once. Existing **deal COUNT [PLAYER ...]**
 continues to use one common count.
+
+
+Reveal a top draw card onto the table
+-------------------------------------
+Enable **Game Settings → Special actions → Allow revealing top draw card onto
+the table**, together with **Enable special actions** and an enabled table.
+The option is disabled by default. Use **Reveal top card to table**, also in the
+contextual **Special actions** menu, to reveal the selected draw pile's top card
+at the next default table position. It never passes through a player's hand.
+
+The core checks source access, source contents and the available table position
+before removing the card. Existing positioned, player-row and bounded-table
+layouts apply. The card is placed face up and its identity is intentionally
+included in public history. An empty source is refused without automatic
+recycling or switching sources. A full table or invalid destination leaves the
+source unchanged.
+
+This is a public reveal action, separate from individual drawing and playing.
+It neither consumes nor fulfills turn draw minimums/maximums, does not consume
+a play, and does not close individual drawing after play. Existing pending
+confirmations and shared-offer restrictions still apply. One reveal forms one
+Undo step and one checkpoint. Saves and presets retain the permission; restart
+and new deals retain it, and older saves default to disabled.
+
+CLI: enable **--reveal-to-table**, choose **source ID** if needed, then use
+**reveal-table**. The resulting face-up card is visible in the table view and
+public event history.

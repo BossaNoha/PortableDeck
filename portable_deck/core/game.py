@@ -153,6 +153,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_individual_deal_targets=False,
         allow_choose_deal_recipients=False,
         allow_individual_deal_counts=False,
+        allow_reveal_to_table=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -411,6 +412,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_individual_deal_counts) is not bool:
             raise ValueError("allow_individual_deal_counts must be true or false")
         self.allow_individual_deal_counts = allow_individual_deal_counts
+        if type(allow_reveal_to_table) is not bool:
+            raise ValueError("allow_reveal_to_table must be true or false")
+        self.allow_reveal_to_table = allow_reveal_to_table
         self.initialize_leaving(enable_player_leaving, leave_conditions, enable_player_return)
         self.initialize_score_limits(enable_target_score, target_score, enable_score_warning, score_warning)
         self.configuration_info = {"name": "Unknown", "modified": None}

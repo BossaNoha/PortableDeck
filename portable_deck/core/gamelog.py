@@ -15,6 +15,8 @@ def format_game_event(event):
         return f"{player} took {event['count']} selected cards from {event['source']} pile {event['source_pile']} into their hand."
     if action == "transfer_personal_cards":
         return f"{player} moved {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {target} pile {event['target_pile']}."
+    if action == "reveal_to_table":
+        return f"{player} revealed {card} from the draw pile onto the table."
     if action == "deal_cards" and "individual_counts" in event:
         summary = ", ".join(f"{name}: {count}" for name, count in event["individual_counts"])
         return f"{player} dealt {event['total']} cards ({summary})."

@@ -248,6 +248,12 @@ class GameGUIActions:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
 
+    def reveal_to_table(self):
+        result = self.run_action(lambda: self.session.execute("reveal_to_table", **self.draw_source_parameters()))
+        if not result.success:
+            messagebox.showwarning("Cannot reveal card", result.message, parent=self.root)
+        return result
+
     def shuffle_draw_deck(self):
         result = self.run_action(lambda: self.session.execute("shuffle_draw_deck", **self.draw_source_parameters()))
         if not result.success:
@@ -711,6 +717,8 @@ class GameGUIActions:
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):
             buttons.append(self.transfer_pile_cards_button)
+        if hasattr(self, "reveal_to_table_button"):
+            buttons.append(self.reveal_to_table_button)
         if hasattr(self, "new_deal_button"):
             buttons.append(self.new_deal_button)
         if hasattr(self, "search_draw_button"):
