@@ -86,6 +86,31 @@ uses source player/pile and destination player/pile numbers, starting at 1.
 `--transfer-personal-piles` enables the rule with two owner-only piles per player
 for new CLI games; cross-player access follows the configured rules in loaded games.
 
+Enable **Game Settings → Personal piles → Allow transferring selected personal-pile
+cards** for **Transfer selected pile cards…** (in the contextual **Table** menu).
+This is a separate option, off by default, and works without enabling whole-pile
+transfer. Choose a source and destination, then select one or more cards. The GUI
+shows the top card first and supports multiple, nonadjacent selections.
+
+Moved cards retain their relative order; remaining source cards also keep their
+order. The group goes to the destination's top or bottom according to its time
+rule. A size-ordered destination rejects a merge that would require reordering.
+One card or an explicit selection of all cards is allowed. Access to both piles
+is required, the destination must differ from the source, and its player must be
+active. The source may belong to a departed player if access permits.
+
+The complete transfer is one Undo step and one checkpoint. A changed source,
+revoked access or invalid destination rejects the action without moving cards;
+reopen the selector to choose from the current source. Cancelling leaves the game
+unchanged. Public event/log output records only participants, piles and count.
+Presets, save/load and restart retain the option; saved Undo restores both piles.
+
+CLI: `--transfer-personal-cards` enables the option and two personal piles per
+player. `transfer-pile-cards 1 1 2 1 1 3` transfers cards 1 and 3 from player 1's
+first pile to player 2's first pile, subject to access. Player/pile numbers start
+at 1. CLI card numbers follow the stored pile order, **bottom first, top last**,
+as shown in the JSON pile view. Input order does not reorder the selected group.
+
 Enable **Game Settings → Special actions → Enable special actions** and
 **Allow drawing multiple cards at once** for **Draw multiple cards…**, also
 available in the contextual **Special actions** menu. Enter a positive whole

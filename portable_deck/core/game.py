@@ -126,6 +126,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         initial_table_layout=None,
         enable_initial_table_sources=False,
         initial_table_sources=None,
+        allow_transfer_personal_cards=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -136,6 +137,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if not isinstance(allow_transfer_personal_piles, bool):
             raise ValueError("allow_transfer_personal_piles must be true or false")
         self.allow_transfer_personal_piles = allow_transfer_personal_piles
+        if type(allow_transfer_personal_cards) is not bool:
+            raise ValueError("allow_transfer_personal_cards must be true or false")
+        self.allow_transfer_personal_cards = allow_transfer_personal_cards
         if not isinstance(allow_take_whole_personal_pile, bool):
             raise ValueError("allow_take_whole_personal_pile must be true or false")
         self.allow_take_whole_personal_pile = allow_take_whole_personal_pile

@@ -75,6 +75,7 @@
   "allow_new_deal": false,
   "allow_shared_offer": false,
   "allow_transfer_personal_piles": false,
+  "allow_transfer_personal_cards": false,
   "allow_take_whole_personal_pile": false,
   "allow_discard_whole_personal_pile": false,
   "enable_table": true,

@@ -171,6 +171,11 @@ class GameGUIBuilder:
             self.take_whole_pile_button = tk.Button(self.card_actions_frame, text="Take whole personal pile…", command=self.take_whole_personal_pile)
             self.take_whole_pile_button.pack(side="left", padx=5)
             self.table_action_buttons.append(self.take_whole_pile_button)
+        if self.game.enable_table and self.game.enable_personal_piles and self.game.allow_transfer_personal_cards:
+            from .personalcardtransferui import PersonalCardTransferUI
+            self.pile_cards_ui = PersonalCardTransferUI(self)
+            self.transfer_pile_cards_button = tk.Button(self.card_actions_frame, text="Transfer selected pile cards…", command=self.pile_cards_ui.show)
+            self.transfer_pile_cards_button.pack(side="left", padx=5)
         if self.game.enable_table and self.game.enable_personal_piles and self.game.allow_transfer_personal_piles:
             self.transfer_pile_button = tk.Button(self.card_actions_frame, text="Transfer personal pile…", command=self.transfer_personal_pile)
             self.transfer_pile_button.pack(side="left", padx=5)

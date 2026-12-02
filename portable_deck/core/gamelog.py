@@ -9,6 +9,8 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "transfer_personal_cards":
+        return f"{player} moved {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {target} pile {event['target_pile']}."
     if action == "new_deal_started":
         return f"New deal started. {player} begins; match scores and chips are retained."
     if action == "card_exchange_offered":

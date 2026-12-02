@@ -1,4 +1,4 @@
-"""Whole personal-pile transfers and immutable client choices."""
+"""Whole and selected personal-pile transfers with immutable client choices."""
 from dataclasses import dataclass
 from .actionerrors import ActionValidationError
 
@@ -31,6 +31,40 @@ def transfer_personal_pile(game, source_owner, source_pile, target_owner, target
     available = action_availability(game, "transfer_personal_pile")
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
+    return _transfer_after_validation(game, source_owner, source_pile, target_owner, target_pile)
+
+
+def transfer_personal_cards(game, source_owner, source_pile, target_owner, target_pile, indices, expected_source=None):
+    from .actionavailability import action_availability
+    available = action_availability(game, "transfer_personal_cards")
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    return _transfer_after_validation(game, source_owner, source_pile, target_owner, target_pile,
+                                      indices, expected_source, selected=True)
+
+
+@dataclass(frozen=True)
+class TransferSourceView:
+    owner: int
+    pile_index: int
+    cards: tuple[str, ...]
+
+
+def transfer_source_view(game, owner, pile_index):
+    from .actionavailability import action_availability
+    available = action_availability(game, "transfer_personal_cards")
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    if (type(owner) is not int or type(pile_index) is not int
+            or not 0 <= owner < len(game.players) or not 0 <= pile_index < len(game.personal_piles[owner])):
+        raise ActionValidationError("invalid_pile", "Choose a valid source pile.")
+    if not game.can_access_personal_pile(owner, pile_index):
+        raise ActionValidationError("access_denied", "You need access to the source pile.")
+    return TransferSourceView(owner, pile_index, tuple(game.personal_piles[owner][pile_index]))
+
+
+def _transfer_after_validation(game, source_owner, source_pile, target_owner, target_pile,
+                               indices=None, expected_source=None, *, selected=False):
     for owner, index in ((source_owner, source_pile), (target_owner, target_pile)):
         if (type(owner) is not int or type(index) is not int or not 0 <= owner < len(game.players)
                 or not 0 <= index < len(game.personal_piles[owner])):
@@ -45,17 +79,31 @@ def transfer_personal_pile(game, source_owner, source_pile, target_owner, target
     target = game.personal_piles[target_owner][target_pile]
     if not source:
         raise ActionValidationError("empty_pile", "The source pile is empty.")
+    if expected_source is not None and (not isinstance(expected_source, (list, tuple))
+                                        or tuple(source) != tuple(expected_source)):
+        raise ActionValidationError("stale_pile", "The source pile changed. Reopen the card selector.")
+    if selected:
+        if (not isinstance(indices, (list, tuple)) or not indices
+                or any(type(index) is not int or not 0 <= index < len(source) for index in indices)
+                or len(set(indices)) != len(indices)):
+            raise ActionValidationError("invalid_selection", "Choose at least one distinct available source card.")
+        indices = sorted(indices)
+    else:
+        indices = list(range(len(source)))
+    moved = [source[index] for index in indices]
     rule = game.personal_pile_settings[target_owner][target_pile]
-    merged = (source + target if rule["ordered"] and rule["order_by"] == "time"
-              and rule["new_card"] == "bottom" else target + source)
+    merged = (moved + target if rule["ordered"] and rule["order_by"] == "time"
+              and rule["new_card"] == "bottom" else target + moved)
     if rule["ordered"] and rule["order_by"] == "size":
         ordered = sorted(merged, key=game.personal_card_sort_key, reverse=rule["size_order"] == "down")
         if merged != ordered:
             raise ActionValidationError("ordering_conflict", "This transfer would break the destination's size order.")
-    count = len(source)
+    count = len(moved)
     target[:] = merged
-    source.clear()
-    game.log_action(game.players[game.current_player_index].name, "transfer_personal_pile", count=count,
+    for index in reversed(indices):
+        del source[index]
+    game.log_action(game.players[game.current_player_index].name,
+                    "transfer_personal_cards" if selected else "transfer_personal_pile", count=count,
                     source=game.players[source_owner].name, source_pile=source_pile + 1,
                     target=game.players[target_owner].name, target_pile=target_pile + 1)
     return count

@@ -141,6 +141,8 @@ def build_rules_overview(game):
         personal.append(RuleEntry("discard_whole_personal_pile", "Discard whole personal piles"))
     if g.allow_take_whole_personal_pile:
         personal.append(RuleEntry("take_whole_personal_pile", "Take whole personal piles into hand"))
+    if g.allow_transfer_personal_cards:
+        personal.append(RuleEntry("transfer_personal_cards", "Transfer selected cards between personal piles"))
     if g.allow_transfer_personal_piles:
         personal.append(RuleEntry("transfer_personal_pile", "Transfer whole personal piles"))
     for owner, player in enumerate(g.players):
