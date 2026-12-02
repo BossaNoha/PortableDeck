@@ -41,7 +41,7 @@ def _new_deal_after_validation(game):
     dealt = fresh.capture_undo_state()
     for field in ("players", "remaining_deck", "draw_piles", "personal_piles", "table_cards",
                   "discard_pile", "discard_piles", "personal_discard_piles", "current_player_index",
-                  "round_start_player_index", "cards_drawn_this_turn"):
+                  "round_start_player_index", "cards_drawn_this_turn", "discard_draws_this_turn"):
         state[field] = copy.deepcopy(dealt[field])
     game.session.restore(state)
     from .selectionsnapshot import invalidate_hand_snapshot

@@ -36,6 +36,10 @@ class DrawSearchUI:
         window.bind("<Escape>", lambda _: self.close())
         tk.Label(window, text=f"Private for {gui.game.players[self.view.viewer].name} — {self.view.pile_name}",
                  padx=12, pady=8, wraplength=460, justify="left").pack(anchor="w")
+        from ..core.turndrawlimit import remaining_turn_draws
+        remaining = remaining_turn_draws(gui.game)
+        if remaining is not None:
+            tk.Label(window, text=f"Remaining draws this turn: {remaining}").pack(anchor="w", padx=12)
         tk.Label(window, text="Choose one remaining card to take. Other cards keep their order.",
                  wraplength=460, justify="left").pack(anchor="w", padx=12)
         query = self.query = tk.StringVar()
@@ -74,7 +78,11 @@ class DrawSearchUI:
         self.update_selection()
 
     def update_selection(self, *_):
-        self.take_button.configure(state="normal" if self.cards_widget.curselection() else "disabled")
+        if self.view is None:
+            return
+        from ..core.actionavailability import ActionContext, action_availability
+        available = action_availability(self.gui.game, "take_searched_card", ActionContext(draw_pile_id=self.view.draw_pile_id))
+        self.take_button.configure(state="normal" if self.cards_widget.curselection() and available.allowed else "disabled")
 
     def take(self):
         if self.view is None or not self.cards_widget.curselection():

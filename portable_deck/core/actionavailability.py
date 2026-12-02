@@ -158,6 +158,11 @@ def _evaluate_availability(g, action, context):
             return ActionAvailability(False, "Complete the pending confirmation first.", "confirmation_required")
         if action == "shuffle_draw_deck" and len(draw_pile.cards) < 2:
             return ActionAvailability(False, "At least two draw cards are needed to shuffle.", "not_enough_cards")
+    if action in {"draw_card", "draw_cards", "take_searched_card", "draw_from_discard"}:
+        from .turndrawlimit import turn_draw_limit_error
+        error = turn_draw_limit_error(g)
+        if error:
+            return ActionAvailability(False, str(error), error.code)
     if action in {"reorder_draw_peek", "bottom_draw_peek"} and len(draw_pile.cards) < 2:
         return ActionAvailability(False, "At least two draw cards are needed to reorder.", "not_enough_cards")
     if action in {"peek_draw_pile", "search_draw_pile", "take_searched_card"} and not draw_pile.cards:

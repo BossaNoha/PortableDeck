@@ -28,6 +28,7 @@ class GameUndoActions:
             "pending_shared_offer": copy.deepcopy(self.pending_shared_offer),
             "history": copy.deepcopy(self.history),
             "cards_drawn_this_turn": self.cards_drawn_this_turn,
+            "discard_draws_this_turn": self.discard_draws_this_turn,
             "scores": copy.deepcopy(self.scores),
             "pending_point_request": copy.deepcopy(self.pending_point_request),
             "game_log": copy.deepcopy(self.game_log),
@@ -87,6 +88,7 @@ class GameUndoActions:
         self.pending_shared_offer = copy.deepcopy(state.get("pending_shared_offer"))
         self.history = copy.deepcopy(state["history"])
         self.cards_drawn_this_turn = state["cards_drawn_this_turn"]
+        self.discard_draws_this_turn = state.get("discard_draws_this_turn", 0)
         self.scores = copy.deepcopy(state["scores"])
         self.pending_point_request = copy.deepcopy(state["pending_point_request"])
         self.game_log = copy.deepcopy(state.get("game_log", state.get("gui_log", [])))

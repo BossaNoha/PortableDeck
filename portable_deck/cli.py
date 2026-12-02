@@ -383,6 +383,7 @@ def main(argv=None):
     parser.add_argument("--confirm-next-turn", action="store_true", help="Require ready after end before advancing the turn")
     parser.add_argument("--player-hand-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
                         help="Override one player's end-turn hand limit; unspecified players use the common maximum")
+    parser.add_argument("--turn-draw-limit", type=int, metavar="COUNT", help="Limit ordinary draw-pile cards per turn across sources; zero forbids drawing")
     parser.add_argument("--end-turn-hand-limit", type=int, metavar="COUNT", help="Require at most COUNT hand cards to end a turn; zero requires an empty hand")
     parser.add_argument("--choose-next-player", action="store_true", help="Allow end PLAYER for new games")
     parser.add_argument("--reverse-turn-order", action="store_true", help="Allow reverse for new games")
@@ -522,6 +523,8 @@ def main(argv=None):
                 "deck_path": str(Path(args.deck).absolute()),
                 "enable_undo": True,
                 "allow_choose_next_player": args.choose_next_player,
+                "enable_turn_draw_limit": args.turn_draw_limit is not None,
+                "turn_draw_limit": args.turn_draw_limit if args.turn_draw_limit is not None else 1,
                 "enable_end_turn_hand_limit": args.end_turn_hand_limit is not None or bool(args.player_hand_limit),
                 "enable_individual_hand_limits": bool(args.player_hand_limit),
                 "individual_hand_limits": individual_limits,

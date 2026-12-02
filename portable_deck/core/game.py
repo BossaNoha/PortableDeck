@@ -133,6 +133,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         end_turn_hand_limit=7,
         enable_individual_hand_limits=False,
         individual_hand_limits=None,
+        enable_turn_draw_limit=False,
+        turn_draw_limit=1,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -156,6 +158,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_end_turn_hand_limit(enable_end_turn_hand_limit, end_turn_hand_limit)
         self.enable_end_turn_hand_limit = enable_end_turn_hand_limit
         self.end_turn_hand_limit = end_turn_hand_limit
+        from .turndrawlimit import validate_turn_draw_limit
+        validate_turn_draw_limit(enable_turn_draw_limit, turn_draw_limit)
+        self.enable_turn_draw_limit = enable_turn_draw_limit
+        self.turn_draw_limit = turn_draw_limit
         from .handlimit import normalize_individual_hand_limits
         self.enable_individual_hand_limits = enable_individual_hand_limits
         self.individual_hand_limits = normalize_individual_hand_limits(enable_individual_hand_limits,
@@ -281,6 +287,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.pending_pot_withdrawal = None
         self.undo_stack = []
         self.cards_drawn_this_turn = 0
+        self.discard_draws_this_turn = 0
         self.cards_per_player = 0
         self.score_enabled = score_enabled
         if type(allow_custom_score_changes) is not bool:
@@ -434,6 +441,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             entry = {"player": player_name, "action": "draw_multiple", "count": self.cards_drawn_this_turn}
             self.record_event(entry)
             self.cards_drawn_this_turn = 0
+        self.discard_draws_this_turn = 0
 
     def move_hand_card(self, source, target):
         from .handordering import move_hand_card
@@ -442,6 +450,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
     def deal_card_to_current(self, draw_pile_id="main"):
         from .drawpiles import resolve_draw_pile
         pile = resolve_draw_pile(self, draw_pile_id)
+        from .turndrawlimit import turn_draw_limit_error
+        error = turn_draw_limit_error(self)
+        if error:
+            raise error
         if not pile.cards:
             from .drawrecycling import draw_capacity
             if draw_capacity(self, draw_pile_id):

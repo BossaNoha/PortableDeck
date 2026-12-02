@@ -73,6 +73,8 @@ def export_session(game):
         "allow_choose_next_player": game.allow_choose_next_player,
         "enable_end_turn_hand_limit": game.enable_end_turn_hand_limit,
         "end_turn_hand_limit": game.end_turn_hand_limit,
+        "enable_turn_draw_limit": game.enable_turn_draw_limit,
+        "turn_draw_limit": game.turn_draw_limit,
         "enable_individual_hand_limits": game.enable_individual_hand_limits,
         "individual_hand_limits": game.individual_hand_limits,
         "allow_reverse_turn_order": game.allow_reverse_turn_order,
@@ -123,6 +125,7 @@ def export_session(game):
         "history": game.history,
         "game_log": game.game_log,
         "cards_drawn_this_turn": game.cards_drawn_this_turn,
+        "discard_draws_this_turn": game.discard_draws_this_turn,
         "cards_per_player": game.cards_per_player,
         "score_enabled": game.score_enabled,
         "require_point_confirmation": game.require_point_confirmation,
@@ -158,6 +161,10 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    from .turndrawlimit import validate_turn_draw_limit
+    game.enable_turn_draw_limit = state.get("enable_turn_draw_limit", False)
+    game.turn_draw_limit = state.get("turn_draw_limit", 1)
+    validate_turn_draw_limit(game.enable_turn_draw_limit, game.turn_draw_limit)
     from .handlimit import validate_end_turn_hand_limit
     game.enable_end_turn_hand_limit = state.get("enable_end_turn_hand_limit", False)
     game.end_turn_hand_limit = state.get("end_turn_hand_limit", 7)
@@ -266,7 +273,12 @@ def restore_session(game_class, state):
         raise ValueError("Saved round starting player is invalid.")
     game.history = state["history"]
     game.game_log = state.get("game_log", state.get("gui_log", []))
+    game.discard_draws_this_turn = state.get("discard_draws_this_turn", 0)
+    if type(game.discard_draws_this_turn) is not int or game.discard_draws_this_turn < 0:
+        raise ValueError("Saved discard_draws_this_turn must be a nonnegative whole number")
     game.cards_drawn_this_turn = state["cards_drawn_this_turn"]
+    if type(game.cards_drawn_this_turn) is not int or game.cards_drawn_this_turn < 0:
+        raise ValueError("Saved cards_drawn_this_turn must be a nonnegative whole number")
     game.cards_per_player = state.get("cards_per_player")
     game.allow_reduce_score = state.get("allow_reduce_score", False)
     game.allow_bottom_draw_peek = state.get("allow_bottom_draw_peek", False)

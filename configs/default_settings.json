@@ -65,6 +65,8 @@
   "allow_choose_next_player": false,
   "enable_end_turn_hand_limit": false,
   "end_turn_hand_limit": 7,
+  "enable_turn_draw_limit": false,
+  "turn_draw_limit": 1,
   "enable_individual_hand_limits": false,
   "individual_hand_limits": [],
   "allow_reverse_turn_order": false,

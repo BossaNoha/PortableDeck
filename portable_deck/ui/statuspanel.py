@@ -28,6 +28,10 @@ class StatusPanel(tk.LabelFrame):
         if status.end_turn_hand_limit is not None:
             self.hand_limit_label.pack(anchor="w")
 
+        self.draw_limit_label = tk.Label(self, text="", wraplength=620, justify="left")
+        if status.turn_draw_limit is not None:
+            self.draw_limit_label.pack(anchor="w")
+
         self.chip_rules_label = None
         self.chip_pot_label = None
         if status.minimum_bet is not None:
@@ -65,6 +69,12 @@ class StatusPanel(tk.LabelFrame):
             if status.hand_limit_excess:
                 message += f" — reduce your hand by {status.hand_limit_excess} to end the turn"
             self.hand_limit_label.config(text=message)
+        if status.turn_draw_limit is None:
+            self.draw_limit_label.pack_forget()
+        else:
+            if not self.draw_limit_label.winfo_manager():
+                self.draw_limit_label.pack(anchor="w")
+            self.draw_limit_label.config(text=f"Draws this turn: {status.cards_drawn_this_turn} / {status.turn_draw_limit} ({status.turn_draw_remaining} left)")
         for player in status.players:
             count = player.card_count
             display = f"{count} card{'s' if count != 1 else ''}" if count < 8 else "many"

@@ -179,10 +179,17 @@ class GameGUIActions:
         count_available = (next(pile.card_count for pile in draw_pile_options(self.game) if pile.id == source_id)
                            if dealing else draw_capacity(self.game, source_id))
         maximum = count_available // sum(player.active for player in status.players) if dealing else count_available
+        if not dealing and status.turn_draw_remaining is not None:
+            maximum = min(maximum, status.turn_draw_remaining)
+        snapshot = build_selection_snapshot(self.game)
         count = simpledialog.askinteger("Deal to active players" if dealing else "Draw multiple cards",
                                         "How many cards per active player?" if dealing else "How many cards?",
                                         parent=self.root, minvalue=1, maxvalue=maximum)
         if count is None:
+            return
+        current = build_selection_snapshot(self.game)
+        if (current.session, current.owner) != (snapshot.session, snapshot.owner):
+            messagebox.showwarning("Turn changed", "Reopen the card-count dialog for the current player.", parent=self.root)
             return
         result = self.run_action(lambda: self.session.execute(action, count=count, **parameters))
         if not result.success:

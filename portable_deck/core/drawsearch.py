@@ -56,6 +56,10 @@ def _take_after_validation(game, token, index, draw_pile_id):
         raise ActionValidationError("stale_preview", "The draw pile or turn changed. Open a fresh search.")
     if type(index) is not int or not 0 <= index < len(matches):
         raise ActionValidationError("invalid_selection", "Choose a card from the private search results.")
+    from .turndrawlimit import turn_draw_limit_error
+    error = turn_draw_limit_error(game)
+    if error:
+        raise error
     card = pile.cards.pop(matches[index])
     player = game.players[viewer]
     player.draw_card(card)

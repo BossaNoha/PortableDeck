@@ -1695,3 +1695,20 @@ after revealing, Undo can restore the previous deal.
 CLI: `--new-deal` enables the option; `new-deal` applies the configured deal.
 With `--confirm-next-turn`, use `ready` to reveal the starter's hand. `undo`
 restores the previous deal. Both clients use the same core action.
+
+
+Optional per-turn draw limit
+----------------------------
+Enable **Game Settings → Turn order → Limit cards drawn per turn** and set
+**Maximum draws** (zero blocks drawing). This rule is disabled by default.
+The shared budget counts ordinary draws, multi-card draws, cards taken through
+private draw-pile search, and draws from discard piles, across all sources.
+An oversized multi-card request is rejected before any cards are drawn.
+Starting hands, manual dealing to players, shared offers, and transfers from
+hands, the table or personal piles do not consume this budget.
+
+The GUI shows the used and remaining draws and disables drawing when exhausted.
+A new turn or new deal resets the budget; Undo and saved sessions preserve it.
+The setting is also stored in presets. In CLI, use **--turn-draw-limit COUNT**;
+omitting this option leaves the rule disabled. The same core checks apply to
+both interfaces, including zero and changes of draw source.

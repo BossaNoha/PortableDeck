@@ -61,6 +61,9 @@ class SessionStatus:
     draw_piles: tuple[DrawPileInfo, ...] = ()
     end_turn_hand_limit: int | None = None
     hand_limit_excess: int = 0
+    turn_draw_limit: int | None = None
+    cards_drawn_this_turn: int = 0
+    turn_draw_remaining: int | None = None
 
 
 def build_session_status(game):
@@ -114,10 +117,12 @@ def build_session_status(game):
         discard = tuple(discard)
     personal_count = (sum(len(pile) for group in g.personal_piles for pile in group)
                       if g.enable_personal_piles else 0)
+    from .turndrawlimit import remaining_turn_draws, turn_draws_used
     from .handlimit import hand_limit_excess
     return SessionStatus(tuple(players), tuple(teams), tuple(accounts), len(g.deck.flat_deck),
         discard, len(g.table_cards) + personal_count if g.enable_table else None,
         g.chip_pot if g.enable_chip_accounts else None,
         g.minimum_bet if g.enable_chip_accounts else None,
         g.turn_direction if g.allow_reverse_turn_order else None, g.draw_piles.view(),
-        effective_end_turn_hand_limit(g), hand_limit_excess(g))
+        effective_end_turn_hand_limit(g), hand_limit_excess(g),
+        g.turn_draw_limit if g.enable_turn_draw_limit else None, turn_draws_used(g), remaining_turn_draws(g))

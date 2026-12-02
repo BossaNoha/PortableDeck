@@ -41,6 +41,8 @@ class GameSettingsPanel:
         self.play_multiple_var = tk.BooleanVar(value=settings.get("allow_play_multiple_cards", False))
         self.skip_next_player_var = tk.BooleanVar(value=settings.get("allow_skip_next_player", False))
         self.reverse_turn_order_var = tk.BooleanVar(value=settings.get("allow_reverse_turn_order", False))
+        self.draw_limit_var = tk.BooleanVar(value=settings.get("enable_turn_draw_limit", False))
+        self.draw_limit_count_var = tk.StringVar(value=str(settings.get("turn_draw_limit", 1)))
         self.hand_limit_var = tk.BooleanVar(value=settings.get("enable_end_turn_hand_limit", False))
         self.hand_limit_count_var = tk.StringVar(value=str(settings.get("end_turn_hand_limit", 7)))
         self.choose_next_player_var = tk.BooleanVar(value=settings.get("allow_choose_next_player", False))
@@ -322,6 +324,15 @@ class GameSettingsPanel:
         self.player_leaving = PlayerLeavingSettings(leaving, self.settings, self.score_var, self.chip_accounts_var, self.score_limits)
 
         turns = section("Turn order")
+        tk.Checkbutton(turns, text="Limit cards drawn per turn", variable=self.draw_limit_var,
+                       wraplength=280, justify="left").pack(anchor="w")
+        draw_limit_row = tk.Frame(turns)
+        draw_limit_row.pack(anchor="w", padx=18, pady=(0, 5))
+        tk.Label(draw_limit_row, text="Maximum draws:").pack(side="left")
+        self.draw_limit_input = tk.Spinbox(draw_limit_row, from_=0, to=100000, width=6, textvariable=self.draw_limit_count_var)
+        self.draw_limit_input.pack(side="left", padx=5)
+        self.draw_limit_var.trace_add("write", self.update_draw_limit_controls)
+        self.update_draw_limit_controls()
         tk.Checkbutton(turns, text="Limit hand size when ending turn", variable=self.hand_limit_var,
                        wraplength=280, justify="left").pack(anchor="w")
         hand_limit_row = tk.Frame(turns)
@@ -374,7 +385,7 @@ class GameSettingsPanel:
             "Hand": (self.hand_reordering_var,),
             "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
-            "Turn order": (self.hand_limit_var, self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
+            "Turn order": (self.draw_limit_var, self.hand_limit_var, self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
             "Flipping cards": (self.flipping.enabled,),
             "Special actions": (self.special_actions.enabled,),
             "Scoring": (self.score_var,),
@@ -478,6 +489,9 @@ class GameSettingsPanel:
             self.button.config(text="Game Settings ▸")
         self.root.after_idle(self.fit_window)
 
+    def update_draw_limit_controls(self, *_):
+        self.draw_limit_input.configure(state="normal" if self.draw_limit_var.get() else "disabled")
+
     def update_hand_limit_controls(self, *_):
         self.hand_limit_input.configure(state="normal" if self.hand_limit_var.get() else "disabled")
 
@@ -488,6 +502,8 @@ class GameSettingsPanel:
         rows, columns = int(self.table_rows_var.get()), int(self.table_columns_var.get())
         return {
             "allow_choose_next_player": self.choose_next_player_var.get(),
+            "enable_turn_draw_limit": self.draw_limit_var.get(),
+            "turn_draw_limit": int(self.draw_limit_count_var.get()),
             "enable_end_turn_hand_limit": self.hand_limit_var.get(),
             "end_turn_hand_limit": int(self.hand_limit_count_var.get()),
             **self.individual_hand_limits.values(),

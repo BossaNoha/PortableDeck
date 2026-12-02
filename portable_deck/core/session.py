@@ -306,7 +306,12 @@ class SessionController:
             raise ValueError("Choose an available discarded card.")
         if g.draw_from_discard_mode == "top" and card_index != len(pile) - 1:
             raise ValueError("Only the top discard card may be drawn.")
+        from .turndrawlimit import turn_draw_limit_error
+        error = turn_draw_limit_error(g)
+        if error:
+            raise error
         card = pile.pop(card_index)
+        g.discard_draws_this_turn += 1
         player = g.players[g.current_player_index]
         player.draw_card(card)
         name = (g.all_discard_piles()[pile_index][0] if "source_index" in parameters else f"Shared discard {pile_index + 1}")
