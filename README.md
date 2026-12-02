@@ -2269,3 +2269,35 @@ supply and remaining budget and rechecks the turn before submitting. Saves and
 presets retain the permission; restart and new deals retain it, and older saves
 default to disabled. CLI: **--draw-random-cards**, then **draw-random COUNT**,
 optionally after **source ID**.
+
+
+Return selected table cards to a draw pile
+------------------------------------------
+Enable **Game Settings → Special actions → Allow returning selected table cards
+to a draw pile**, with special actions and the table enabled. This permission is
+disabled by default and independent of taking cards into a hand.
+
+**Return table cards to draw pile…**, also in the contextual **Special actions**
+menu, opens a multi-selection of the common table, a destination draw pile and
+a top/bottom choice. Select one or more cards (Ctrl/Shift). The destination must
+be accessible to the current player and may be empty. Personal table piles are
+separate from this common-table selector.
+
+The returned block follows the table's existing card-index order, regardless
+of selection click order. It is inserted at the top or bottom without shuffling,
+with the first selected index becoming the first drawable card within the block.
+Unselected table cards and their positions remain as under normal table removal.
+The core validates the entire selection, target and optional table-revision
+marker before removing anything; the GUI also rejects changed turns or tables.
+
+Face-down identities remain hidden in the selector, action result, public log and
+CLI output. The public event contains only count, target and insertion end.
+Returning a face-up card hides it in the draw pile without erasing its earlier
+public history. A batch forms one Undo step and one checkpoint; Undo restores
+positions, face orientation and exact draw order. Draw/play counters and phase
+rules are unaffected, and no card passes through a hand or discard pile.
+
+Saves and presets retain the permission; restart and new deals retain it, and
+older saves default to disabled. CLI: **--return-table-cards**, select the target
+using **source ID** if needed, then **return-table top|bottom CARD [CARD ...]**.
+Card numbers are the existing one-based table indices, including hidden slots.

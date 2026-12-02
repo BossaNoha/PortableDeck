@@ -348,6 +348,9 @@ class GameGUIBuilder:
             if self.game.allow_transfer_draw_cards:
                 self.transfer_draw_cards_button = tk.Button(self.card_actions_frame, text="Move cards between draw piles…", command=self.transfer_draw_cards)
                 self.transfer_draw_cards_button.pack(side="left", padx=5)
+            if self.game.allow_return_table_cards:
+                self.return_table_cards_button = tk.Button(self.card_actions_frame, text="Return table cards to draw pile…", command=self.return_table_cards)
+                self.return_table_cards_button.pack(side="left", padx=5)
             if self.game.allow_new_deal:
                 self.new_deal_button = tk.Button(self.card_actions_frame, text="New deal…", command=self.new_deal)
                 self.new_deal_button.pack(side="left", padx=5)

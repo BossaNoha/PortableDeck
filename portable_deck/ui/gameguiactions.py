@@ -254,6 +254,12 @@ class GameGUIActions:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
 
+    def return_table_cards(self):
+        from .tablereturnui import TableReturnUI
+        if not hasattr(self, "table_return_ui"):
+            self.table_return_ui = TableReturnUI(self)
+        return self.table_return_ui.show()
+
     def transfer_draw_cards(self):
         from .drawtransferui import DrawTransferUI
         if not hasattr(self, "draw_transfer_ui"):
@@ -712,6 +718,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "table_return_ui"):
+            self.table_return_ui.close()
         if hasattr(self, "draw_transfer_ui"):
             self.draw_transfer_ui.close()
         if hasattr(self, "draw_personal_ui"):
@@ -781,6 +789,8 @@ class GameGUIActions:
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):
             buttons.append(self.transfer_pile_cards_button)
+        if hasattr(self, "return_table_cards_button"):
+            buttons.append(self.return_table_cards_button)
         if hasattr(self, "transfer_draw_cards_button"):
             buttons.append(self.transfer_draw_cards_button)
         if hasattr(self, "deal_draw_to_pile_button"):

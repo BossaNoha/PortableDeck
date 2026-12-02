@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "draw_random_cards", "draw_from_bottom", "transfer_draw_cards", "deal_draw_to_personal_pile", "discard_draw_cards", "place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "return_table_cards", "draw_random_cards", "draw_from_bottom", "transfer_draw_cards", "deal_draw_to_personal_pile", "discard_draw_cards", "place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -52,6 +52,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "return_table_cards": g.enable_special_actions and g.allow_return_table_cards and g.enable_table,
         "draw_random_cards": g.enable_special_actions and g.allow_draw_random_cards,
         "draw_from_bottom": g.enable_special_actions and g.allow_draw_from_bottom,
         "transfer_draw_cards": g.enable_special_actions and g.allow_transfer_draw_cards,
@@ -252,7 +253,7 @@ def _evaluate_availability(g, action, context):
             return ActionAvailability(False, str(error), error.code)
         if not recyclable_card_count(g, context.draw_pile_id, sources):
             return ActionAvailability(False, "There are no recyclable discarded cards.", "empty_discard")
-    if action == "clear_table" and not g.table_cards:
+    if action in {"return_table_cards", "clear_table"} and not g.table_cards:
         return ActionAvailability(False, "The table is empty.", "empty_table")
     if action == "leave_session" and not g.can_leave_session():
         if g.pending_point_request or g.pending_pot_withdrawal:
