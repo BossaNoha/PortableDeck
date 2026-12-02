@@ -391,6 +391,8 @@ def main(argv=None):
                         help="Require this many draws before ending a turn")
     parser.add_argument("--player-draw-minimum", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
                         help="Override a player draw minimum (1-based player); enables turn draw minimum")
+    parser.add_argument("--player-play-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
+                        help="Override a player play limit (1-based player); enables turn play limits")
     parser.add_argument("--player-draw-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
                         help="Override a player draw limit (1-based player); enables turn draw limits")
     parser.add_argument("--player-hand-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
@@ -504,6 +506,18 @@ def main(argv=None):
                         raise ValueError("Each draw-minimum override needs a different existing player.")
                     seen_draw_minimums.add(owner)
                     individual_draw_minimums[owner] = int(minimum)
+            individual_play_limits = []
+            if args.player_play_limit:
+                if not 1 <= args.players <= 20:
+                    raise ValueError("Choose between 1 and 20 players.")
+                individual_play_limits = [None] * args.players
+                seen_play_limits = set()
+                for player, maximum in args.player_play_limit:
+                    owner = CLIClient.positive(player) - 1
+                    if owner >= args.players or owner in seen_play_limits:
+                        raise ValueError("Each play-limit override needs a different existing player.")
+                    seen_play_limits.add(owner)
+                    individual_play_limits[owner] = int(maximum)
             links = {}
             for pile_id, kind, index in args.recycle_from:
                 if kind not in {"shared", "personal"} or pile_id in links:
@@ -565,7 +579,9 @@ def main(argv=None):
                 "enable_individual_draw_minimums": bool(args.player_draw_minimum),
                 "individual_draw_minimums": individual_draw_minimums,
                 "turn_draw_minimum": args.turn_draw_minimum if args.turn_draw_minimum is not None else 1,
-                "enable_turn_play_limit": args.turn_play_limit is not None,
+                "enable_turn_play_limit": args.turn_play_limit is not None or bool(args.player_play_limit),
+                "enable_individual_play_limits": bool(args.player_play_limit),
+                "individual_play_limits": individual_play_limits,
                 "turn_play_limit": args.turn_play_limit if args.turn_play_limit is not None else 1,
                 "enable_turn_draw_limit": args.turn_draw_limit is not None or bool(args.player_draw_limit),
                 "enable_individual_draw_limits": bool(args.player_draw_limit),

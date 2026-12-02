@@ -1848,3 +1848,24 @@ handoff or skip), restart or new deal resets the count; reversing direction
 does not. Failed actions and rejected turn endings preserve it. Undo and saved
 sessions restore it, while presets retain the limit setting. Older saves default
 to the rule disabled and zero recorded plays in the current turn.
+
+
+Individual turn play limits
+---------------------------
+Enable **Game Settings → Turn order → Individual play limits** alongside
+**Limit cards played per turn**. Blank entries inherit **Maximum plays**; zero
+blocks that player's plays. The main play-limit switch must be enabled for
+individual values to apply.
+
+Each player's effective maximum uses the same shared counter and counted play
+actions as the common limit, including multi-card plays and drag-and-drop.
+The status follows the current player and JSON status includes each player's
+resolved limit. Undo and saved sessions retain turn usage; presets, restart and
+new deals retain the individual settings. Player rows and names follow the
+settings player list.
+
+CLI: **--turn-play-limit 2 --player-play-limit 1 0 --player-play-limit 3 3**
+sets a common maximum of two, zero for player 1 and three for player 3.
+Repeat **--player-play-limit PLAYER COUNT** for different players, numbered
+from one. This enables play limits; without **--turn-play-limit**, players
+without overrides inherit the default maximum of one.

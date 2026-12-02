@@ -21,6 +21,7 @@ class PlayerStatus:
     end_turn_hand_limit: int | None = None
     turn_draw_limit: int | None = None
     turn_draw_minimum: int | None = None
+    turn_play_limit: int | None = None
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,7 @@ def build_session_status(game):
     """
     g = game
     from .handlimit import effective_end_turn_hand_limit
+    from .turnplaylimit import effective_turn_play_limit
     from .turndrawminimum import effective_turn_draw_minimum
     from .turndrawlimit import remaining_turn_draws, turn_draws_used, effective_turn_draw_limit
     active = set(g.active_player_indices())
@@ -102,7 +104,7 @@ def build_session_status(game):
             i in active and i == g.current_player_index, g.player_is_dealer(i),
             team_id, team_name, g.scores[i] if g.score_enabled else None, score_owner,
             g.team_scores[team_id] if g.enable_team_score and team_id else None,
-            g.chip_balance(i) if g.enable_chip_accounts else None, account, effective_end_turn_hand_limit(g, i), effective_turn_draw_limit(g, i), effective_turn_draw_minimum(g, i)))
+            g.chip_balance(i) if g.enable_chip_accounts else None, account, effective_end_turn_hand_limit(g, i), effective_turn_draw_limit(g, i), effective_turn_draw_minimum(g, i), effective_turn_play_limit(g, i)))
     accounts = []
     for identity, members in account_members.items():
         first = players[members[0]]
@@ -138,4 +140,4 @@ def build_session_status(game):
         effective_end_turn_hand_limit(g), hand_limit_excess(g),
         effective_turn_draw_limit(g), turn_draws_used(g), remaining_turn_draws(g),
         effective_turn_draw_minimum(g), missing_turn_draws(g), draw_minimum_waived(g),
-        g.turn_play_limit if g.enable_turn_play_limit else None, g.cards_played_this_turn, remaining_turn_plays(g))
+        effective_turn_play_limit(g), g.cards_played_this_turn, remaining_turn_plays(g))
