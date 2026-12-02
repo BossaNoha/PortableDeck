@@ -43,7 +43,7 @@ class BottomDrawTests(unittest.TestCase):
         for options,count,code in [(dict(turn_draw_limit=1),2,'draw_limit_exceeded'),
                                     (dict(enable_turn_draw_limit=False),13,'insufficient_cards')]:
             g=self.game(**options);before=copy.deepcopy(g.capture_undo_state())
-            with patch('portable_deck.core.bottomdraw._draw_bottom_card') as draw:
+            with patch('portable_deck.core.drawvariants._draw_bottom_card') as draw:
                 self.assertEqual(g.session.execute('draw_from_bottom',count=count).code,code)
                 with self.assertRaises(ActionValidationError):g.draw_from_bottom(count)
                 draw.assert_not_called()

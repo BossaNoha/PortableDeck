@@ -79,6 +79,7 @@ def format_game_event(event):
         "draw_cards_bottomed": f"{player} moved {event.get('count', 0)} peeked draw cards to the bottom.",
         "draw_cards_reordered": f"{player} rearranged {event.get('count', 0)} top draw cards.",
         "hand_reordered": f"{player} rearranged their hand.",
+        "draw_card_random": f"{player} drew a random card from the draw pile.",
         "draw_card_from_bottom": f"{player} drew a card from the bottom of the draw pile.",
         "draw_card": f"{player} drew a card.",
         "draw_from_discard": f"{player} took {card} from {event.get('destination', 'a discard pile')}.",

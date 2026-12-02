@@ -193,6 +193,9 @@ class GameGUIActions:
     def draw_to_hand_size(self):
         return self._choose_draw_count("draw_to_hand_size")
 
+    def draw_random_cards(self):
+        return self._choose_draw_count("draw_random_cards")
+
     def draw_from_bottom(self):
         return self._choose_draw_count("draw_from_bottom")
 
@@ -233,7 +236,7 @@ class GameGUIActions:
         if targeting:
             minimum = snapshot.hand_count + 1
             maximum += snapshot.hand_count
-        count = simpledialog.askinteger("Draw from bottom" if action == "draw_from_bottom" else "Draw to hand size" if targeting else "Deal to active players" if dealing else "Draw multiple cards",
+        count = simpledialog.askinteger("Draw random cards" if action == "draw_random_cards" else "Draw from bottom" if action == "draw_from_bottom" else "Draw to hand size" if targeting else "Deal to active players" if dealing else "Draw multiple cards",
                                         "Target number of cards in your hand?" if targeting else "How many cards per active player?" if dealing else "How many cards?",
                                         parent=self.root, minvalue=minimum, maxvalue=maximum)
         if count is None:
@@ -804,6 +807,8 @@ class GameGUIActions:
             buttons.append(self.deal_cards_button)
         if hasattr(self, "draw_to_size_button"):
             buttons.append(self.draw_to_size_button)
+        if hasattr(self, "draw_random_cards_button"):
+            buttons.append(self.draw_random_cards_button)
         if hasattr(self, "draw_from_bottom_button"):
             buttons.append(self.draw_from_bottom_button)
         if hasattr(self, "draw_multiple_button"):

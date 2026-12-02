@@ -2240,3 +2240,32 @@ bounded by supply and remaining budget and rechecks the turn before submitting.
 Saves and presets retain the permission; restart and new deals retain it, and
 older saves default to disabled. CLI: **--draw-from-bottom**, then
 **draw-bottom COUNT**, optionally after **source ID**.
+
+
+Random draws without shuffling the remaining pile
+--------------------------------------------------
+Enable **Game Settings → Special actions → Allow random draws without shuffling
+the remaining pile**, with special actions enabled. The option is disabled by
+default and independent of ordinary multi-card drawing or bottom drawing.
+Use **Draw random cards…**, also in the contextual **Special actions** menu, to
+choose a positive count from the selected accessible draw source.
+
+Each draw selects a uniformly random current card position, removes that card
+and leaves the relative order of every remaining card unchanged. A batch samples
+without replacement; distinct cards with identical names remain distinct cards.
+The entire count is checked against source capacity and the remaining turn draw
+budget before the first random selection or mutation.
+
+Random draws share normal draw counters, individual minimums/maximums and the
+no-drawing-after-play restriction. Linked automatic recycling follows the same
+rules as top and bottom draws, including retained discard-top cards. Recycling
+may shuffle the recycled cards under its existing rule; a random draw itself
+does not shuffle any remaining source cards. Public history records the random
+draw without its identity, while the authorized hand view shows the card.
+
+A successful batch forms one Undo step and one checkpoint, including any refill.
+Undo restores the exact source order and hand. The GUI prompt is bounded by
+supply and remaining budget and rechecks the turn before submitting. Saves and
+presets retain the permission; restart and new deals retain it, and older saves
+default to disabled. CLI: **--draw-random-cards**, then **draw-random COUNT**,
+optionally after **source ID**.

@@ -160,6 +160,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_deal_draw_to_personal_pile=False,
         allow_transfer_draw_cards=False,
         allow_draw_from_bottom=False,
+        allow_draw_random_cards=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -439,6 +440,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_draw_from_bottom) is not bool:
             raise ValueError("allow_draw_from_bottom must be true or false")
         self.allow_draw_from_bottom = allow_draw_from_bottom
+        if type(allow_draw_random_cards) is not bool:
+            raise ValueError("allow_draw_random_cards must be true or false")
+        self.allow_draw_random_cards = allow_draw_random_cards
         self.initialize_leaving(enable_player_leaving, leave_conditions, enable_player_return)
         self.initialize_score_limits(enable_target_score, target_score, enable_score_warning, score_warning)
         self.configuration_info = {"name": "Unknown", "modified": None}

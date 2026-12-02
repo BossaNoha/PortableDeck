@@ -193,6 +193,7 @@ class SessionController:
                 parameters.get("expected_source"), selected=True),
             "transfer_personal_pile": lambda: self.transfer_personal_pile(parameters),
             "draw_to_hand_size": lambda: g.draw_to_hand_size(parameters.get("target_size"), context.draw_pile_id),
+            "draw_random_cards": lambda: g.draw_random_cards(parameters.get("count", 1), context.draw_pile_id),
             "draw_from_bottom": lambda: g.draw_from_bottom(parameters.get("count", 1), context.draw_pile_id),
             "draw_cards": lambda: g.draw_cards(parameters.get("count"), context.draw_pile_id),
             "shuffle_draw_deck": lambda: g.shuffle_draw_deck(context.draw_pile_id),

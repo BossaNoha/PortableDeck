@@ -372,6 +372,9 @@ class GameGUIBuilder:
             if self.game.allow_draw_to_hand_size:
                 self.draw_to_size_button = tk.Button(self.card_actions_frame, text="Draw to hand size…", command=self.draw_to_hand_size)
                 self.draw_to_size_button.pack(side="left", padx=5)
+            if self.game.allow_draw_random_cards:
+                self.draw_random_cards_button = tk.Button(self.card_actions_frame, text="Draw random cards…", command=self.draw_random_cards)
+                self.draw_random_cards_button.pack(side="left", padx=5)
             if self.game.allow_draw_from_bottom:
                 self.draw_from_bottom_button = tk.Button(self.card_actions_frame, text="Draw from bottom…", command=self.draw_from_bottom)
                 self.draw_from_bottom_button.pack(side="left", padx=5)

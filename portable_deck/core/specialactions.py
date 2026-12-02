@@ -71,6 +71,14 @@ class SpecialActions:
                         draw_pile_id=draw_pile_id, **details)
         return total
 
+    def draw_random_cards(self, count=1, draw_pile_id="main"):
+        from .actionavailability import ActionContext, action_availability
+        from .actionerrors import ActionValidationError
+        available = action_availability(self, "draw_random_cards", ActionContext(draw_pile_id=draw_pile_id))
+        if not available.allowed:
+            raise ActionValidationError(available.code, available.reason)
+        return self._draw_count_after_validation(count, draw_pile_id, random_pick=True)
+
     def draw_from_bottom(self, count=1, draw_pile_id="main"):
         from .actionavailability import ActionContext, action_availability
         from .actionerrors import ActionValidationError
@@ -100,7 +108,7 @@ class SpecialActions:
             raise ActionValidationError("hand_target_reached", "Your hand already has at least the target number of cards.")
         return self._draw_count_after_validation(count, draw_pile_id)
 
-    def _draw_count_after_validation(self, count, draw_pile_id, from_bottom=False):
+    def _draw_count_after_validation(self, count, draw_pile_id, from_bottom=False, random_pick=False):
         from .actionerrors import ActionValidationError
         if type(count) is not int or count < 1:
             raise ActionValidationError("invalid_count", "Choose a positive whole number of cards.")
@@ -113,8 +121,11 @@ class SpecialActions:
             raise ActionValidationError("insufficient_cards", "The draw deck has too few cards for this draw.")
         cards = []
         for _ in range(count):
-            if from_bottom:
-                from .bottomdraw import _draw_bottom_card
+            if random_pick:
+                from .drawvariants import _draw_random_card
+                card = _draw_random_card(self, draw_pile_id)
+            elif from_bottom:
+                from .drawvariants import _draw_bottom_card
                 card = _draw_bottom_card(self, draw_pile_id)
             else:
                 card = self.deal_card_to_current() if draw_pile_id == "main" else self.deal_card_to_current(draw_pile_id)
