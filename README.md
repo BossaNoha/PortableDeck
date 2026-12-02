@@ -1925,3 +1925,32 @@ The status shows **drawing closed after playing**. A new turn, including manual
 handoff or skip, reopens drawing; reversing direction does not. Undo restores
 the phase using the existing play count. New deals and restart reset the count;
 saves and presets preserve the setting. Older saves default to disabled.
+
+
+Deal active hands up to a chosen size
+-------------------------------------
+Enable **Game Settings → Special actions → Allow dealing active hands up to a
+chosen size** with **Enable special actions**. The option is disabled by default
+and independent of fixed-count dealing and individual draw-to-hand-size actions.
+
+Use **Deal to hand size…**, also available in the contextual **Special actions**
+menu, to choose a target hand size for all active players. Each receives only
+what is missing. Players already at or above the target retain their cards;
+departed players receive none. Cards are dealt one at a time in the current turn
+direction, beginning with the current player and skipping hands already filled.
+For hands of one, three and zero, a target of three deals two, zero and three.
+
+The full distribution must fit the current contents of the selected accessible
+draw pile; otherwise it is refused before moving the first card. Like fixed-count
+dealing, it does not automatically recycle or switch sources. The GUI offers
+only feasible target sizes and rejects a dialog whose player list, hand counts,
+turn owner or direction changed before confirmation. Targets already met are
+reported without changing state.
+
+This is a distribution action: it neither consumes nor fulfills individual turn
+draw budgets/minimums and remains available after drawing has closed due to play.
+Existing pending-confirmation and source-access restrictions still apply.
+One distribution forms one Undo step and one checkpoint. Public history records
+counts and recipients without card identities. Saves, presets, restart and new
+deals retain the setting. CLI: enable **--deal-to-hand-size**, then use
+**deal-to SIZE**, optionally after **source ID**.

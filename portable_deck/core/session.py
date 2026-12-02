@@ -158,6 +158,7 @@ class SessionController:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile preview ready.")
         from .piletransfer import _transfer_after_validation, _take_after_validation as _take_pile_after_validation, _discard_after_validation
+        from .dealtohandsize import deal_to_hand_size
         from .newdeal import _new_deal_after_validation
         from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
@@ -169,6 +170,7 @@ class SessionController:
             "reorder_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id),
             "start_shared_offer": lambda: start_shared_offer(g, context.draw_pile_id),
             "choose_shared_offer": lambda: choose_shared_offer(g, card),
+            "deal_to_hand_size": lambda: deal_to_hand_size(g, parameters.get("target_size"), context.draw_pile_id),
             "deal_cards": lambda: g.deal_cards(parameters.get("count"), context.draw_pile_id),
             "discard_whole_personal_pile": lambda: g.discard_whole_personal_pile(parameters.get("owner"), parameters.get("pile_index"), parameters.get("discard_pile_index", 0), parameters.get("personal", False)),
             "discard_personal_cards": lambda: _discard_after_validation(g, parameters.get("owner"), parameters.get("pile_index"),

@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -75,6 +75,7 @@ def _evaluate_availability(g, action, context):
         "take_whole_personal_pile": g.enable_table and g.enable_personal_piles and g.allow_take_whole_personal_pile,
         "discard_whole_personal_pile": g.enable_table and g.enable_personal_piles and g.enable_discard_pile and g.allow_discard_whole_personal_pile,
         "deal_cards": g.enable_special_actions and g.allow_deal_cards,
+        "deal_to_hand_size": g.enable_special_actions and g.allow_deal_to_hand_size,
         "start_shared_offer": g.enable_special_actions and g.allow_shared_offer,
         "draw_card": True,
         "move_hand_card": g.allow_hand_reordering,
@@ -160,7 +161,7 @@ def _evaluate_availability(g, action, context):
         sources, targets = transfer_pile_options(g)
         if not any((s.owner, s.pile_index) != (t.owner, t.pile_index) for s in sources for t in targets):
             return ActionAvailability(False, "No accessible source and destination piles are available.", "no_eligible_piles")
-    if action in {"shuffle_draw_deck", "draw_cards", "draw_to_hand_size", "deal_cards", "start_shared_offer", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek"}:
+    if action in {"shuffle_draw_deck", "draw_cards", "draw_to_hand_size", "deal_cards", "deal_to_hand_size", "start_shared_offer", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek"}:
         if g.pending_point_request is not None or g.pending_pot_withdrawal is not None:
             return ActionAvailability(False, "Complete the pending confirmation first.", "confirmation_required")
         if action == "shuffle_draw_deck" and len(draw_pile.cards) < 2:
@@ -174,6 +175,13 @@ def _evaluate_availability(g, action, context):
         return ActionAvailability(False, "At least two draw cards are needed to reorder.", "not_enough_cards")
     if action in {"peek_draw_pile", "search_draw_pile", "take_searched_card"} and not draw_pile.cards:
         return ActionAvailability(False, "The draw pile is empty.", "empty_deck")
+    if action == "deal_to_hand_size" and not draw_pile.cards:
+        return ActionAvailability(False, "The selected draw pile is empty.", "empty_deck")
+    if action == "deal_to_hand_size":
+        from .dealtohandsize import deal_target_bounds
+        minimum, maximum = deal_target_bounds(g, context.draw_pile_id)
+        if maximum < minimum:
+            return ActionAvailability(False, "Too few cards to raise the smallest active hands to the next size.", "insufficient_cards")
     if action in {"deal_cards", "start_shared_offer"} and len(draw_pile.cards) < len(g.active_player_indices()):
         return ActionAvailability(False, "Too few cards to deal one to each active player.", "insufficient_cards")
     if action in {"take_table_cards", "discard_table_cards"} and len(g.table_cards) < 2:

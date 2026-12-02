@@ -155,6 +155,36 @@ class GameGUIActions:
         tk.Button(dialog, text="Cancel", command=dialog.destroy).pack(pady=(0, 8))
         dialog.grab_set()
 
+    def deal_to_hand_size(self):
+        from tkinter import simpledialog
+        from ..core.actionavailability import ActionContext, action_availability
+        from ..core.dealtohandsize import deal_target_bounds
+        from ..core.sessionstatus import build_session_status
+        parameters = self.draw_source_parameters()
+        source = parameters.get("draw_pile_id", "main")
+        available = action_availability(self.game, "deal_to_hand_size", ActionContext(draw_pile_id=source))
+        if not available.allowed:
+            messagebox.showwarning("Cannot deal cards", available.reason, parent=self.root)
+            return
+        snapshot = build_selection_snapshot(self.game)
+        status = build_session_status(self.game)
+        minimum, maximum = deal_target_bounds(self.game, source)
+        target = simpledialog.askinteger("Deal to hand size", "Target hand size for all active players?",
+            parent=self.root, minvalue=minimum, maxvalue=maximum)
+        if target is None:
+            return
+        current = build_selection_snapshot(self.game)
+        fresh = build_session_status(self.game)
+        counts = lambda value: tuple((p.index, p.active, p.card_count) for p in value.players)
+        if ((snapshot.session, snapshot.owner) != (current.session, current.owner)
+                or counts(status) != counts(fresh) or status.turn_direction != fresh.turn_direction):
+            messagebox.showwarning("Players changed", "Reopen the deal dialog for the current players and hands.", parent=self.root)
+            return
+        result = self.run_action(lambda: self.session.execute("deal_to_hand_size", target_size=target, **parameters))
+        if not result.success:
+            messagebox.showwarning("Cannot deal cards", result.message, parent=self.root)
+        return result
+
     def draw_to_hand_size(self):
         return self._choose_draw_count("draw_to_hand_size")
 
@@ -675,6 +705,8 @@ class GameGUIActions:
             buttons.append(self.peek_draw_button)
         if hasattr(self, "shared_offer_button"):
             buttons.append(self.shared_offer_button)
+        if hasattr(self, "deal_to_size_button"):
+            buttons.append(self.deal_to_size_button)
         if hasattr(self, "deal_cards_button"):
             buttons.append(self.deal_cards_button)
         if hasattr(self, "draw_to_size_button"):
