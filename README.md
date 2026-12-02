@@ -2124,3 +2124,33 @@ deals retain the permission; older saves default to disabled.
 CLI: **--place-draw-face-down**, then **place-hidden COUNT**, optionally after
 **source ID**. The GUI count prompt is bounded by the source and table capacity
 and rechecks the table/session/turn before submitting.
+
+
+Move top draw cards directly to a discard pile
+-----------------------------------------------
+Enable **Game Settings → Special actions → Allow moving top draw cards to a
+discard pile**, together with special actions and discard piles. The option is
+disabled by default. **Discard top draw cards…**, also in the contextual
+**Special actions** menu, opens one dialog for a positive count and destination.
+The source is the currently selected accessible draw pile.
+
+Destinations are shared discard piles and the current player's own personal
+discard piles. The core validates the destination and checks that the source
+contains the entire requested batch before removing any card. No automatic
+recycling or source switching occurs. Cards move top-first, one at a time onto
+the destination, so the final moved card becomes its top card.
+
+This action does not pass through a hand or table and neither consumes nor
+fulfills individual turn draw/play limits. It remains separate from the
+no-drawing-after-play rule. Discarded identities are public in the same way as
+normal discards, and public history records each moved card and its destination.
+Existing pending-confirmation and source-access restrictions still apply.
+
+The dialog rechecks turn owner/session and available destinations on submission.
+An invalid target or insufficient source changes nothing. A successful batch
+forms one Undo step and one checkpoint. Saves and presets retain the permission;
+restart and new deals retain it, and older saves default to disabled.
+
+CLI: **--discard-draw-cards**, then **discard-draw COUNT shared|personal PILE**,
+with pile numbers starting at one. Use **source ID** first for a named draw pile.
+For example, **discard-draw 2 shared 1** moves two top cards to shared discard 1.

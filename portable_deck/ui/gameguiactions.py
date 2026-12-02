@@ -248,6 +248,12 @@ class GameGUIActions:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
 
+    def discard_draw_cards(self):
+        from .drawdiscardui import DrawDiscardUI
+        if not hasattr(self, "draw_discard_ui"):
+            self.draw_discard_ui = DrawDiscardUI(self)
+        return self.draw_discard_ui.show()
+
     def place_draw_cards_face_down(self):
         return self._choose_table_draw_count(face_down=True)
 
@@ -688,6 +694,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "draw_discard_ui"):
+            self.draw_discard_ui.close()
         if hasattr(self, "deal_recipients_ui"):
             self.deal_recipients_ui.close()
         if hasattr(self, "deal_targets_ui"):
@@ -751,6 +759,8 @@ class GameGUIActions:
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):
             buttons.append(self.transfer_pile_cards_button)
+        if hasattr(self, "discard_draw_cards_button"):
+            buttons.append(self.discard_draw_cards_button)
         if hasattr(self, "place_draw_face_down_button"):
             buttons.append(self.place_draw_face_down_button)
         if hasattr(self, "reveal_many_button"):

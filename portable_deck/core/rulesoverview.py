@@ -219,6 +219,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("deal_to_hand_size", "Deal active hands up to a chosen size"))
     if g.allow_reveal_to_table and g.allow_reveal_multiple_cards:
         special.append(RuleEntry("reveal_many_to_table", "Reveal multiple top draw cards onto the table"))
+    if g.allow_discard_draw_cards:
+        special.append(RuleEntry("discard_draw_cards", "Move top draw cards directly to a discard pile"))
     if g.allow_place_draw_face_down:
         special.append(RuleEntry("place_draw_face_down", "Place top draw cards face down on the table"))
     if g.allow_reveal_to_table:
