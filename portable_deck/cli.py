@@ -381,6 +381,8 @@ def main(argv=None):
     parser.add_argument("--hand", type=int, default=3)
     parser.add_argument("--confirmations", action="store_true", help="Enable score/chip accounts and approval requests")
     parser.add_argument("--confirm-next-turn", action="store_true", help="Require ready after end before advancing the turn")
+    parser.add_argument("--player-draw-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
+                        help="Override a player draw limit (1-based player); enables turn draw limits")
     parser.add_argument("--player-hand-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
                         help="Override one player's end-turn hand limit; unspecified players use the common maximum")
     parser.add_argument("--turn-draw-limit", type=int, metavar="COUNT", help="Limit ordinary draw-pile cards per turn across sources; zero forbids drawing")
@@ -467,6 +469,18 @@ def main(argv=None):
                         raise ValueError("Each hand-limit override needs a different existing player.")
                     seen_limits.add(owner)
                     individual_limits[owner] = int(maximum)
+            individual_draw_limits = []
+            if args.player_draw_limit:
+                if not 1 <= args.players <= 20:
+                    raise ValueError("Choose between 1 and 20 players.")
+                individual_draw_limits = [None] * args.players
+                seen_draw_limits = set()
+                for player, maximum in args.player_draw_limit:
+                    owner = CLIClient.positive(player) - 1
+                    if owner >= args.players or owner in seen_draw_limits:
+                        raise ValueError("Each draw-limit override needs a different existing player.")
+                    seen_draw_limits.add(owner)
+                    individual_draw_limits[owner] = int(maximum)
             links = {}
             for pile_id, kind, index in args.recycle_from:
                 if kind not in {"shared", "personal"} or pile_id in links:
@@ -523,7 +537,9 @@ def main(argv=None):
                 "deck_path": str(Path(args.deck).absolute()),
                 "enable_undo": True,
                 "allow_choose_next_player": args.choose_next_player,
-                "enable_turn_draw_limit": args.turn_draw_limit is not None,
+                "enable_turn_draw_limit": args.turn_draw_limit is not None or bool(args.player_draw_limit),
+                "enable_individual_draw_limits": bool(args.player_draw_limit),
+                "individual_draw_limits": individual_draw_limits,
                 "turn_draw_limit": args.turn_draw_limit if args.turn_draw_limit is not None else 1,
                 "enable_end_turn_hand_limit": args.end_turn_hand_limit is not None or bool(args.player_hand_limit),
                 "enable_individual_hand_limits": bool(args.player_hand_limit),

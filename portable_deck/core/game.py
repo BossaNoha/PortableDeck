@@ -135,6 +135,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         individual_hand_limits=None,
         enable_turn_draw_limit=False,
         turn_draw_limit=1,
+        enable_individual_draw_limits=False,
+        individual_draw_limits=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -162,6 +164,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_turn_draw_limit(enable_turn_draw_limit, turn_draw_limit)
         self.enable_turn_draw_limit = enable_turn_draw_limit
         self.turn_draw_limit = turn_draw_limit
+        from .turndrawlimit import normalize_individual_draw_limits
+        self.enable_individual_draw_limits = enable_individual_draw_limits
+        self.individual_draw_limits = normalize_individual_draw_limits(enable_individual_draw_limits,
+            [] if individual_draw_limits is None else individual_draw_limits, num_players)
         from .handlimit import normalize_individual_hand_limits
         self.enable_individual_hand_limits = enable_individual_hand_limits
         self.individual_hand_limits = normalize_individual_hand_limits(enable_individual_hand_limits,

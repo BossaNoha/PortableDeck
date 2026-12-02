@@ -75,6 +75,8 @@ def export_session(game):
         "end_turn_hand_limit": game.end_turn_hand_limit,
         "enable_turn_draw_limit": game.enable_turn_draw_limit,
         "turn_draw_limit": game.turn_draw_limit,
+        "enable_individual_draw_limits": game.enable_individual_draw_limits,
+        "individual_draw_limits": game.individual_draw_limits,
         "enable_individual_hand_limits": game.enable_individual_hand_limits,
         "individual_hand_limits": game.individual_hand_limits,
         "allow_reverse_turn_order": game.allow_reverse_turn_order,
@@ -234,6 +236,10 @@ def restore_session(game_class, state):
     from .drawpilesetup import normalize_hand_sources
     game.deal_starting_hands_from_piles = state.get("deal_starting_hands_from_piles", False)
     game.initial_hand_sources = normalize_hand_sources(game.deal_starting_hands_from_piles, state.get("initial_hand_sources", []), len(game.players))
+    from .turndrawlimit import normalize_individual_draw_limits
+    game.enable_individual_draw_limits = state.get("enable_individual_draw_limits", False)
+    game.individual_draw_limits = normalize_individual_draw_limits(game.enable_individual_draw_limits,
+        state.get("individual_draw_limits", []), len(game.players))
     from .handlimit import normalize_individual_hand_limits
     game.enable_individual_hand_limits = state.get("enable_individual_hand_limits", False)
     game.individual_hand_limits = normalize_individual_hand_limits(game.enable_individual_hand_limits,

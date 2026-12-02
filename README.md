@@ -1712,3 +1712,20 @@ A new turn or new deal resets the budget; Undo and saved sessions preserve it.
 The setting is also stored in presets. In CLI, use **--turn-draw-limit COUNT**;
 omitting this option leaves the rule disabled. The same core checks apply to
 both interfaces, including zero and changes of draw source.
+
+
+Individual turn draw limits
+---------------------------
+Enable **Game Settings → Turn order → Individual draw limits** beneath
+**Limit cards drawn per turn** to override the maximum for each player.
+A blank entry inherits **Maximum draws**; zero blocks that player's drawing.
+The main draw-limit switch must be enabled for overrides to apply.
+All draw sources share the current player's effective maximum. The status shows
+that maximum and the remaining budget. Saved sessions, presets, restart and new
+deals retain the individual settings; Undo restores the previous turn's usage.
+
+CLI: **--turn-draw-limit 2 --player-draw-limit 1 0 --player-draw-limit 3 4**
+sets a common maximum of two, zero for player 1 and four for player 3.
+Repeat **--player-draw-limit PLAYER COUNT** for different players (numbered from
+one). This option enables the draw limit; without **--turn-draw-limit**, players
+without overrides inherit the default maximum of one.

@@ -76,6 +76,10 @@ def build_rules_overview(game):
         turn_rules.append(RuleEntry("rotate_starting_player_on_restart", "Rotate starting player to the next seat on restart"))
     if g.enable_turn_draw_limit:
         turn_rules.append(RuleEntry("turn_draw_limit", "Maximum cards drawn per turn", g.turn_draw_limit))
+    if g.enable_turn_draw_limit and g.enable_individual_draw_limits:
+        from .turndrawlimit import effective_turn_draw_limit
+        turn_rules.append(RuleEntry("individual_draw_limits", "Individual draw limits", tuple(
+            f"{player.name}: {effective_turn_draw_limit(g, index)}" for index, player in enumerate(g.players))))
     if g.enable_end_turn_hand_limit:
         turn_rules.append(RuleEntry("end_turn_hand_limit", "Maximum hand size when ending the turn", g.end_turn_hand_limit))
     if g.enable_end_turn_hand_limit and g.enable_individual_hand_limits:
