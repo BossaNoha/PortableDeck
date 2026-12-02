@@ -188,14 +188,17 @@ def validate_settings_and_game(values):
             settings["individual_draw_limits"], settings["num_players"])
     except ValueError as error:
         invalid(str(error), "enable_turn_draw_limit", "turn_draw_limit", "enable_individual_draw_limits", "individual_draw_limits")
-    from .turndrawminimum import validate_draw_bounds, validate_empty_draw_waiver
+    from .turndrawminimum import validate_draw_bounds, validate_empty_draw_waiver, normalize_individual_draw_minimums
     try:
         validate_empty_draw_waiver(settings["waive_draw_minimum_when_empty"])
+        settings["individual_draw_minimums"] = normalize_individual_draw_minimums(settings["enable_individual_draw_minimums"],
+            settings["individual_draw_minimums"], settings["num_players"])
         validate_draw_bounds(settings["enable_turn_draw_minimum"], settings["turn_draw_minimum"],
             settings["enable_turn_draw_limit"], settings["turn_draw_limit"],
-            settings["enable_individual_draw_limits"], settings["individual_draw_limits"], settings["num_players"])
+            settings["enable_individual_draw_limits"], settings["individual_draw_limits"], settings["num_players"],
+            settings["enable_individual_draw_minimums"], settings["individual_draw_minimums"])
     except ValueError as error:
-        invalid(str(error), "enable_turn_draw_minimum", "turn_draw_minimum", "turn_draw_limit", "individual_draw_limits", "waive_draw_minimum_when_empty")
+        invalid(str(error), "enable_turn_draw_minimum", "turn_draw_minimum", "turn_draw_limit", "individual_draw_limits", "waive_draw_minimum_when_empty", "enable_individual_draw_minimums", "individual_draw_minimums")
     from .handlimit import validate_end_turn_hand_limit, normalize_individual_hand_limits
     try:
         validate_end_turn_hand_limit(settings["enable_end_turn_hand_limit"], settings["end_turn_hand_limit"])

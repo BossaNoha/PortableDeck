@@ -1774,3 +1774,24 @@ restrictions, including the end-turn hand limit and pending confirmations, still
 apply. Undo, saved sessions and presets preserve the relevant state and setting.
 
 CLI: **--turn-draw-minimum 2 --waive-draw-minimum-when-empty**.
+
+
+Individual turn draw minimums
+-----------------------------
+Enable **Game Settings → Turn order → Individual draw minimums** alongside
+**Require draws before ending turn**. A blank entry inherits **Minimum draws**;
+zero removes the draw requirement for that player. The main minimum switch must
+be enabled for individual values to apply.
+
+Each player's effective minimum is checked against that same player's effective
+maximum when maximum limits are enabled. The current player's minimum appears
+in the status and applies to Next turn, manual handoff and Skip. All existing
+counted draw sources and the optional empty-supply waiver apply unchanged.
+Undo and saved sessions retain turn usage; presets, restart and new deals retain
+the individual settings. Player names and rows follow the settings player list.
+
+CLI: **--turn-draw-minimum 2 --player-draw-minimum 1 0 --player-draw-minimum 3 3**
+sets a common minimum of two, zero for player 1 and three for player 3.
+Repeat **--player-draw-minimum PLAYER COUNT** for different players, numbered
+from one. This enables the minimum rule; without **--turn-draw-minimum**, players
+without overrides inherit the default minimum of one.

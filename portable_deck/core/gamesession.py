@@ -77,6 +77,8 @@ def export_session(game):
         "turn_draw_limit": game.turn_draw_limit,
         "enable_turn_draw_minimum": game.enable_turn_draw_minimum,
         "turn_draw_minimum": game.turn_draw_minimum,
+        "enable_individual_draw_minimums": game.enable_individual_draw_minimums,
+        "individual_draw_minimums": game.individual_draw_minimums,
         "waive_draw_minimum_when_empty": game.waive_draw_minimum_when_empty,
         "enable_individual_draw_limits": game.enable_individual_draw_limits,
         "individual_draw_limits": game.individual_draw_limits,
@@ -243,14 +245,18 @@ def restore_session(game_class, state):
     game.enable_individual_draw_limits = state.get("enable_individual_draw_limits", False)
     game.individual_draw_limits = normalize_individual_draw_limits(game.enable_individual_draw_limits,
         state.get("individual_draw_limits", []), len(game.players))
-    from .turndrawminimum import validate_draw_bounds
+    from .turndrawminimum import validate_draw_bounds, normalize_individual_draw_minimums
+    game.enable_individual_draw_minimums = state.get("enable_individual_draw_minimums", False)
+    game.individual_draw_minimums = normalize_individual_draw_minimums(game.enable_individual_draw_minimums,
+        state.get("individual_draw_minimums", []), len(game.players))
     game.enable_turn_draw_minimum = state.get("enable_turn_draw_minimum", False)
     game.turn_draw_minimum = state.get("turn_draw_minimum", 1)
     from .turndrawminimum import validate_empty_draw_waiver
     game.waive_draw_minimum_when_empty = state.get("waive_draw_minimum_when_empty", False)
     validate_empty_draw_waiver(game.waive_draw_minimum_when_empty)
     validate_draw_bounds(game.enable_turn_draw_minimum, game.turn_draw_minimum, game.enable_turn_draw_limit,
-        game.turn_draw_limit, game.enable_individual_draw_limits, game.individual_draw_limits, len(game.players))
+        game.turn_draw_limit, game.enable_individual_draw_limits, game.individual_draw_limits, len(game.players),
+        game.enable_individual_draw_minimums, game.individual_draw_minimums)
     from .handlimit import normalize_individual_hand_limits
     game.enable_individual_hand_limits = state.get("enable_individual_hand_limits", False)
     game.individual_hand_limits = normalize_individual_hand_limits(game.enable_individual_hand_limits,

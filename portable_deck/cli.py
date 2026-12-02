@@ -385,6 +385,8 @@ def main(argv=None):
                         help="Waive the draw minimum if no reachable draw or recyclable cards remain")
     parser.add_argument("--turn-draw-minimum", type=int, default=None, metavar="COUNT",
                         help="Require this many draws before ending a turn")
+    parser.add_argument("--player-draw-minimum", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
+                        help="Override a player draw minimum (1-based player); enables turn draw minimum")
     parser.add_argument("--player-draw-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
                         help="Override a player draw limit (1-based player); enables turn draw limits")
     parser.add_argument("--player-hand-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
@@ -485,6 +487,18 @@ def main(argv=None):
                         raise ValueError("Each draw-limit override needs a different existing player.")
                     seen_draw_limits.add(owner)
                     individual_draw_limits[owner] = int(maximum)
+            individual_draw_minimums = []
+            if args.player_draw_minimum:
+                if not 1 <= args.players <= 20:
+                    raise ValueError("Choose between 1 and 20 players.")
+                individual_draw_minimums = [None] * args.players
+                seen_draw_minimums = set()
+                for player, minimum in args.player_draw_minimum:
+                    owner = CLIClient.positive(player) - 1
+                    if owner >= args.players or owner in seen_draw_minimums:
+                        raise ValueError("Each draw-minimum override needs a different existing player.")
+                    seen_draw_minimums.add(owner)
+                    individual_draw_minimums[owner] = int(minimum)
             links = {}
             for pile_id, kind, index in args.recycle_from:
                 if kind not in {"shared", "personal"} or pile_id in links:
@@ -542,7 +556,9 @@ def main(argv=None):
                 "enable_undo": True,
                 "allow_choose_next_player": args.choose_next_player,
                 "waive_draw_minimum_when_empty": args.waive_draw_minimum_when_empty,
-                "enable_turn_draw_minimum": args.turn_draw_minimum is not None,
+                "enable_turn_draw_minimum": args.turn_draw_minimum is not None or bool(args.player_draw_minimum),
+                "enable_individual_draw_minimums": bool(args.player_draw_minimum),
+                "individual_draw_minimums": individual_draw_minimums,
                 "turn_draw_minimum": args.turn_draw_minimum if args.turn_draw_minimum is not None else 1,
                 "enable_turn_draw_limit": args.turn_draw_limit is not None or bool(args.player_draw_limit),
                 "enable_individual_draw_limits": bool(args.player_draw_limit),

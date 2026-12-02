@@ -18,6 +18,7 @@ from .initialhandsettings import InitialHandSettings
 from .startingplayersettings import StartingPlayerSettings
 from .individualhandlimitsettings import IndividualHandLimitSettings
 from .individualdrawlimitsettings import IndividualDrawLimitSettings
+from .individualdrawminimumsettings import IndividualDrawMinimumSettings
 
 
 class GameSettingsPanel:
@@ -349,6 +350,8 @@ class GameSettingsPanel:
         self.empty_draw_waiver_check.pack(anchor="w", padx=18)
         self.draw_minimum_var.trace_add("write", self.update_draw_minimum_controls)
         self.update_draw_minimum_controls()
+        self.individual_draw_minimums = IndividualDrawMinimumSettings(turns, self.settings, self.players_var,
+            self.draw_minimum_var, self.category_changed, self.player_name)
         self.individual_draw_limits = IndividualDrawLimitSettings(turns, self.settings, self.players_var,
             self.draw_limit_var, self.category_changed, self.player_name)
         tk.Checkbutton(turns, text="Limit hand size when ending turn", variable=self.hand_limit_var,
@@ -534,6 +537,7 @@ class GameSettingsPanel:
             "end_turn_hand_limit": int(self.hand_limit_count_var.get()),
             **self.individual_hand_limits.values(),
             **self.individual_draw_limits.values(),
+            **self.individual_draw_minimums.values(),
             "allow_reverse_turn_order": self.reverse_turn_order_var.get(),
             "allow_skip_next_player": self.skip_next_player_var.get(),
             "allow_play_multiple_cards": self.play_multiple_var.get(),

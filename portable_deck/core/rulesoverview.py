@@ -76,6 +76,10 @@ def build_rules_overview(game):
         turn_rules.append(RuleEntry("rotate_starting_player_on_restart", "Rotate starting player to the next seat on restart"))
     if g.enable_turn_draw_minimum:
         turn_rules.append(RuleEntry("turn_draw_minimum", "Minimum cards drawn before ending turn", g.turn_draw_minimum))
+    if g.enable_turn_draw_minimum and g.enable_individual_draw_minimums:
+        from .turndrawminimum import effective_turn_draw_minimum
+        turn_rules.append(RuleEntry("individual_draw_minimums", "Individual draw minimums", tuple(
+            f"{player.name}: {effective_turn_draw_minimum(g, index)}" for index, player in enumerate(g.players))))
     if g.enable_turn_draw_minimum and g.waive_draw_minimum_when_empty:
         turn_rules.append(RuleEntry("waive_draw_minimum_when_empty", "Waive draw minimum when no reachable draw supply remains"))
     if g.enable_turn_draw_limit:
