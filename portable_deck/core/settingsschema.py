@@ -46,6 +46,7 @@ DEFAULT_SETTINGS = {
     "allow_reduce_score": False,
     "allow_custom_score_changes": False,
     "allow_hand_reordering": False,
+    "allow_search_draw_pile": False,
     "allow_peek_draw_pile": False,
     "allow_reorder_draw_peek": False,
     "allow_bottom_draw_peek": False,

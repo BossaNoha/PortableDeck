@@ -143,6 +143,13 @@ class SessionController:
             available = action_availability(g, action, context)
             if not available.allowed:
                 return ActionResult(False, message=available.reason, code=available.code or "action_unavailable")
+        if action == "search_draw_pile":
+            from .drawsearch import _search_after_validation
+            try:
+                view = _search_after_validation(g, parameters.get("query", ""), context.draw_pile_id)
+            except ActionValidationError as error:
+                return ActionResult(False, message=str(error), code=error.code)
+            return ActionResult(True, value=view, message="Private draw-pile search ready.")
         if action == "peek_draw_pile":
             from .drawpeek import _peek_after_validation
             try:
@@ -150,9 +157,11 @@ class SessionController:
             except ActionValidationError as error:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile preview ready.")
+        from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
         from .sharedoffer import start_shared_offer, choose_shared_offer
         handlers = {
+            "take_searched_card": lambda: _take_after_validation(g, parameters.get("preview_token"), card, context.draw_pile_id),
             "bottom_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id, destination="bottom"),
             "reorder_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id),
             "start_shared_offer": lambda: start_shared_offer(g, context.draw_pile_id),

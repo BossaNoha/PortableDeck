@@ -314,6 +314,8 @@ class GameGUIActions:
 
 
     def refresh_session_panels(self):
+        if hasattr(self, "search_ui"):
+            self.search_ui.close()
         if hasattr(self, "peek_ui"):
             self.peek_ui.close()
         self.selection.synchronize(build_selection_snapshot(self.game))
@@ -329,6 +331,8 @@ class GameGUIActions:
         self.chip_bank_ui.update_action_buttons()
 
     def run_action(self, action, *args):
+        if hasattr(self, "search_ui"):
+            self.search_ui.close()
         if hasattr(self, "peek_ui"):
             self.peek_ui.close()
         self.selection.synchronize(build_selection_snapshot(self.game))
@@ -538,6 +542,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "search_ui"):
+            self.search_ui.close()
         if hasattr(self, "peek_ui"):
             self.peek_ui.close()
         self.update_leave_button()
@@ -581,6 +587,8 @@ class GameGUIActions:
 
     def _turn_action_buttons(self):
         buttons = [self.draw_button, self.discard_button, self.play_button, self.next_button]
+        if hasattr(self, "search_draw_button"):
+            buttons.append(self.search_draw_button)
         if hasattr(self, "peek_draw_button"):
             buttons.append(self.peek_draw_button)
         if hasattr(self, "shared_offer_button"):

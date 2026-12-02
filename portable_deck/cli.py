@@ -18,7 +18,7 @@ from .core.sharedoffer import shared_offer_view
 from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pile
 
 
-HELP = "Commands: sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
+HELP = "Commands: sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
 class CLIClient:
@@ -26,6 +26,7 @@ class CLIClient:
         self.game = game
         self.session = game.session
         self.draw_pile_id = "main"
+        self.draw_search_preview = None
         self.draw_peek_preview = None
         self.output = output
         self.structured = structured
@@ -92,6 +93,7 @@ class CLIClient:
 
     def report_result(self, action, result):
         if result.success and (result.changed or result.code in {"handoff_required", "skip_confirmation_required"}):
+            self.draw_search_preview = None
             self.draw_peek_preview = None
         # Internal values/events may contain private cards: never print them.
         if self.structured:
@@ -103,7 +105,7 @@ class CLIClient:
                 self.write(message)
         else:
             self.write(f"Unavailable: {result.message}")
-        if result.success and action != "peek_draw_pile" and result.code not in {"handoff_required", "handoff_cancelled", "skip_confirmation_required", "skip_cancelled"}:
+        if result.success and action not in {"peek_draw_pile", "search_draw_pile"} and result.code not in {"handoff_required", "handoff_cancelled", "skip_confirmation_required", "skip_cancelled"}:
             self.turn_work()
         if result.checkpoint_error and not self.structured:
             self.write(f"Checkpoint failed: {result.checkpoint_error}")
@@ -117,8 +119,11 @@ class CLIClient:
             command, args = parts[0].lower(), parts[1:]
             arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
                      "pending": 0, "approve": 0, "reject": 0, "point": 0, "score": 1, "move-hand": 2, "peek": 1,
-                     "bet": 1, "pot": 1, "pay-pot": 2, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
-            if command == "split-pot":
+                     "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
+            if command == "search-deck":
+                if len(args) > 1:
+                    raise ValueError('Use search-deck [QUERY]; quote a query containing spaces.')
+            elif command == "split-pot":
                 if len(args) < 4 or len(args) % 2:
                     raise ValueError("Use split-pot PLAYER AMOUNT PLAYER AMOUNT [...].")
             elif command == "reorder-peek":
@@ -196,7 +201,7 @@ class CLIClient:
                 return True
             parameters = {}
             actions = {"recycle": "recycle_discard", "insert-draw": "insert_draw_deck", "offer": "start_shared_offer", "choose-offer": "choose_shared_offer", "deal": "deal_cards", "discard-pile": "discard_whole_personal_pile", "take-pile": "take_whole_personal_pile", "transfer-pile": "transfer_personal_pile", "draw-many": "draw_cards", "shuffle": "shuffle_draw_deck", "discard-table-many": "discard_table_cards", "take-many": "take_table_cards", "give-many": "give_cards", "discard-many": "discard_cards", "play-many": "play_cards", "skip": "end_turn", "reverse": "reverse_turn_order", "draw": "draw_card", "play": "play_card", "end": "end_turn",
-                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
+                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "search-deck": "search_draw_pile", "take-search": "take_searched_card", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
             if command in {"approve", "reject"}:
                 prompt = build_turn_start_view(self.game).next_confirmation
                 if prompt is None:
@@ -208,7 +213,14 @@ class CLIClient:
                 action, parameters = prompt.action, {"approved": command == "approve"}
             else:
                 action = actions[command]
-                if command in {"reorder-peek", "bottom-peek"}:
+                if command == "search-deck":
+                    parameters["query"] = args[0] if args else ""
+                elif command == "take-search":
+                    view = self.draw_search_preview
+                    if view is None or view.draw_pile_id != self.draw_pile_id:
+                        raise ValueError("Search the selected draw pile before choosing a card.")
+                    parameters = {"preview_token": view.token, "card_index": self.positive(args[0]) - 1}
+                elif command in {"reorder-peek", "bottom-peek"}:
                     view = self.draw_peek_preview
                     if view is None or view.draw_pile_id != self.draw_pile_id:
                         raise ValueError("Peek at the selected draw source before reordering it.")
@@ -266,6 +278,16 @@ class CLIClient:
             else:
                 result = self.session.execute(action, **parameters)
             self.report_result(action, result)
+            if action == "search_draw_pile" and result.success:
+                view = result.value
+                self.draw_search_preview = view
+                if self.structured:
+                    self.emit("private_draw_search", preview=asdict(view))
+                else:
+                    self.write(f"Private search for {self.game.players[view.viewer].name} — {view.pile_name}:")
+                    for index, card in enumerate(view.cards, 1):
+                        self.write(f"{index}. {card}")
+                    self.write(f"Matches: {len(view.cards)}. Use take-search CARD to take one, or search again.")
             if action == "peek_draw_pile" and result.success:
                 view = result.value
                 self.draw_peek_preview = view
@@ -352,6 +374,7 @@ def main(argv=None):
     parser.add_argument("--custom-score-changes", action="store_true", help="Enable score DELTA and scoring for new games")
     parser.add_argument("--allow-score-reduction", action="store_true", help="Allow negative score changes for new games")
     parser.add_argument("--reorder-hand", action="store_true", help="Allow move-hand CARD POSITION within the current hand")
+    parser.add_argument("--search-draw-pile", action="store_true", help="Enable private search-deck and take-search actions")
     parser.add_argument("--peek-draw-pile", action="store_true", help="Enable private peek COUNT at the selected draw source")
     parser.add_argument("--reorder-draw-peek", action="store_true", help="Enable private peeking and reorder-peek for top draw cards")
     parser.add_argument("--bottom-draw-peek", action="store_true", help="Enable private peeking and bottom-peek in original order")
@@ -434,9 +457,10 @@ def main(argv=None):
                 "allow_discard_whole_personal_pile": args.discard_whole_personal_pile,
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "personal_pile_count": max([2 if args.transfer_personal_piles else 1] + [entry["pile"] + 1 for entry in initial_personal]),
-                "enable_special_actions": args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
+                "enable_special_actions": args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,
+                "allow_search_draw_pile": args.search_draw_pile,
                 "allow_peek_draw_pile": args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_reorder_draw_peek": args.reorder_draw_peek,
                 "allow_bottom_draw_peek": args.bottom_draw_peek,

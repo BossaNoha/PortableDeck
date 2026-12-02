@@ -34,6 +34,7 @@ def export_session(game):
         "allow_custom_score_changes": game.allow_custom_score_changes,
         "allow_hand_reordering": game.allow_hand_reordering,
         "allow_peek_draw_pile": game.allow_peek_draw_pile,
+        "allow_search_draw_pile": game.allow_search_draw_pile,
         "allow_reorder_draw_peek": game.allow_reorder_draw_peek,
         "allow_bottom_draw_peek": game.allow_bottom_draw_peek,
         "allow_partial_pot_withdrawal": game.allow_partial_pot_withdrawal,
@@ -244,6 +245,9 @@ def restore_session(game_class, state):
     game.allow_reorder_draw_peek = state.get("allow_reorder_draw_peek", False)
     if type(game.allow_reorder_draw_peek) is not bool:
         raise ValueError("Saved allow_reorder_draw_peek must be true or false")
+    game.allow_search_draw_pile = state.get("allow_search_draw_pile", False)
+    if type(game.allow_search_draw_pile) is not bool:
+        raise ValueError("Saved allow_search_draw_pile must be true or false")
     game.allow_peek_draw_pile = state.get("allow_peek_draw_pile", False)
     if type(game.allow_peek_draw_pile) is not bool:
         raise ValueError("Saved allow_peek_draw_pile must be true or false")

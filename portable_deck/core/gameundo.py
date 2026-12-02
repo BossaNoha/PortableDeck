@@ -44,6 +44,11 @@ class GameUndoActions:
                         or ("draw_piles" in state and self.draw_piles.snapshot() != state["draw_piles"])
                         or self.current_player_index != state["current_player_index"]):
             tickets.clear()
+        tickets = getattr(self, "_draw_search_tickets", None)
+        if tickets and (self.history != state["history"] or self.deck.flat_deck != state["remaining_deck"]
+                        or ("draw_piles" in state and self.draw_piles.snapshot() != state["draw_piles"])
+                        or self.current_player_index != state["current_player_index"]):
+            tickets.clear()
         self.left_players = list(state.get("left_players", []))
         self.score_alerts_seen = copy.deepcopy(state.get("score_alerts_seen", self.score_alerts_seen))
         self.team_scores = state.get("team_scores", self.team_scores).copy()

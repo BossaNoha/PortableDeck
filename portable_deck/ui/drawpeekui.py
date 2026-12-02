@@ -31,6 +31,8 @@ class DrawPeekUI:
     def show(self):
         self.close()
         gui, game = self.gui, self.gui.game
+        if hasattr(gui, "search_ui"):
+            gui.search_ui.close()
         if getattr(getattr(gui, "turn_flow", None), "pending", False):
             return
         source = gui.draw_pile_id

@@ -17,7 +17,7 @@ class DrawSourceTests(unittest.TestCase):
     def game(self):
         game = Game(2, str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"), enable_undo=True,
                     enable_special_actions=True, allow_draw_multiple_cards=True,
-                    allow_shuffle_draw_deck=True, allow_deal_cards=True, allow_shared_offer=True, allow_peek_draw_pile=True, allow_reorder_draw_peek=True, allow_bottom_draw_peek=True)
+                    allow_shuffle_draw_deck=True, allow_deal_cards=True, allow_shared_offer=True, allow_peek_draw_pile=True, allow_search_draw_pile=True, allow_reorder_draw_peek=True, allow_bottom_draw_peek=True)
         game.allow_insert_draw_deck = True
         game.allow_recycle_discard_to_deck = True
         game.start(0)

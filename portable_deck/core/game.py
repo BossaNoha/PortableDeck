@@ -116,6 +116,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_custom_score_changes=False,
         allow_hand_reordering=False,
         allow_peek_draw_pile=False,
+        allow_search_draw_pile=False,
         allow_reorder_draw_peek=False,
         allow_bottom_draw_peek=False,
         allow_partial_pot_withdrawal=False,
@@ -258,6 +259,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_peek_draw_pile) is not bool:
             raise ValueError("allow_peek_draw_pile must be true or false")
         self.allow_peek_draw_pile = allow_peek_draw_pile
+        if type(allow_search_draw_pile) is not bool:
+            raise ValueError("allow_search_draw_pile must be true or false")
+        self.allow_search_draw_pile = allow_search_draw_pile
         if type(allow_reorder_draw_peek) is not bool:
             raise ValueError("allow_reorder_draw_peek must be true or false")
         self.allow_reorder_draw_peek = allow_reorder_draw_peek

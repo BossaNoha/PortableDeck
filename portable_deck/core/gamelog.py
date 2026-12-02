@@ -9,6 +9,8 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "draw_card_searched":
+        return f"{player} took a chosen card from a draw pile."
     if action == "draw_multiple":
         return None  # History summary; individual draws already have public events.
     if action == "play":
@@ -105,6 +107,7 @@ class GameLog:
         tickets = getattr(self, "_draw_peek_tickets", None)
         if tickets:
             tickets.clear()
+        getattr(self, "_draw_search_tickets", {}).clear()
         self.history.append(event)
         message = format_game_event(event)
         if message:

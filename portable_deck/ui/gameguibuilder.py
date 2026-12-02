@@ -315,6 +315,11 @@ class GameGUIBuilder:
 
         if self.game.enable_special_actions:
             self.special_actions_ui = SpecialActionsUI(self)
+            if self.game.allow_search_draw_pile:
+                from .drawsearchui import DrawSearchUI
+                self.search_ui = DrawSearchUI(self)
+                self.search_draw_button = tk.Button(self.card_actions_frame, text="Search draw pile…", command=self.search_ui.show)
+                self.search_draw_button.pack(side="left", padx=5)
             if self.game.allow_peek_draw_pile:
                 self.peek_ui = DrawPeekUI(self)
                 self.peek_draw_button = tk.Button(self.card_actions_frame, text="Peek at draw cards…", command=self.peek_ui.show)

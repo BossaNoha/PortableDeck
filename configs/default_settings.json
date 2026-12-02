@@ -26,6 +26,7 @@
   "enable_score_counter": false,
   "allow_custom_score_changes": false,
   "allow_hand_reordering": false,
+  "allow_search_draw_pile": false,
   "allow_peek_draw_pile": false,
   "allow_reorder_draw_peek": false,
   "allow_bottom_draw_peek": false,

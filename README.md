@@ -1402,3 +1402,26 @@ The feature is off by default and independent of partial single-player payouts.
 
 CLI: `--split-pot` enables chip accounts and the feature. For example,
 `split-pot 1 60 3 25` pays 60 chips to player 1 and 25 to player 3.
+
+
+### Private draw-pile search
+
+Enable **Special actions → Allow private draw-pile search and chosen card draw**
+to show **Search draw pile…**. This option is off by default and independent of
+private top-card peeks. Search the selected accessible draw source, filter by
+card name, and take one selected card into the current player's hand. Duplicate
+names remain separate choices. Other cards keep their order; search does not
+shuffle, recycle, or refill the source. An empty source cannot be searched.
+
+Opening, filtering, and cancelling a search do not change game state. Taking a
+card is one Undo/checkpoint action. Search results are private: public events and
+logs announce only that a chosen card was taken. A change to the turn or game
+invalidates the preview; open a fresh search to choose again. The option survives
+save/load and restart; private search previews are transient and are not saved.
+
+CLI: `--search-draw-pile` enables this special action. Use `source ID` to select an
+accessible source, `search-deck` to list remaining cards, or `search-deck "card name"`
+to filter names (case-insensitive substring). `take-search 2` takes the second
+result. Results are emitted as `private_draw_search` in JSON mode; generic result
+messages never include card names. After taking a card, search again before
+choosing another. `undo` returns the selected card to its original position.
