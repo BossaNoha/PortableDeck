@@ -181,13 +181,14 @@ def validate_settings_and_game(values):
         validate_starting_player(settings["starting_player_mode"], settings["starting_player_index"], settings["num_players"])
     except ValueError as error:
         invalid(str(error), "starting_player_mode", "starting_player_index")
-    from .turnplaylimit import validate_turn_play_limit, normalize_individual_play_limits
+    from .turnplaylimit import validate_turn_play_limit, normalize_individual_play_limits, validate_draw_before_play
     try:
+        validate_draw_before_play(settings["require_draw_minimum_before_play"])
         validate_turn_play_limit(settings["enable_turn_play_limit"], settings["turn_play_limit"])
         settings["individual_play_limits"] = normalize_individual_play_limits(settings["enable_individual_play_limits"],
             settings["individual_play_limits"], settings["num_players"])
     except ValueError as error:
-        invalid(str(error), "enable_turn_play_limit", "turn_play_limit", "enable_individual_play_limits", "individual_play_limits")
+        invalid(str(error), "enable_turn_play_limit", "turn_play_limit", "enable_individual_play_limits", "individual_play_limits", "require_draw_minimum_before_play")
     from .turndrawlimit import validate_turn_draw_limit, normalize_individual_draw_limits
     try:
         validate_turn_draw_limit(settings["enable_turn_draw_limit"], settings["turn_draw_limit"])

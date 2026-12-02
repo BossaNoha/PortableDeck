@@ -1869,3 +1869,29 @@ sets a common maximum of two, zero for player 1 and three for player 3.
 Repeat **--player-play-limit PLAYER COUNT** for different players, numbered
 from one. This enables play limits; without **--turn-play-limit**, players
 without overrides inherit the default maximum of one.
+
+
+Optional draw minimum before playing
+------------------------------------
+Under **Game Settings → Turn order → Require draws before ending turn**, enable
+**Meet draw minimum before playing cards**. This option is disabled by default
+and has no effect when the main minimum rule is off or the player's effective
+minimum is zero. It does not enable the optional maximum-play rule.
+
+Every counted play action must wait until the current player's draw minimum is
+met: normal, positioned, face-down and multi-card table play, swaps with table
+cards, personal-pile play, and fallback play back into the draw pile. The full
+batch is refused before its first card. Buttons and drag-and-drop use the same
+core restriction, while the status displays **draw before playing** when blocked.
+
+The existing draw counter and individual minimums apply. If the empty-supply
+waiver is enabled and no reachable draw supply remains, playing is allowed.
+If supply returns while the minimum is still unmet, the restriction applies
+again. Draws, discards, card transfers, table rearrangement and special placement
+are separate actions. Meeting the minimum does not disable further drawing.
+The optional play maximum and other action restrictions continue to apply.
+
+A new turn resets draw usage; Undo and saved sessions restore it. The setting is
+retained in presets, restart and new deals. Older saves default to disabled.
+CLI: **--turn-draw-minimum 2 --draw-minimum-before-play**. The second option alone
+does not enable the main minimum rule.

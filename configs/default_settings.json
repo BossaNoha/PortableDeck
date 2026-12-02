@@ -69,6 +69,7 @@
   "turn_draw_limit": 1,
   "enable_turn_play_limit": false,
   "turn_play_limit": 1,
+  "require_draw_minimum_before_play": false,
   "enable_individual_play_limits": false,
   "individual_play_limits": [],
   "enable_turn_draw_minimum": false,

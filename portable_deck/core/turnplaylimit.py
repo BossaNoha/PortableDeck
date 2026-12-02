@@ -42,7 +42,18 @@ def remaining_turn_plays(game):
     return max(0, effective_turn_play_limit(game) - game.cards_played_this_turn)
 
 
+def validate_draw_before_play(enabled):
+    if type(enabled) is not bool:
+        raise ValueError("require_draw_minimum_before_play must be true or false")
+
+
 def require_turn_plays(game, count=1):
+    if game.require_draw_minimum_before_play:
+        from .turndrawminimum import missing_turn_draws, draw_minimum_waived
+        missing = missing_turn_draws(game)
+        if missing and not draw_minimum_waived(game):
+            raise ActionValidationError("draw_before_play_required",
+                f"Draw at least {missing} more cards to meet your turn draw minimum before playing.")
     remaining = remaining_turn_plays(game)
     if remaining is not None and count > remaining:
         raise ActionValidationError("play_limit_exceeded",

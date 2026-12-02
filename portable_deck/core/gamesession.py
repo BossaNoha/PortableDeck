@@ -78,6 +78,7 @@ def export_session(game):
         "turn_draw_limit": game.turn_draw_limit,
         "enable_turn_play_limit": game.enable_turn_play_limit,
         "turn_play_limit": game.turn_play_limit,
+        "require_draw_minimum_before_play": game.require_draw_minimum_before_play,
         "enable_individual_play_limits": game.enable_individual_play_limits,
         "individual_play_limits": game.individual_play_limits,
         "enable_turn_draw_minimum": game.enable_turn_draw_minimum,
@@ -178,6 +179,9 @@ def restore_session(game_class, state):
     game.enable_turn_play_limit = state.get("enable_turn_play_limit", False)
     game.turn_play_limit = state.get("turn_play_limit", 1)
     validate_turn_play_limit(game.enable_turn_play_limit, game.turn_play_limit)
+    from .turnplaylimit import validate_draw_before_play
+    game.require_draw_minimum_before_play = state.get("require_draw_minimum_before_play", False)
+    validate_draw_before_play(game.require_draw_minimum_before_play)
     game.cards_played_this_turn = state.get("cards_played_this_turn", 0)
     if type(game.cards_played_this_turn) is not int or game.cards_played_this_turn < 0:
         raise ValueError("Saved cards_played_this_turn must be a nonnegative whole number")

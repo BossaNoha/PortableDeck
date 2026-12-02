@@ -45,6 +45,7 @@ class GameSettingsPanel:
         self.skip_next_player_var = tk.BooleanVar(value=settings.get("allow_skip_next_player", False))
         self.reverse_turn_order_var = tk.BooleanVar(value=settings.get("allow_reverse_turn_order", False))
         self.empty_draw_waiver_var = tk.BooleanVar(value=settings.get("waive_draw_minimum_when_empty", False))
+        self.draw_before_play_var = tk.BooleanVar(value=settings.get("require_draw_minimum_before_play", False))
         self.draw_minimum_var = tk.BooleanVar(value=settings.get("enable_turn_draw_minimum", False))
         self.draw_minimum_count_var = tk.StringVar(value=str(settings.get("turn_draw_minimum", 1)))
         self.play_limit_var = tk.BooleanVar(value=settings.get("enable_turn_play_limit", False))
@@ -351,6 +352,9 @@ class GameSettingsPanel:
         self.empty_draw_waiver_check = tk.Checkbutton(turns, text="Waive minimum when no draw supply remains",
             variable=self.empty_draw_waiver_var, wraplength=280, justify="left")
         self.empty_draw_waiver_check.pack(anchor="w", padx=18)
+        self.draw_before_play_check = tk.Checkbutton(turns, text="Meet draw minimum before playing cards",
+            variable=self.draw_before_play_var, wraplength=280, justify="left")
+        self.draw_before_play_check.pack(anchor="w", padx=18)
         self.draw_minimum_var.trace_add("write", self.update_draw_minimum_controls)
         self.update_draw_minimum_controls()
         tk.Checkbutton(turns, text="Limit cards played per turn", variable=self.play_limit_var,
@@ -531,6 +535,7 @@ class GameSettingsPanel:
         state = "normal" if self.draw_minimum_var.get() else "disabled"
         self.draw_minimum_input.configure(state=state)
         self.empty_draw_waiver_check.configure(state=state)
+        self.draw_before_play_check.configure(state=state)
 
     def update_play_limit_controls(self, *_):
         self.play_limit_input.configure(state="normal" if self.play_limit_var.get() else "disabled")
@@ -548,6 +553,7 @@ class GameSettingsPanel:
             "enable_turn_draw_minimum": self.draw_minimum_var.get(),
             "turn_draw_minimum": int(self.draw_minimum_count_var.get()),
             "waive_draw_minimum_when_empty": self.empty_draw_waiver_var.get(),
+            "require_draw_minimum_before_play": self.draw_before_play_var.get(),
             "enable_turn_play_limit": self.play_limit_var.get(),
             "turn_play_limit": int(self.play_limit_count_var.get()),
             "enable_turn_draw_limit": self.draw_limit_var.get(),

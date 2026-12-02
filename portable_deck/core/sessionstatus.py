@@ -73,6 +73,7 @@ class SessionStatus:
     turn_play_limit: int | None = None
     cards_played_this_turn: int = 0
     turn_play_remaining: int | None = None
+    require_draw_minimum_before_play: bool = False
 
 
 def build_session_status(game):
@@ -140,4 +141,5 @@ def build_session_status(game):
         effective_end_turn_hand_limit(g), hand_limit_excess(g),
         effective_turn_draw_limit(g), turn_draws_used(g), remaining_turn_draws(g),
         effective_turn_draw_minimum(g), missing_turn_draws(g), draw_minimum_waived(g),
-        effective_turn_play_limit(g), g.cards_played_this_turn, remaining_turn_plays(g))
+        effective_turn_play_limit(g), g.cards_played_this_turn, remaining_turn_plays(g),
+        g.require_draw_minimum_before_play and g.enable_turn_draw_minimum)

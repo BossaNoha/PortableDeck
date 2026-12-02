@@ -96,6 +96,7 @@ DEFAULT_SETTINGS = {
     "turn_draw_limit": 1,
     "enable_turn_play_limit": False,
     "turn_play_limit": 1,
+    "require_draw_minimum_before_play": False,
     "enable_individual_play_limits": False,
     "individual_play_limits": [],
     "enable_turn_draw_minimum": False,

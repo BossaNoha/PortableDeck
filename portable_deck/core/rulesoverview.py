@@ -82,6 +82,8 @@ def build_rules_overview(game):
             f"{player.name}: {effective_turn_draw_minimum(g, index)}" for index, player in enumerate(g.players))))
     if g.enable_turn_draw_minimum and g.waive_draw_minimum_when_empty:
         turn_rules.append(RuleEntry("waive_draw_minimum_when_empty", "Waive draw minimum when no reachable draw supply remains"))
+    if g.enable_turn_draw_minimum and g.require_draw_minimum_before_play:
+        turn_rules.append(RuleEntry("require_draw_minimum_before_play", "Meet turn draw minimum before playing cards"))
     if g.enable_turn_play_limit:
         turn_rules.append(RuleEntry("turn_play_limit", "Maximum cards played per turn", g.turn_play_limit))
     if g.enable_turn_play_limit and g.enable_individual_play_limits:
