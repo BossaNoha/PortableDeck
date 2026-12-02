@@ -2301,3 +2301,37 @@ Saves and presets retain the permission; restart and new deals retain it, and
 older saves default to disabled. CLI: **--return-table-cards**, select the target
 using **source ID** if needed, then **return-table top|bottom CARD [CARD ...]**.
 Card numbers are the existing one-based table indices, including hidden slots.
+
+
+Return selected personal-pile cards to a draw pile
+--------------------------------------------------
+Enable **Game Settings → Special actions → Allow returning selected personal-pile
+cards to a draw pile**, with special actions, table and personal piles enabled.
+The permission is disabled by default and independent of taking pile cards into
+a hand or transferring them between personal piles.
+
+**Return personal-pile cards to draw pile…**, also in the contextual **Special
+actions** menu, reuses the existing personal-pile card selector. Choose an
+accessible nonempty source, one or more cards, an accessible draw destination
+and top/bottom placement. Source access rules apply even for another player's
+pile. Empty draw destinations are valid.
+
+Personal piles are stored bottom first; the returned block follows their
+visible top-first order. For a bottom-first source [A, B, C, D], selecting A and C
+returns [C, A] into the draw pile, leaving [B, D] in the source. It is inserted as
+one block without shuffling. The entire selection, expected source contents and
+destination are checked before any card is removed. Stale selections or denied
+access change nothing.
+
+One action forms one Undo step and one checkpoint. Cards never enter a hand or
+discard pile, and turn draw/play counters and phase restrictions are unaffected.
+Public history records only count, source pile, target and insertion end; it
+does not repeat card identities. Personal-pile cards remain public under their
+existing view rules until moved into the hidden draw pile. Undo restores both
+orders. Saves and presets retain the permission; restart and new deals retain
+it, and older saves default to disabled.
+
+CLI: **--return-personal-cards** also enables personal piles. Select the draw
+destination with **source ID** if needed, then use
+**return-pile PLAYER PILE top|bottom CARD [CARD ...]**. Player/pile numbers start
+at one; card numbers follow the existing bottom-first source-pile indices.

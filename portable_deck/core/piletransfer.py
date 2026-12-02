@@ -52,7 +52,7 @@ class TransferSourceView:
 
 def transfer_source_view(game, owner, pile_index, action="transfer_personal_cards"):
     from .actionavailability import action_availability
-    if action not in {"transfer_personal_cards", "take_personal_cards", "discard_personal_cards"}:
+    if action not in {"return_personal_cards", "transfer_personal_cards", "take_personal_cards", "discard_personal_cards"}:
         raise ValueError("Choose a supported personal-card action.")
     available = action_availability(game, action)
     if not available.allowed:

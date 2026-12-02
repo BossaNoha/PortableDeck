@@ -29,6 +29,7 @@ def export_session(game):
         "allow_draw_from_bottom": game.allow_draw_from_bottom,
         "allow_draw_random_cards": game.allow_draw_random_cards,
         "allow_return_table_cards": game.allow_return_table_cards,
+        "allow_return_personal_cards": game.allow_return_personal_cards,
         "allow_deal_to_hand_size": game.allow_deal_to_hand_size,
         "allow_individual_deal_targets": game.allow_individual_deal_targets,
         "allow_deal_cards": game.allow_deal_cards,
@@ -494,6 +495,9 @@ def restore_session(game_class, state):
     game.initialize_table_limits(state.get("enable_table_limits", False), state.get("max_table_rows", 3), state.get("max_table_columns", 5), state.get("limit_table_rows", True), state.get("limit_table_columns", True))
     game.initialize_flipping(state.get("enable_flipping", False), state.get("allow_flip_hand", False),
                              state.get("allow_flip_table", False), state.get("allow_flip_player_cards", False))
+    game.allow_return_personal_cards = state.get("allow_return_personal_cards", False)
+    if type(game.allow_return_personal_cards) is not bool:
+        raise ValueError("allow_return_personal_cards must be true or false")
     game.allow_return_table_cards = state.get("allow_return_table_cards", False)
     if type(game.allow_return_table_cards) is not bool:
         raise ValueError("allow_return_table_cards must be true or false")

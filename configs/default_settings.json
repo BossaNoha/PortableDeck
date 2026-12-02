@@ -100,6 +100,7 @@
   "allow_draw_from_bottom": false,
   "allow_draw_random_cards": false,
   "allow_return_table_cards": false,
+  "allow_return_personal_cards": false,
   "allow_deal_to_hand_size": false,
   "allow_individual_deal_targets": false,
   "allow_deal_cards": false,

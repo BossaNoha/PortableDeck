@@ -6,12 +6,14 @@ from ..core.actionavailability import action_availability
 from ..core.actionerrors import ActionValidationError
 from ..core.piletransfer import transfer_pile_options, transfer_source_view, accessible_pile_options
 from ..core.pileoptions import discard_destinations
+from ..core.drawpiles import draw_pile_options
 from ..core.selectionsnapshot import build_selection_snapshot
 
 
 class PersonalCardTransferUI:
     def __init__(self, gui, action="transfer_personal_cards"):
         labels = {
+            "return_personal_cards": ("Return selected pile cards to draw pile", "Return selected cards", "Cannot return cards"),
             "transfer_personal_cards": ("Transfer selected pile cards", "Transfer selected cards", "Cannot transfer cards"),
             "take_personal_cards": ("Take selected pile cards into hand", "Take selected cards", "Cannot take cards"),
             "discard_personal_cards": ("Discard selected pile cards", "Discard selected cards", "Cannot discard cards"),
@@ -20,6 +22,7 @@ class PersonalCardTransferUI:
             raise ValueError("Unsupported personal-card action.")
         self.gui = gui
         self.action = action
+        self.to_draw = action == "return_personal_cards"
         self.to_hand = action == "take_personal_cards"
         self.to_discard = action == "discard_personal_cards"
         self.title, self.submit_text, self.error_title = labels[action]
@@ -41,9 +44,10 @@ class PersonalCardTransferUI:
             messagebox.showwarning(self.error_title, available.reason, parent=self.gui.root)
             return
         self.snapshot = build_selection_snapshot(self.gui.game)
-        if self.to_hand or self.to_discard:
+        if self.to_hand or self.to_discard or self.to_draw:
             self.sources = tuple(pile for pile in accessible_pile_options(self.gui.game) if pile.card_count)
-            self.targets = discard_destinations(self.gui.game, self.snapshot.owner) if self.to_discard else ()
+            self.targets = (draw_pile_options(self.gui.game) if self.to_draw else
+                            discard_destinations(self.gui.game, self.snapshot.owner) if self.to_discard else ())
         else:
             self.sources, self.targets = transfer_pile_options(self.gui.game)
         dialog = self.window = tk.Toplevel(self.gui.root)
@@ -62,8 +66,14 @@ class PersonalCardTransferUI:
             self.target_choice = ttk.Combobox(dialog, state="readonly", width=48,
                                             values=[p.name for p in self.targets])
             self.target_choice.pack(fill="x", padx=12)
-            if self.to_discard:
+            if self.to_discard or self.to_draw:
                 self.target_choice.current(0)
+            if self.to_draw:
+                selected_source = getattr(self.gui, "draw_pile_id", "main")
+                self.target_choice.current(next((i for i, p in enumerate(self.targets) if p.id == selected_source), 0))
+                self.destination_end = tk.StringVar(value="top")
+                tk.Radiobutton(dialog, text="Place on top", variable=self.destination_end, value="top").pack(anchor="w", padx=12)
+                tk.Radiobutton(dialog, text="Place at bottom", variable=self.destination_end, value="bottom").pack(anchor="w", padx=12)
         tk.Label(dialog, text="Select one or more cards (top first). Their relative order is preserved.",
                  wraplength=460, justify="left").pack(anchor="w", padx=12, pady=(8, 0))
         frame = tk.Frame(dialog)
@@ -100,7 +110,7 @@ class PersonalCardTransferUI:
             return
         for index, card in enumerate(reversed(self.view.cards)):
             self.cards.insert("end", card + (" (top)" if index == 0 else ""))
-        if self.to_hand or self.to_discard:
+        if self.to_hand or self.to_discard or self.to_draw:
             return
         target_index = self.target_choice.current()
         if (target_index < 0 or (self.targets[target_index].owner, self.targets[target_index].pile_index)
@@ -134,7 +144,10 @@ class PersonalCardTransferUI:
             if not 0 <= target_index < len(self.targets):
                 return
             target = self.targets[target_index]
-            if self.to_discard:
+            if self.to_draw:
+                parameters.update(owner=view.owner, pile_index=view.pile_index,
+                                  draw_pile_id=target.id, destination_end=self.destination_end.get())
+            elif self.to_discard:
                 parameters.update(owner=view.owner, pile_index=view.pile_index,
                                   discard_pile_index=target.pile_index, personal=target.personal)
             else:
@@ -143,4 +156,6 @@ class PersonalCardTransferUI:
         result = self.gui.run_action(lambda: self.gui.session.execute(self.action, **parameters))
         if not result.success:
             messagebox.showwarning(self.error_title, result.message, parent=self.gui.root)
+        elif self.to_draw:
+            self.close()
         return result

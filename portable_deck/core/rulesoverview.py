@@ -219,6 +219,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("deal_to_hand_size", "Deal active hands up to a chosen size"))
     if g.allow_reveal_to_table and g.allow_reveal_multiple_cards:
         special.append(RuleEntry("reveal_many_to_table", "Reveal multiple top draw cards onto the table"))
+    if g.allow_return_personal_cards:
+        special.append(RuleEntry("return_personal_cards", "Return selected personal-pile cards to a draw pile"))
     if g.allow_return_table_cards:
         special.append(RuleEntry("return_table_cards", "Return selected table cards to a draw pile"))
     if g.allow_draw_random_cards:
