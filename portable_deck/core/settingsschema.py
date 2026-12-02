@@ -47,6 +47,7 @@ DEFAULT_SETTINGS = {
     "allow_place_draw_face_down": False,
     "allow_discard_draw_cards": False,
     "allow_deal_draw_to_personal_pile": False,
+    "allow_transfer_draw_cards": False,
     "allow_deal_to_hand_size": False,
     "allow_individual_deal_targets": False,
     "allow_deal_cards": False,

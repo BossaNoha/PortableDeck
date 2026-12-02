@@ -2183,3 +2183,33 @@ retain the permission; restart and new deals retain it, and older saves default
 to disabled. CLI: **--deal-draw-to-personal-pile** also enables personal piles;
 use **deal-pile COUNT PLAYER PILE**, with player and pile numbers starting at one.
 Choose **source ID** first to use a named draw pile.
+
+
+Move top cards between draw piles
+---------------------------------
+Enable **Game Settings → Special actions → Allow moving top cards between draw
+piles**, together with special actions. The option is disabled by default.
+**Move cards between draw piles…**, also in the contextual **Special actions**
+menu, opens a count, destination and top/bottom selector. The source is the
+currently selected draw pile; at least one other accessible draw pile is required.
+
+Both endpoints must be shared or owned by the current player. The source and
+destination must differ. The core validates access, a positive count, insertion
+end and the entire source batch before moving anything. Empty sources are not
+automatically recycled, and no pile is shuffled. Empty destinations are valid.
+
+The moved block preserves its top-first order: moving A then B to the top of
+[X, Y] produces [A, B, X, Y], while placing it at bottom produces [X, Y, A, B].
+The action returns only the moved count. Public history records source, target,
+count and insertion end without exposing card identities; private search and
+peek selections are invalidated by the resulting state change as usual.
+
+No cards enter hands, table or discards, and individual turn draw/play limits
+are unaffected. One transfer forms one Undo step and one checkpoint. The dialog
+rechecks turn owner/session and available target piles before submission. Saves
+retain both orders; presets, restart and new deals retain the permission, and
+older saves default to disabled.
+
+CLI: **--transfer-draw-cards**, select **source ID** if needed, then use
+**transfer-draw COUNT TARGET top|bottom**. For example,
+**transfer-draw 2 reserve bottom** moves two top cards to the bottom of reserve.
