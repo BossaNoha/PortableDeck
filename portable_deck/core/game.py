@@ -142,6 +142,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         waive_draw_minimum_when_empty=False,
         enable_individual_draw_minimums=False,
         individual_draw_minimums=None,
+        allow_draw_to_hand_size=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -370,6 +371,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             [] if initial_table_layout is None else initial_table_layout, initial_table_card_count)
         self.initialize_flipping(enable_flipping, allow_flip_hand, allow_flip_table, allow_flip_player_cards)
         self.initialize_special_actions(enable_special_actions, allow_insert_draw_deck, allow_insert_discard_pile, allow_shuffle_draw_deck, allow_draw_multiple_cards, allow_deal_cards, allow_shared_offer)
+        if type(allow_draw_to_hand_size) is not bool:
+            raise ValueError("allow_draw_to_hand_size must be true or false")
+        self.allow_draw_to_hand_size = allow_draw_to_hand_size
         self.initialize_leaving(enable_player_leaving, leave_conditions, enable_player_return)
         self.initialize_score_limits(enable_target_score, target_score, enable_score_warning, score_warning)
         self.configuration_info = {"name": "Unknown", "modified": None}

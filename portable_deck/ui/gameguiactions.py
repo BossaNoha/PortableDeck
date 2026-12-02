@@ -155,6 +155,9 @@ class GameGUIActions:
         tk.Button(dialog, text="Cancel", command=dialog.destroy).pack(pady=(0, 8))
         dialog.grab_set()
 
+    def draw_to_hand_size(self):
+        return self._choose_draw_count("draw_to_hand_size")
+
     def draw_multiple_cards(self):
         return self._choose_draw_count("draw_cards")
 
@@ -167,6 +170,7 @@ class GameGUIActions:
         from ..core.drawpiles import draw_pile_options
         from ..core.sessionstatus import build_session_status
         dealing = action == "deal_cards"
+        targeting = action == "draw_to_hand_size"
         failure_title = "Cannot deal cards" if dealing else "Cannot draw cards"
         parameters = self.draw_source_parameters()
         source_id = parameters.get("draw_pile_id", "main")
@@ -182,16 +186,24 @@ class GameGUIActions:
         if not dealing and status.turn_draw_remaining is not None:
             maximum = min(maximum, status.turn_draw_remaining)
         snapshot = build_selection_snapshot(self.game)
-        count = simpledialog.askinteger("Deal to active players" if dealing else "Draw multiple cards",
-                                        "How many cards per active player?" if dealing else "How many cards?",
-                                        parent=self.root, minvalue=1, maxvalue=maximum)
+        minimum = 1
+        if targeting:
+            minimum = snapshot.hand_count + 1
+            maximum += snapshot.hand_count
+        count = simpledialog.askinteger("Draw to hand size" if targeting else "Deal to active players" if dealing else "Draw multiple cards",
+                                        "Target number of cards in your hand?" if targeting else "How many cards per active player?" if dealing else "How many cards?",
+                                        parent=self.root, minvalue=minimum, maxvalue=maximum)
         if count is None:
             return
         current = build_selection_snapshot(self.game)
         if (current.session, current.owner) != (snapshot.session, snapshot.owner):
             messagebox.showwarning("Turn changed", "Reopen the card-count dialog for the current player.", parent=self.root)
             return
-        result = self.run_action(lambda: self.session.execute(action, count=count, **parameters))
+        if targeting and current.hand_revision != snapshot.hand_revision:
+            messagebox.showwarning("Hand changed", "Reopen the target-size dialog for your current hand.", parent=self.root)
+            return
+        quantity = {"target_size" if targeting else "count": count}
+        result = self.run_action(lambda: self.session.execute(action, **quantity, **parameters))
         if not result.success:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
@@ -665,6 +677,8 @@ class GameGUIActions:
             buttons.append(self.shared_offer_button)
         if hasattr(self, "deal_cards_button"):
             buttons.append(self.deal_cards_button)
+        if hasattr(self, "draw_to_size_button"):
+            buttons.append(self.draw_to_size_button)
         if hasattr(self, "draw_multiple_button"):
             buttons.append(self.draw_multiple_button)
         if hasattr(self, "shuffle_draw_button"):

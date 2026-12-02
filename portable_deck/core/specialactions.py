@@ -54,8 +54,23 @@ class SpecialActions:
         available = action_availability(self, "draw_cards", ActionContext(draw_pile_id=draw_pile_id))
         if not available.allowed:
             raise ActionValidationError(available.code, available.reason)
-        from .drawpiles import resolve_draw_pile
-        pile = resolve_draw_pile(self, draw_pile_id)
+        return self._draw_count_after_validation(count, draw_pile_id)
+
+    def draw_to_hand_size(self, target_size, draw_pile_id="main"):
+        from .actionavailability import ActionContext, action_availability
+        from .actionerrors import ActionValidationError
+        available = action_availability(self, "draw_to_hand_size", ActionContext(draw_pile_id=draw_pile_id))
+        if not available.allowed:
+            raise ActionValidationError(available.code, available.reason)
+        if type(target_size) is not int or target_size < 0:
+            raise ActionValidationError("invalid_count", "Choose a nonnegative whole-number target hand size.")
+        count = target_size - len(self.players[self.current_player_index].hand)
+        if count <= 0:
+            raise ActionValidationError("hand_target_reached", "Your hand already has at least the target number of cards.")
+        return self._draw_count_after_validation(count, draw_pile_id)
+
+    def _draw_count_after_validation(self, count, draw_pile_id):
+        from .actionerrors import ActionValidationError
         if type(count) is not int or count < 1:
             raise ActionValidationError("invalid_count", "Choose a positive whole number of cards.")
         from .turndrawlimit import turn_draw_limit_error

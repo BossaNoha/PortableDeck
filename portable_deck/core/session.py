@@ -180,6 +180,7 @@ class SessionController:
                 parameters.get("target_owner"), parameters.get("target_pile"), parameters.get("card_indices"),
                 parameters.get("expected_source"), selected=True),
             "transfer_personal_pile": lambda: self.transfer_personal_pile(parameters),
+            "draw_to_hand_size": lambda: g.draw_to_hand_size(parameters.get("target_size"), context.draw_pile_id),
             "draw_cards": lambda: g.draw_cards(parameters.get("count"), context.draw_pile_id),
             "shuffle_draw_deck": lambda: g.shuffle_draw_deck(context.draw_pile_id),
             "play_cards": lambda: self.play_cards(parameters.get("card_indices")),

@@ -1795,3 +1795,30 @@ sets a common minimum of two, zero for player 1 and three for player 3.
 Repeat **--player-draw-minimum PLAYER COUNT** for different players, numbered
 from one. This enables the minimum rule; without **--turn-draw-minimum**, players
 without overrides inherit the default minimum of one.
+
+
+Draw to a chosen hand size
+--------------------------
+Enable **Game Settings → Special actions → Allow drawing to a chosen hand size**
+with **Enable special actions**. The option is disabled by default and is
+independent of **Allow drawing multiple cards at once**.
+
+Use **Draw to hand size…** (also in the contextual **Special actions** menu),
+choose the desired total number of cards in your hand, and draw the difference
+from the selected draw source. For example, a hand of two with a target of five
+draws three cards. This action never discards excess cards. A target already met
+is reported without changing state.
+
+The full difference must fit the current player's remaining draw budget and
+the selected source's capacity, including configured automatic recycling.
+Otherwise the whole request is refused before drawing. Manual recycling and
+other draw sources are not used automatically. Each drawn card counts toward
+turn draw minimums and maximums. The end-turn hand limit still applies when
+ending the turn; it does not prevent temporarily holding more cards.
+
+The GUI bounds its target prompt by current supply and budget, and asks the user
+to reopen it if the player or hand changes during the dialog. Successful draws
+form one Undo step and one checkpoint. Public history contains draw events
+without private card names. Presets, saves, restart and new deals retain the
+setting. CLI: enable **--draw-to-hand-size**, then use **draw-to SIZE**; choose
+a named source first with **source ID** when needed.

@@ -41,6 +41,7 @@ DEFAULT_SETTINGS = {
     "enable_special_actions": False,
     "allow_shuffle_draw_deck": False,
     "allow_draw_multiple_cards": False,
+    "allow_draw_to_hand_size": False,
     "allow_deal_cards": False,
     "allow_new_deal": False,
     "allow_shared_offer": False,

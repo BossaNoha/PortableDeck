@@ -199,6 +199,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("shared_offer", "Reveal a shared offer; each active player chooses one card"))
     if g.allow_deal_cards:
         special.append(RuleEntry("deal_cards", "Deal cards to all active players"))
+    if g.allow_draw_to_hand_size:
+        special.append(RuleEntry("draw_to_hand_size", "Draw to a chosen hand size"))
     if g.allow_draw_multiple_cards:
         special.append(RuleEntry("draw_cards", "Draw multiple cards at once"))
     if g.allow_shuffle_draw_deck:

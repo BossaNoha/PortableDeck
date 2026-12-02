@@ -84,6 +84,7 @@
   "allow_discard_multiple_table_cards": false,
   "allow_shuffle_draw_deck": false,
   "allow_draw_multiple_cards": false,
+  "allow_draw_to_hand_size": false,
   "allow_deal_cards": false,
   "allow_new_deal": false,
   "allow_shared_offer": false,
