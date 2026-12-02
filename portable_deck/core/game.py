@@ -131,6 +131,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_discard_personal_cards=False,
         enable_end_turn_hand_limit=False,
         end_turn_hand_limit=7,
+        enable_individual_hand_limits=False,
+        individual_hand_limits=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -154,6 +156,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_end_turn_hand_limit(enable_end_turn_hand_limit, end_turn_hand_limit)
         self.enable_end_turn_hand_limit = enable_end_turn_hand_limit
         self.end_turn_hand_limit = end_turn_hand_limit
+        from .handlimit import normalize_individual_hand_limits
+        self.enable_individual_hand_limits = enable_individual_hand_limits
+        self.individual_hand_limits = normalize_individual_hand_limits(enable_individual_hand_limits,
+            [] if individual_hand_limits is None else individual_hand_limits, num_players)
         if not isinstance(allow_take_whole_personal_pile, bool):
             raise ValueError("allow_take_whole_personal_pile must be true or false")
         self.allow_take_whole_personal_pile = allow_take_whole_personal_pile

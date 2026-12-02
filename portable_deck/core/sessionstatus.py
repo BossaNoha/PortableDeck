@@ -18,6 +18,7 @@ class PlayerStatus:
     team_score: int | None
     chips: int | None
     chip_account: str | None
+    end_turn_hand_limit: int | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ def build_session_status(game):
     balances without accidentally adding the same team's chips more than once.
     """
     g = game
+    from .handlimit import effective_end_turn_hand_limit
     active = set(g.active_player_indices())
     players = []
     account_members = {}
@@ -87,7 +89,7 @@ def build_session_status(game):
             i in active and i == g.current_player_index, g.player_is_dealer(i),
             team_id, team_name, g.scores[i] if g.score_enabled else None, score_owner,
             g.team_scores[team_id] if g.enable_team_score and team_id else None,
-            g.chip_balance(i) if g.enable_chip_accounts else None, account))
+            g.chip_balance(i) if g.enable_chip_accounts else None, account, effective_end_turn_hand_limit(g, i)))
     accounts = []
     for identity, members in account_members.items():
         first = players[members[0]]
@@ -118,4 +120,4 @@ def build_session_status(game):
         g.chip_pot if g.enable_chip_accounts else None,
         g.minimum_bet if g.enable_chip_accounts else None,
         g.turn_direction if g.allow_reverse_turn_order else None, g.draw_piles.view(),
-        g.end_turn_hand_limit if g.enable_end_turn_hand_limit else None, hand_limit_excess(g))
+        effective_end_turn_hand_limit(g), hand_limit_excess(g))

@@ -23,7 +23,7 @@ def configuration_values(settings):
         for pile in range(values["personal_pile_counts"][owner] if values["unequal_personal_piles"] else values["personal_pile_count"])] for owner in range(players)]
     values["cards_visibility"] = values["cards_visibility"] or [{"players": [i], "teams": []} for i in range(players)]
     # Automatically generated per-player defaults do not constitute changed rules.
-    defaults = {"player_teams": lambda i: None, "dealer_players": lambda i: False,
+    defaults = {"individual_hand_limits": lambda i: None, "player_teams": lambda i: None, "dealer_players": lambda i: False,
                 "personal_pile_counts": lambda i: values["personal_pile_count"],
                 "cards_visibility": lambda i: {"players": [i], "teams": []},
                 "personal_pile_settings": lambda i: [{"access": "owner", "ordered": False,

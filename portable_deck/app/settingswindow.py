@@ -115,6 +115,7 @@ class SettingsWindow:
             if game_settings is not None:
                 game_settings.starting_player.refresh_players()
                 game_settings.initial_hands.update_names()
+                game_settings.individual_hand_limits.update_names()
                 game_settings.personal_piles.update_names()
                 game_settings.roles_teams.update_names()
 

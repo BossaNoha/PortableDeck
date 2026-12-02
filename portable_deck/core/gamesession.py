@@ -73,6 +73,8 @@ def export_session(game):
         "allow_choose_next_player": game.allow_choose_next_player,
         "enable_end_turn_hand_limit": game.enable_end_turn_hand_limit,
         "end_turn_hand_limit": game.end_turn_hand_limit,
+        "enable_individual_hand_limits": game.enable_individual_hand_limits,
+        "individual_hand_limits": game.individual_hand_limits,
         "allow_reverse_turn_order": game.allow_reverse_turn_order,
         "allow_skip_next_player": game.allow_skip_next_player,
         "allow_play_multiple_cards": game.allow_play_multiple_cards,
@@ -225,6 +227,10 @@ def restore_session(game_class, state):
     from .drawpilesetup import normalize_hand_sources
     game.deal_starting_hands_from_piles = state.get("deal_starting_hands_from_piles", False)
     game.initial_hand_sources = normalize_hand_sources(game.deal_starting_hands_from_piles, state.get("initial_hand_sources", []), len(game.players))
+    from .handlimit import normalize_individual_hand_limits
+    game.enable_individual_hand_limits = state.get("enable_individual_hand_limits", False)
+    game.individual_hand_limits = normalize_individual_hand_limits(game.enable_individual_hand_limits,
+        state.get("individual_hand_limits", []), len(game.players))
     from .initialhands import normalize_initial_hand_counts
     game.enable_individual_initial_hands = state.get("enable_individual_initial_hands", False)
     game.initial_hand_counts = normalize_initial_hand_counts(

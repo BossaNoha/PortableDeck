@@ -262,6 +262,34 @@ maximum of two cards; `--end-turn-hand-limit 0` requires an empty hand. Commands
 the limit, without changing the turn, history or Undo stack. JSON status exposes
 `end_turn_hand_limit` (null when off) and `hand_limit_excess`, without card names.
 
+Enable **Game Settings → Turn order → Individual end-turn hand limits** to set
+a different maximum for each player. The main **Limit hand size when ending
+turn** switch must be on. Leave a player's field blank to inherit the common
+**Maximum cards** value, or enter a nonnegative whole number. An explicit **0**
+requires that player's hand to be empty. Changing the common maximum immediately
+changes the effective limit for inherited entries.
+
+The individual option defaults to off. Switching it off uses the common maximum
+for everyone while retaining the overrides. Switching the main limit off removes
+all hand-size restrictions while preserving both options' saved values. The form
+updates player names and preserves draft values when the player count is reduced
+and then increased; newly added players inherit the common maximum.
+
+All turn-ending paths and confirmation rechecks use the outgoing player's
+effective limit. The status panel follows the current player, and JSON status
+includes each player's resolved `end_turn_hand_limit` as well as the current
+limit/excess. Presets, save/load, restart and New deal retain overrides. Old
+presets and saves default to the common-limit behavior. Inherited entries are
+stored as `null`; explicit zero remains distinct from inheritance.
+
+CLI: combine `--end-turn-hand-limit 2 --player-hand-limit 1 0
+--player-hand-limit 3 4` to use common maximum 2, require an empty hand for player
+1, and allow four cards for player 3. Repeat `--player-hand-limit PLAYER COUNT`
+for other overrides; player numbers start at 1. Unspecified players inherit the
+common maximum. Specifying an override enables both limit switches; without
+`--end-turn-hand-limit`, the common maximum is 7. Duplicate player overrides,
+unknown players and negative values are rejected.
+
 Enable **Game Settings → Turn order → Allow skipping the next player** to add
 **Skip next player** in the GUI. This optional rule defaults to off. It ends the
 current turn and skips one active player in the current direction; departed

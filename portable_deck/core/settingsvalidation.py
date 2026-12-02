@@ -181,11 +181,13 @@ def validate_settings_and_game(values):
         validate_starting_player(settings["starting_player_mode"], settings["starting_player_index"], settings["num_players"])
     except ValueError as error:
         invalid(str(error), "starting_player_mode", "starting_player_index")
-    from .handlimit import validate_end_turn_hand_limit
+    from .handlimit import validate_end_turn_hand_limit, normalize_individual_hand_limits
     try:
         validate_end_turn_hand_limit(settings["enable_end_turn_hand_limit"], settings["end_turn_hand_limit"])
+        settings["individual_hand_limits"] = normalize_individual_hand_limits(settings["enable_individual_hand_limits"],
+            settings["individual_hand_limits"], settings["num_players"])
     except ValueError as error:
-        invalid(str(error), "enable_end_turn_hand_limit", "end_turn_hand_limit")
+        invalid(str(error), "enable_end_turn_hand_limit", "end_turn_hand_limit", "enable_individual_hand_limits", "individual_hand_limits")
     from .initialhands import validate_starter_extra_cards
     try:
         validate_starter_extra_cards(settings["starting_player_extra_cards"])

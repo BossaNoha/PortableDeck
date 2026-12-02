@@ -91,6 +91,8 @@ DEFAULT_SETTINGS = {
     "allow_choose_next_player": False,
     "enable_end_turn_hand_limit": False,
     "end_turn_hand_limit": 7,
+    "enable_individual_hand_limits": False,
+    "individual_hand_limits": [],
     "allow_reverse_turn_order": False,
     "allow_skip_next_player": False,
     "allow_play_multiple_cards": False,

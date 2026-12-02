@@ -16,6 +16,7 @@ from .initialtablesettings import InitialTableSettings
 from .initialdiscardsettings import InitialDiscardSettings
 from .initialhandsettings import InitialHandSettings
 from .startingplayersettings import StartingPlayerSettings
+from .individualhandlimitsettings import IndividualHandLimitSettings
 
 
 class GameSettingsPanel:
@@ -332,6 +333,8 @@ class GameSettingsPanel:
         self.update_hand_limit_controls()
         tk.Label(turns, text="Cards may exceed this limit during the turn. Zero requires an empty hand to end the turn.",
                  wraplength=280, justify="left").pack(anchor="w")
+        self.individual_hand_limits = IndividualHandLimitSettings(turns, self.settings, self.players_var,
+            self.hand_limit_var, self.category_changed, self.player_name)
         self.starting_player = StartingPlayerSettings(turns, self.settings, self.players_var,
                                                       self.category_changed, self.player_name)
         add_tooltip(tk.Checkbutton(turns, text="Allow skipping the next player",
@@ -371,7 +374,7 @@ class GameSettingsPanel:
             "Hand": (self.hand_reordering_var,),
             "Starting hands": (self.initial_hands.enabled,),
             "Draw piles": (self.draw_pile_settings.enabled, self.draw_pile_settings.linked),
-            "Turn order": (self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
+            "Turn order": (self.hand_limit_var, self.starting_player.active, self.choose_next_player_var, self.reverse_turn_order_var, self.skip_next_player_var),
             "Flipping cards": (self.flipping.enabled,),
             "Special actions": (self.special_actions.enabled,),
             "Scoring": (self.score_var,),
@@ -487,6 +490,7 @@ class GameSettingsPanel:
             "allow_choose_next_player": self.choose_next_player_var.get(),
             "enable_end_turn_hand_limit": self.hand_limit_var.get(),
             "end_turn_hand_limit": int(self.hand_limit_count_var.get()),
+            **self.individual_hand_limits.values(),
             "allow_reverse_turn_order": self.reverse_turn_order_var.get(),
             "allow_skip_next_player": self.skip_next_player_var.get(),
             "allow_play_multiple_cards": self.play_multiple_var.get(),
