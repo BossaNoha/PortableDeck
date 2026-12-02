@@ -18,7 +18,7 @@ from .core.sharedoffer import shared_offer_view
 from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pile
 
 
-HELP = "Commands: new-deal, exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, discard-pile-cards PLAYER PILE shared|personal DISCARD_PILE CARD [CARD ...] (pile card numbers bottom first), take-pile PLAYER PILE, take-pile-cards PLAYER PILE CARD [CARD ...] (pile card numbers bottom first), transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, transfer-pile-cards SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE CARD [CARD ...] (pile card numbers bottom first), show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, draw-to SIZE, deal-to SIZE, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
+HELP = "Commands: new-deal, exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, discard-pile-cards PLAYER PILE shared|personal DISCARD_PILE CARD [CARD ...] (pile card numbers bottom first), take-pile PLAYER PILE, take-pile-cards PLAYER PILE CARD [CARD ...] (pile card numbers bottom first), transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, transfer-pile-cards SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE CARD [CARD ...] (pile card numbers bottom first), show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, draw-to SIZE, deal-to SIZE [PLAYER TARGET ...], deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
 class CLIClient:
@@ -119,7 +119,9 @@ class CLIClient:
             if not parts:
                 return True
             command, args = parts[0].lower(), parts[1:]
-            arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "draw-to": 1, "deal-to": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
+            if command == "deal-to" and (not args or len(args) % 2 != 1):
+                raise ValueError("Use deal-to SIZE [PLAYER TARGET ...].")
+            arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "draw-to": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
                      "pending": 0, "approve": 0, "reject": 0, "point": 0, "score": 1, "move-hand": 2, "peek": 1,
                      "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "exchange": 0, "new-deal": 0, "exchange-accept": 0, "exchange-cancel": 0, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
             if command == "discard-pile-cards":
@@ -146,6 +148,8 @@ class CLIClient:
             elif command == "reorder-peek":
                 if len(args) < 2:
                     raise ValueError("Use reorder-peek with all preview positions in the desired order.")
+            elif command == "deal-to":
+                pass
             elif command == "bottom-peek":
                 pass
             elif command == "give-many":
@@ -299,6 +303,16 @@ class CLIClient:
                     parameters["card_index"] = self.positive(args[0]) - 1
                 elif command in {"draw-to", "deal-to"}:
                     parameters["target_size"] = int(args[0])
+                    if command == "deal-to" and len(args) > 1:
+                        targets = [None] * len(self.game.players)
+                        seen = set()
+                        for offset in range(1, len(args), 2):
+                            owner = self.positive(args[offset]) - 1
+                            if owner >= len(targets) or owner in seen:
+                                raise ValueError("Choose each existing player at most once.")
+                            seen.add(owner)
+                            targets[owner] = int(args[offset + 1])
+                        parameters["player_targets"] = targets
                 elif command in {"draw-many", "deal"}:
                     parameters["count"] = self.positive(args[0])
                 elif command == "give-many":
@@ -415,6 +429,7 @@ def main(argv=None):
     parser.add_argument("--take-multiple-cards", action="store_true", help="Allow take-many for new games")
     parser.add_argument("--discard-multiple-table-cards", action="store_true", help="Allow discard-table-many for new games")
     parser.add_argument("--shuffle-draw-deck", action="store_true", help="Allow shuffle for new games")
+    parser.add_argument("--individual-deal-targets", action="store_true", help="Allow per-player overrides for deal-to; enables target dealing")
     parser.add_argument("--deal-to-hand-size", action="store_true", help="Allow deal-to SIZE for new games")
     parser.add_argument("--draw-to-hand-size", action="store_true", help="Allow draw-to SIZE for new games")
     parser.add_argument("--draw-multiple-cards", action="store_true", help="Allow draw-many for new games")
@@ -623,7 +638,7 @@ def main(argv=None):
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "allow_take_personal_cards": args.take_personal_cards,
                 "personal_pile_count": max([2 if args.transfer_personal_piles or args.transfer_personal_cards else 1] + [entry["pile"] + 1 for entry in initial_personal]),
-                "enable_special_actions": args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
+                "enable_special_actions": args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,
                 "allow_search_draw_pile": args.search_draw_pile,
@@ -634,7 +649,8 @@ def main(argv=None):
                 "allow_new_deal": args.new_deal,
                 "allow_draw_multiple_cards": args.draw_multiple_cards,
                 "allow_draw_to_hand_size": args.draw_to_hand_size,
-                "allow_deal_to_hand_size": args.deal_to_hand_size,
+                "allow_deal_to_hand_size": args.deal_to_hand_size or args.individual_deal_targets,
+                "allow_individual_deal_targets": args.individual_deal_targets,
                 "allow_shuffle_draw_deck": args.shuffle_draw_deck,
                 "enable_interactions": args.give_multiple_cards or args.card_exchange,
                 "interaction_options": {"give_cards": args.give_multiple_cards, "request_card_exchange": args.card_exchange},

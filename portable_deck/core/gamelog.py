@@ -15,6 +15,8 @@ def format_game_event(event):
         return f"{player} took {event['count']} selected cards from {event['source']} pile {event['source_pile']} into their hand."
     if action == "transfer_personal_cards":
         return f"{player} moved {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {target} pile {event['target_pile']}."
+    if action == "deal_to_hand_size" and "player_targets" in event:
+        return f"{player} dealt {event['count']} cards to fill active hands to individual targets."
     if action == "deal_to_hand_size":
         return f"{player} dealt {event['count']} cards to bring active hands to {event['target_size']} cards."
     if action == "new_deal_started":

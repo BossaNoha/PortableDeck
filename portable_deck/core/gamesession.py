@@ -21,6 +21,7 @@ def export_session(game):
         "allow_draw_multiple_cards": game.allow_draw_multiple_cards,
         "allow_draw_to_hand_size": game.allow_draw_to_hand_size,
         "allow_deal_to_hand_size": game.allow_deal_to_hand_size,
+        "allow_individual_deal_targets": game.allow_individual_deal_targets,
         "allow_deal_cards": game.allow_deal_cards,
         "allow_new_deal": game.allow_new_deal,
         "allow_shared_offer": game.allow_shared_offer,
@@ -482,6 +483,9 @@ def restore_session(game_class, state):
     game.initialize_table_limits(state.get("enable_table_limits", False), state.get("max_table_rows", 3), state.get("max_table_columns", 5), state.get("limit_table_rows", True), state.get("limit_table_columns", True))
     game.initialize_flipping(state.get("enable_flipping", False), state.get("allow_flip_hand", False),
                              state.get("allow_flip_table", False), state.get("allow_flip_player_cards", False))
+    game.allow_individual_deal_targets = state.get("allow_individual_deal_targets", False)
+    if type(game.allow_individual_deal_targets) is not bool:
+        raise ValueError("allow_individual_deal_targets must be true or false")
     game.allow_deal_to_hand_size = state.get("allow_deal_to_hand_size", False)
     if type(game.allow_deal_to_hand_size) is not bool:
         raise ValueError("allow_deal_to_hand_size must be true or false")

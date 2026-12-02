@@ -1954,3 +1954,34 @@ One distribution forms one Undo step and one checkpoint. Public history records
 counts and recipients without card identities. Saves, presets, restart and new
 deals retain the setting. CLI: enable **--deal-to-hand-size**, then use
 **deal-to SIZE**, optionally after **source ID**.
+
+
+Individual targets when filling active hands
+--------------------------------------------
+Under **Game Settings → Special actions**, enable **Allow individual targets
+when filling active hands**, together with **Allow dealing active hands up to a
+chosen size** and **Enable special actions**. The new option is disabled by default.
+
+**Deal to hand size…** then opens one form with a common target and an optional
+entry for each active player. Blank entries inherit the common target; zero
+adds no cards to that player. Targets below the current hand count never remove
+cards. Only current hand counts are displayed, without card identities.
+
+The core calculates each shortage and validates their sum against the selected
+source before dealing anything. Round-robin order, direction, departed-player
+handling and separation from individual draw budgets remain unchanged. A custom
+distribution can succeed even if that source cannot raise every smallest hand
+by one, provided the selected individual targets fit. Failed requests change
+nothing; successful requests remain one Undo step and one checkpoint.
+
+The dialog checks the session, turn owner, active seats, hand counts and direction
+again when submitted. Invalid or oversized targets can be corrected in place.
+Saves and presets retain the permission; per-action targets are entered for each
+distribution and recorded in its public count-only history. Restart and new deals
+retain the permission; older saves default it to disabled.
+
+CLI: enable **--individual-deal-targets** (also enables target dealing), then use
+**deal-to 2 1 3 2 0** to set a common target of two, three for player 1 and zero
+for player 2. Repeat **PLAYER TARGET** pairs after the common target; players are
+numbered from one, cannot repeat, and omitted players inherit the common value.
+Without pairs, **deal-to SIZE** still applies one common target.

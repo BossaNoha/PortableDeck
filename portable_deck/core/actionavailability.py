@@ -177,7 +177,7 @@ def _evaluate_availability(g, action, context):
         return ActionAvailability(False, "The draw pile is empty.", "empty_deck")
     if action == "deal_to_hand_size" and not draw_pile.cards:
         return ActionAvailability(False, "The selected draw pile is empty.", "empty_deck")
-    if action == "deal_to_hand_size":
+    if action == "deal_to_hand_size" and not g.allow_individual_deal_targets:
         from .dealtohandsize import deal_target_bounds
         minimum, maximum = deal_target_bounds(g, context.draw_pile_id)
         if maximum < minimum:

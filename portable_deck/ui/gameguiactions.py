@@ -156,6 +156,11 @@ class GameGUIActions:
         dialog.grab_set()
 
     def deal_to_hand_size(self):
+        if self.game.allow_individual_deal_targets:
+            from .dealtargetsui import DealTargetsUI
+            if not hasattr(self, "deal_targets_ui"):
+                self.deal_targets_ui = DealTargetsUI(self)
+            return self.deal_targets_ui.show()
         from tkinter import simpledialog
         from ..core.actionavailability import ActionContext, action_availability
         from ..core.dealtohandsize import deal_target_bounds
@@ -638,6 +643,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "deal_targets_ui"):
+            self.deal_targets_ui.close()
         if hasattr(self, "pile_discard_ui"):
             self.pile_discard_ui.close()
         if hasattr(self, "pile_take_ui"):

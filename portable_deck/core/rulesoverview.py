@@ -209,6 +209,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("shared_offer", "Reveal a shared offer; each active player chooses one card"))
     if g.allow_deal_cards:
         special.append(RuleEntry("deal_cards", "Deal cards to all active players"))
+    if g.allow_deal_to_hand_size and g.allow_individual_deal_targets:
+        special.append(RuleEntry("allow_individual_deal_targets", "Individual targets when filling active hands"))
     if g.allow_deal_to_hand_size:
         special.append(RuleEntry("deal_to_hand_size", "Deal active hands up to a chosen size"))
     if g.allow_draw_to_hand_size:
