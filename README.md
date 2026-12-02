@@ -1743,11 +1743,34 @@ and draws from discard piles all count. Starting hands, dealing to players,
 shared offers and card transfers do not count. The GUI displays the outstanding
 requirement and disables Next turn, manual handoff and Skip until it is met.
 The core also checks these actions for CLI and when confirming hotseat handoff.
-The requirement remains in force when draw sources are empty; it does not draw,
-recycle or waive the minimum automatically. Use it with sufficient draw supply
-or recycling configured for the session. Leaving the session remains governed
+By default the requirement remains in force when draw sources are empty. Enable
+the optional empty-supply waiver below to allow ending the turn in that case.
+The check never draws or recycles cards automatically. Leaving the session remains governed
 by the existing leaving settings.
 
 Undo and saved sessions retain the draw count. A new turn, restart or new deal
 starts a fresh count. Presets retain the minimum setting. CLI:
 **--turn-draw-minimum 2**; optionally combine with **--turn-draw-limit 3**.
+
+
+Optional draw-minimum waiver for exhausted sources
+--------------------------------------------------
+Under **Game Settings → Turn order → Require draws before ending turn**, enable
+**Waive minimum when no draw supply remains**. This option is disabled by default
+and applies only while a positive draw minimum remains unmet.
+
+The player may end the turn, choose the next player or skip when no reachable
+source can provide another draw. Every shared and current-player draw pile is
+checked, regardless of the selected source. Other players' private draw piles do
+not count. Discard cards count when drawing from discard is allowed, or when
+permitted manual or automatic recycling can return cards to an accessible draw
+pile. Recycling links and retained top cards are respected. Transfers from hands,
+the table and personal piles are not draw sources.
+
+The status shows when the minimum is waived; its outstanding count is preserved.
+If a source becomes available again, the minimum applies again. All checks are
+read-only, and hotseat confirmation checks again before ending the turn. Other
+restrictions, including the end-turn hand limit and pending confirmations, still
+apply. Undo, saved sessions and presets preserve the relevant state and setting.
+
+CLI: **--turn-draw-minimum 2 --waive-draw-minimum-when-empty**.

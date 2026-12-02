@@ -77,6 +77,7 @@ def export_session(game):
         "turn_draw_limit": game.turn_draw_limit,
         "enable_turn_draw_minimum": game.enable_turn_draw_minimum,
         "turn_draw_minimum": game.turn_draw_minimum,
+        "waive_draw_minimum_when_empty": game.waive_draw_minimum_when_empty,
         "enable_individual_draw_limits": game.enable_individual_draw_limits,
         "individual_draw_limits": game.individual_draw_limits,
         "enable_individual_hand_limits": game.enable_individual_hand_limits,
@@ -245,6 +246,9 @@ def restore_session(game_class, state):
     from .turndrawminimum import validate_draw_bounds
     game.enable_turn_draw_minimum = state.get("enable_turn_draw_minimum", False)
     game.turn_draw_minimum = state.get("turn_draw_minimum", 1)
+    from .turndrawminimum import validate_empty_draw_waiver
+    game.waive_draw_minimum_when_empty = state.get("waive_draw_minimum_when_empty", False)
+    validate_empty_draw_waiver(game.waive_draw_minimum_when_empty)
     validate_draw_bounds(game.enable_turn_draw_minimum, game.turn_draw_minimum, game.enable_turn_draw_limit,
         game.turn_draw_limit, game.enable_individual_draw_limits, game.individual_draw_limits, len(game.players))
     from .handlimit import normalize_individual_hand_limits

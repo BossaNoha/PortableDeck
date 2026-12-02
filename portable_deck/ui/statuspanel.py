@@ -78,7 +78,10 @@ class StatusPanel(tk.LabelFrame):
             if status.turn_draw_limit is not None:
                 message += f" / {status.turn_draw_limit} ({status.turn_draw_remaining} left)"
             if status.turn_draw_minimum is not None:
-                message += f"; minimum {status.turn_draw_minimum} ({status.turn_draw_missing} still required to end turn)"
+                if status.turn_draw_minimum_waived:
+                    message += f"; minimum {status.turn_draw_minimum} waived (no available draw supply)"
+                else:
+                    message += f"; minimum {status.turn_draw_minimum} ({status.turn_draw_missing} still required to end turn)"
             self.draw_limit_label.config(text=message)
         for player in status.players:
             count = player.card_count

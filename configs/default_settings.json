@@ -69,6 +69,7 @@
   "turn_draw_limit": 1,
   "enable_turn_draw_minimum": false,
   "turn_draw_minimum": 1,
+  "waive_draw_minimum_when_empty": false,
   "enable_individual_draw_limits": false,
   "individual_draw_limits": [],
   "enable_individual_hand_limits": false,

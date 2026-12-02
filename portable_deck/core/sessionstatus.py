@@ -67,6 +67,7 @@ class SessionStatus:
     turn_draw_remaining: int | None = None
     turn_draw_minimum: int | None = None
     turn_draw_missing: int = 0
+    turn_draw_minimum_waived: bool = False
 
 
 def build_session_status(game):
@@ -122,7 +123,7 @@ def build_session_status(game):
     personal_count = (sum(len(pile) for group in g.personal_piles for pile in group)
                       if g.enable_personal_piles else 0)
     from .handlimit import hand_limit_excess
-    from .turndrawminimum import missing_turn_draws
+    from .turndrawminimum import missing_turn_draws, draw_minimum_waived
     return SessionStatus(tuple(players), tuple(teams), tuple(accounts), len(g.deck.flat_deck),
         discard, len(g.table_cards) + personal_count if g.enable_table else None,
         g.chip_pot if g.enable_chip_accounts else None,
@@ -130,4 +131,4 @@ def build_session_status(game):
         g.turn_direction if g.allow_reverse_turn_order else None, g.draw_piles.view(),
         effective_end_turn_hand_limit(g), hand_limit_excess(g),
         effective_turn_draw_limit(g), turn_draws_used(g), remaining_turn_draws(g),
-        g.turn_draw_minimum if g.enable_turn_draw_minimum else None, missing_turn_draws(g))
+        g.turn_draw_minimum if g.enable_turn_draw_minimum else None, missing_turn_draws(g), draw_minimum_waived(g))

@@ -42,6 +42,7 @@ class GameSettingsPanel:
         self.play_multiple_var = tk.BooleanVar(value=settings.get("allow_play_multiple_cards", False))
         self.skip_next_player_var = tk.BooleanVar(value=settings.get("allow_skip_next_player", False))
         self.reverse_turn_order_var = tk.BooleanVar(value=settings.get("allow_reverse_turn_order", False))
+        self.empty_draw_waiver_var = tk.BooleanVar(value=settings.get("waive_draw_minimum_when_empty", False))
         self.draw_minimum_var = tk.BooleanVar(value=settings.get("enable_turn_draw_minimum", False))
         self.draw_minimum_count_var = tk.StringVar(value=str(settings.get("turn_draw_minimum", 1)))
         self.draw_limit_var = tk.BooleanVar(value=settings.get("enable_turn_draw_limit", False))
@@ -343,6 +344,9 @@ class GameSettingsPanel:
         tk.Label(minimum_row, text="Minimum draws:").pack(side="left")
         self.draw_minimum_input = tk.Spinbox(minimum_row, from_=0, to=100000, width=6, textvariable=self.draw_minimum_count_var)
         self.draw_minimum_input.pack(side="left", padx=5)
+        self.empty_draw_waiver_check = tk.Checkbutton(turns, text="Waive minimum when no draw supply remains",
+            variable=self.empty_draw_waiver_var, wraplength=280, justify="left")
+        self.empty_draw_waiver_check.pack(anchor="w", padx=18)
         self.draw_minimum_var.trace_add("write", self.update_draw_minimum_controls)
         self.update_draw_minimum_controls()
         self.individual_draw_limits = IndividualDrawLimitSettings(turns, self.settings, self.players_var,
@@ -507,7 +511,9 @@ class GameSettingsPanel:
         self.draw_limit_input.configure(state="normal" if self.draw_limit_var.get() else "disabled")
 
     def update_draw_minimum_controls(self, *_):
-        self.draw_minimum_input.configure(state="normal" if self.draw_minimum_var.get() else "disabled")
+        state = "normal" if self.draw_minimum_var.get() else "disabled"
+        self.draw_minimum_input.configure(state=state)
+        self.empty_draw_waiver_check.configure(state=state)
 
     def update_hand_limit_controls(self, *_):
         self.hand_limit_input.configure(state="normal" if self.hand_limit_var.get() else "disabled")
@@ -521,6 +527,7 @@ class GameSettingsPanel:
             "allow_choose_next_player": self.choose_next_player_var.get(),
             "enable_turn_draw_minimum": self.draw_minimum_var.get(),
             "turn_draw_minimum": int(self.draw_minimum_count_var.get()),
+            "waive_draw_minimum_when_empty": self.empty_draw_waiver_var.get(),
             "enable_turn_draw_limit": self.draw_limit_var.get(),
             "turn_draw_limit": int(self.draw_limit_count_var.get()),
             "enable_end_turn_hand_limit": self.hand_limit_var.get(),

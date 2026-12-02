@@ -95,6 +95,7 @@ DEFAULT_SETTINGS = {
     "turn_draw_limit": 1,
     "enable_turn_draw_minimum": False,
     "turn_draw_minimum": 1,
+    "waive_draw_minimum_when_empty": False,
     "enable_individual_draw_limits": False,
     "individual_draw_limits": [],
     "enable_individual_hand_limits": False,

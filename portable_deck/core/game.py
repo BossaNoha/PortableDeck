@@ -139,6 +139,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         individual_draw_limits=None,
         enable_turn_draw_minimum=False,
         turn_draw_minimum=1,
+        waive_draw_minimum_when_empty=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -168,6 +169,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.turn_draw_limit = turn_draw_limit
         self.enable_turn_draw_minimum = enable_turn_draw_minimum
         self.turn_draw_minimum = turn_draw_minimum
+        from .turndrawminimum import validate_empty_draw_waiver
+        validate_empty_draw_waiver(waive_draw_minimum_when_empty)
+        self.waive_draw_minimum_when_empty = waive_draw_minimum_when_empty
         from .turndrawlimit import normalize_individual_draw_limits
         self.enable_individual_draw_limits = enable_individual_draw_limits
         self.individual_draw_limits = normalize_individual_draw_limits(enable_individual_draw_limits,

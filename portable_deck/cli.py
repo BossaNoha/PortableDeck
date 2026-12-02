@@ -381,6 +381,8 @@ def main(argv=None):
     parser.add_argument("--hand", type=int, default=3)
     parser.add_argument("--confirmations", action="store_true", help="Enable score/chip accounts and approval requests")
     parser.add_argument("--confirm-next-turn", action="store_true", help="Require ready after end before advancing the turn")
+    parser.add_argument("--waive-draw-minimum-when-empty", action="store_true",
+                        help="Waive the draw minimum if no reachable draw or recyclable cards remain")
     parser.add_argument("--turn-draw-minimum", type=int, default=None, metavar="COUNT",
                         help="Require this many draws before ending a turn")
     parser.add_argument("--player-draw-limit", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
@@ -539,6 +541,7 @@ def main(argv=None):
                 "deck_path": str(Path(args.deck).absolute()),
                 "enable_undo": True,
                 "allow_choose_next_player": args.choose_next_player,
+                "waive_draw_minimum_when_empty": args.waive_draw_minimum_when_empty,
                 "enable_turn_draw_minimum": args.turn_draw_minimum is not None,
                 "turn_draw_minimum": args.turn_draw_minimum if args.turn_draw_minimum is not None else 1,
                 "enable_turn_draw_limit": args.turn_draw_limit is not None or bool(args.player_draw_limit),
