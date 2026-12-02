@@ -124,6 +124,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_new_deal=False,
         enable_initial_table_layout=False,
         initial_table_layout=None,
+        enable_initial_table_sources=False,
+        initial_table_sources=None,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -304,6 +306,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.enable_initial_table_cards = enable_initial_table_cards
         self.initial_table_card_count = initial_table_card_count
         self.initial_table_source = initial_table_source
+        from .initialtable import normalize_initial_table_sources
+        self.enable_initial_table_sources = enable_initial_table_sources
+        self.initial_table_sources = normalize_initial_table_sources(enable_initial_table_sources,
+            [] if initial_table_sources is None else initial_table_sources, initial_table_card_count)
         from .initialtable import normalize_initial_table_layout
         self.enable_initial_table_layout = enable_initial_table_layout
         self.initial_table_layout = normalize_initial_table_layout(enable_initial_table_layout,

@@ -16,6 +16,37 @@ def initial_table_count(game):
     return game.initial_table_card_count if game.enable_initial_table_cards and game.enable_table else 0
 
 
+def normalize_initial_table_sources(enabled, sources, count):
+    if type(enabled) is not bool:
+        raise ValueError("enable_initial_table_sources must be true or false")
+    if (not isinstance(sources, list)
+            or any(not isinstance(source, str) or not source.strip() or source != source.strip() for source in sources)):
+        raise ValueError("Initial table sources must be a list of nonempty draw pile IDs.")
+    if enabled and len(sources) != count:
+        raise ValueError("Choose one draw source for each initial table card.")
+    return list(sources)
+
+
+def initial_table_draw_sources(game):
+    sources = normalize_initial_table_sources(game.enable_initial_table_sources,
+                                             game.initial_table_sources, game.initial_table_card_count)
+    count = initial_table_count(game)
+    return sources[:count] if game.enable_initial_table_sources else [game.initial_table_source] * count
+
+
+def validate_custom_table_sources(game):
+    if not game.enable_initial_table_sources:
+        return
+    entries = {entry["id"]: entry for entry in game.draw_pile_setup} if game.enable_draw_pile_setup else {}
+    for source in initial_table_draw_sources(game):
+        if source == "main":
+            continue
+        if source not in entries:
+            raise ValueError(f"Unknown initial table card source: {source}")
+        if entries[source]["owner"] is not None:
+            raise ValueError("Initial shared table cards require shared draw sources.")
+
+
 def normalize_initial_table_layout(enabled, layout, count):
     if type(enabled) is not bool:
         raise ValueError("enable_initial_table_layout must be true or false")
@@ -97,8 +128,17 @@ def populate_initial_table(game):
     positions = initial_table_positions(game)
     if not positions:
         return
-    cards = game.draw_piles.get(game.initial_table_source).cards
-    for index, (position, card) in enumerate(zip(positions, cards)):
+    sources = initial_table_draw_sources(game)
+    # Validate combined demand before consuming any source, including repeated IDs.
+    from collections import Counter
+    demand = Counter(sources)
+    metadata = {pile.id: pile for pile in game.draw_piles.view()}
+    for source, count in demand.items():
+        if source not in metadata or metadata[source].owner is not None:
+            raise ValueError("Initial table cards require existing shared draw sources.")
+        if len(game.draw_piles.get(source).cards) < count:
+            raise ValueError(f"Draw pile {source} has too few cards for initial table placement.")
+    for index, (position, source) in enumerate(zip(positions, sources)):
+        card = game.draw_piles.get(source).draw_card()
         face_up = game.initial_table_layout[index]["face_up"] if game.enable_initial_table_layout else True
         game.table_cards.append(dict(player="Setup", card=card, face_up=face_up, position=position))
-    del cards[:len(positions)]

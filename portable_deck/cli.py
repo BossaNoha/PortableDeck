@@ -397,6 +397,8 @@ def main(argv=None):
                         help="Fill a personal pile after initial hands; player/pile numbers start at 1. Repeat as needed.")
     parser.add_argument("--initial-table-cards", nargs=2, metavar=("COUNT", "SOURCE"),
                         help="Place initial cards from a shared source after hands/personal piles; default face up at automatic positions")
+    parser.add_argument("--initial-table-source", action="append", default=[], metavar="DRAW_ID",
+                        help="Source of each initial table card, in order; repeat once per card to enable custom sources.")
     parser.add_argument("--initial-table-slot", nargs=3, action="append", default=[], metavar=("ROW", "COLUMN", "up|down"),
                         help="Custom initial table slot in draw order; repeat per card. Rows and columns start at 1.")
     parser.add_argument("--initial-discard-pile", nargs=3, action="append", default=[],
@@ -494,9 +496,11 @@ def main(argv=None):
                 "enable_personal_piles": bool(initial_personal) or args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
                 "enable_initial_personal_piles": bool(initial_personal),
                 "initial_personal_piles": initial_personal,
-                "enable_initial_table_cards": args.initial_table_cards is not None or bool(initial_layout),
-                "initial_table_card_count": int(args.initial_table_cards[0]) if args.initial_table_cards else len(initial_layout),
+                "enable_initial_table_cards": args.initial_table_cards is not None or bool(initial_layout) or bool(args.initial_table_source),
+                "initial_table_card_count": int(args.initial_table_cards[0]) if args.initial_table_cards else (len(initial_layout) or len(args.initial_table_source)),
                 "initial_table_source": args.initial_table_cards[1] if args.initial_table_cards else "main",
+                "enable_initial_table_sources": bool(args.initial_table_source),
+                "initial_table_sources": args.initial_table_source,
                 "enable_initial_table_layout": bool(initial_layout),
                 "initial_table_layout": initial_layout,
                 "allow_discard_whole_personal_pile": args.discard_whole_personal_pile,

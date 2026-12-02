@@ -1091,9 +1091,43 @@ python -m portable_deck.cli --players 2 --hand 0 --initial-table-slot 1 1 down -
 ```
 
 Without `--initial-table-cards`, the count is inferred from the slots and the
-source is `main`. With `--initial-table-cards COUNT SOURCE`, all slots use that
-shared source and the explicit count must match. The option is off by default;
+source is `main`. With `--initial-table-cards COUNT SOURCE`, slots use that
+shared source unless per-card sources are enabled, and the explicit count must match. The option is off by default;
 existing presets and saves continue using automatic face-up placement.
+
+Enable **Custom source per card** in the same Initial table cards section to use
+more than one shared draw source. Enter one source ID per line, in card order,
+for example:
+
+```text
+main
+reserve
+main
+```
+
+This option is independent of **Custom positions and facing**. With both enabled,
+source line 1 supplies layout slot 1, and so on. With automatic positions, the
+cards keep that same dealing order. The number of sources must match the initial
+table count; a source can appear more than once. Available shared IDs are shown
+below the editor. Main, split shared piles and independent shared sets can be
+mixed; player-owned sources cannot supply the shared table.
+
+The single **From shared pile** setting is retained while custom sources are on
+and becomes active again when they are switched off. Per-card sources default
+to off and survive presets, save/load, restart and New deal. Loading a save keeps
+the live table. Check deck validates the combined demand from starting hands,
+personal piles, all table slots and initial discards before any shuffle/dealing.
+A missing source, private source or short pile rejects the whole preparation.
+
+CLI: repeat `--initial-table-source DRAW_ID` once per starting table card:
+
+```sh
+python -m portable_deck.cli --players 2 --hand 0 --draw-pile reserve Reserve shared 4 --initial-table-source main --initial-table-source reserve --initial-table-source main
+```
+
+Without an explicit count or layout, the source-list length determines the table
+count. If a count or layout is supplied, all enabled lists must match it. These
+source overrides take precedence over `SOURCE` in `--initial-table-cards`.
 
 
 

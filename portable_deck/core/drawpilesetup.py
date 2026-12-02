@@ -76,10 +76,8 @@ def starting_card_requirement(game, hand_size, *, starting_player=None):
     hand_sizes = initial_hand_sizes(game, hand_size, starting_player)
     requests = [(player, source, hand_sizes[player]) for player, source in enumerate(sources)]
     requests.extend((entry["owner"], entry["source"], entry["count"]) for entry in personal if entry["count"])
-    from .initialtable import initial_table_count, initial_table_positions
-    table_count = initial_table_count(game)
-    if table_count:
-        requests.append((None, game.initial_table_source, table_count))
+    from .initialtable import initial_table_draw_sources, initial_table_positions
+    requests.extend((None, source, 1) for source in initial_table_draw_sources(game))
     from .initialdiscards import active_initial_discards
     requests.extend((None, entry["source"], entry["count"])
                     for entry in active_initial_discards(game) if entry["count"])

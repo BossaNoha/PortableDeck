@@ -15,6 +15,8 @@ DEFAULT_SETTINGS = {
     "enable_initial_table_cards": False,
     "initial_table_card_count": 0,
     "initial_table_source": "main",
+    "enable_initial_table_sources": False,
+    "initial_table_sources": [],
     "enable_initial_table_layout": False,
     "initial_table_layout": [],
     "enable_initial_discard_piles": False,

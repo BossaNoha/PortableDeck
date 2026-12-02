@@ -88,6 +88,8 @@ def export_session(game):
         "enable_initial_table_cards": game.enable_initial_table_cards,
         "initial_table_card_count": game.initial_table_card_count,
         "initial_table_source": game.initial_table_source,
+        "enable_initial_table_sources": game.enable_initial_table_sources,
+        "initial_table_sources": game.initial_table_sources,
         "enable_initial_table_layout": game.enable_initial_table_layout,
         "initial_table_layout": game.initial_table_layout,
         "enable_initial_discard_piles": game.enable_initial_discard_piles,
@@ -376,6 +378,10 @@ def restore_session(game_class, state):
     game.enable_initial_table_cards = state.get("enable_initial_table_cards", False)
     game.initial_table_card_count = state.get("initial_table_card_count", 0)
     game.initial_table_source = state.get("initial_table_source", "main")
+    from .initialtable import normalize_initial_table_sources
+    game.enable_initial_table_sources = state.get("enable_initial_table_sources", False)
+    game.initial_table_sources = normalize_initial_table_sources(game.enable_initial_table_sources,
+        state.get("initial_table_sources", []), game.initial_table_card_count)
     from .initialtable import normalize_initial_table_layout
     game.enable_initial_table_layout = state.get("enable_initial_table_layout", False)
     game.initial_table_layout = normalize_initial_table_layout(game.enable_initial_table_layout,
@@ -412,5 +418,7 @@ def restore_session(game_class, state):
     game.apply_feature_settings()
     from .initialtable import validate_custom_table_geometry
     validate_custom_table_geometry(game)
+    from .initialtable import validate_custom_table_sources
+    validate_custom_table_sources(game)
     game.ensure_initial_log()
     return game
