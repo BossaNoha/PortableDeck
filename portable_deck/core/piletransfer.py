@@ -52,7 +52,7 @@ class TransferSourceView:
 
 def transfer_source_view(game, owner, pile_index, action="transfer_personal_cards"):
     from .actionavailability import action_availability
-    if action not in {"transfer_personal_cards", "take_personal_cards"}:
+    if action not in {"transfer_personal_cards", "take_personal_cards", "discard_personal_cards"}:
         raise ValueError("Choose a supported personal-card action.")
     available = action_availability(game, action)
     if not available.allowed:
@@ -100,6 +100,36 @@ def _take_after_validation(game, owner, pile_index, indices, expected_source=Non
     player.hand.extend(cards)
     game.log_action(player.name, "take_personal_cards", count=len(cards),
                     source=game.players[owner].name, source_pile=pile_index + 1)
+    return len(cards)
+
+
+def discard_personal_cards(game, owner, pile_index, indices, discard_pile_index=0,
+                           personal=False, expected_source=None):
+    from .actionavailability import action_availability
+    available = action_availability(game, "discard_personal_cards")
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    return _discard_after_validation(game, owner, pile_index, indices, discard_pile_index, personal, expected_source)
+
+
+def _discard_after_validation(game, owner, pile_index, indices, discard_pile_index=0,
+                              personal=False, expected_source=None):
+    from .discardvalidation import discard_destination
+    source = _accessible_source(game, owner, pile_index)
+    if not source:
+        raise ActionValidationError("empty_pile", "The source pile is empty.")
+    indices = _selected_source_indices(source, indices, expected_source)
+    target = discard_destination(game, discard_pile_index, personal)
+    if target is None:
+        raise ActionValidationError("invalid_pile", "Choose a valid discard destination.")
+    cards = [source[index] for index in indices]
+    for index in reversed(indices):
+        del source[index]
+    target.extend(cards)
+    destination = (f"{game.players[game.current_player_index].name}'s discard {discard_pile_index + 1}"
+                   if personal else f"Shared discard {discard_pile_index + 1}")
+    game.log_action(game.players[game.current_player_index].name, "discard_personal_cards", count=len(cards),
+                    source=game.players[owner].name, source_pile=pile_index + 1, destination=destination)
     return len(cards)
 
 

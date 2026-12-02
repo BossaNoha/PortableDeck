@@ -62,6 +62,7 @@ def export_session(game):
         "allow_transfer_personal_cards": game.allow_transfer_personal_cards,
         "allow_take_whole_personal_pile": game.allow_take_whole_personal_pile,
         "allow_take_personal_cards": game.allow_take_personal_cards,
+        "allow_discard_personal_cards": game.allow_discard_personal_cards,
         "allow_discard_whole_personal_pile": game.allow_discard_whole_personal_pile,
         "personal_pile_count": game.personal_pile_count,
         "unequal_personal_piles": game.unequal_personal_piles,
@@ -180,6 +181,9 @@ def restore_session(game_class, state):
     game.allow_transfer_personal_piles = state.get("allow_transfer_personal_piles", False)
     if not isinstance(game.allow_transfer_personal_piles, bool):
         raise ValueError("Saved allow_transfer_personal_piles must be true or false")
+    game.allow_discard_personal_cards = state.get("allow_discard_personal_cards", False)
+    if type(game.allow_discard_personal_cards) is not bool:
+        raise ValueError("Saved allow_discard_personal_cards must be true or false")
     game.allow_take_personal_cards = state.get("allow_take_personal_cards", False)
     if type(game.allow_take_personal_cards) is not bool:
         raise ValueError("Saved allow_take_personal_cards must be true or false")

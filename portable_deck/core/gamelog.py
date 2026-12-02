@@ -9,6 +9,8 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "discard_personal_cards":
+        return f"{player} discarded {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {event['destination']}."
     if action == "take_personal_cards":
         return f"{player} took {event['count']} selected cards from {event['source']} pile {event['source_pile']} into their hand."
     if action == "transfer_personal_cards":

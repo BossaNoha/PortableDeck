@@ -171,6 +171,11 @@ class GameGUIBuilder:
             self.take_whole_pile_button = tk.Button(self.card_actions_frame, text="Take whole personal pile…", command=self.take_whole_personal_pile)
             self.take_whole_pile_button.pack(side="left", padx=5)
             self.table_action_buttons.append(self.take_whole_pile_button)
+        if self.game.enable_table and self.game.enable_personal_piles and self.game.enable_discard_pile and self.game.allow_discard_personal_cards:
+            from .personalcardtransferui import PersonalCardTransferUI
+            self.pile_discard_ui = PersonalCardTransferUI(self, action="discard_personal_cards")
+            self.discard_pile_cards_button = tk.Button(self.card_actions_frame, text="Discard selected pile cards…", command=self.pile_discard_ui.show)
+            self.discard_pile_cards_button.pack(side="left", padx=5)
         if self.game.enable_table and self.game.enable_personal_piles and self.game.allow_take_personal_cards:
             from .personalcardtransferui import PersonalCardTransferUI
             self.pile_take_ui = PersonalCardTransferUI(self, action="take_personal_cards")

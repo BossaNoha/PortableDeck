@@ -8,6 +8,8 @@ class TurnHandoff:
         self.visible = False
 
     def show(self):
+        if hasattr(self.gui, "pile_discard_ui"):
+            self.gui.pile_discard_ui.close()
         if hasattr(self.gui, "pile_take_ui"):
             self.gui.pile_take_ui.close()
         if hasattr(self.gui, "pile_cards_ui"):

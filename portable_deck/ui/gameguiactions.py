@@ -343,6 +343,8 @@ class GameGUIActions:
 
 
     def refresh_session_panels(self):
+        if hasattr(self, "pile_discard_ui"):
+            self.pile_discard_ui.close()
         if hasattr(self, "pile_take_ui"):
             self.pile_take_ui.close()
         if hasattr(self, "pile_cards_ui"):
@@ -368,6 +370,8 @@ class GameGUIActions:
         self.chip_bank_ui.update_action_buttons()
 
     def run_action(self, action, *args):
+        if hasattr(self, "pile_discard_ui"):
+            self.pile_discard_ui.close()
         if hasattr(self, "pile_take_ui"):
             self.pile_take_ui.close()
         if hasattr(self, "pile_cards_ui"):
@@ -585,6 +589,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "pile_discard_ui"):
+            self.pile_discard_ui.close()
         if hasattr(self, "pile_take_ui"):
             self.pile_take_ui.close()
         if hasattr(self, "pile_cards_ui"):
@@ -636,6 +642,8 @@ class GameGUIActions:
 
     def _turn_action_buttons(self):
         buttons = [self.draw_button, self.discard_button, self.play_button, self.next_button]
+        if hasattr(self, "discard_pile_cards_button"):
+            buttons.append(self.discard_pile_cards_button)
         if hasattr(self, "take_pile_cards_button"):
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):

@@ -136,6 +136,33 @@ cards 1 and 3 from player 1's first pile into the current player's hand. Card
 numbers are **bottom first, top last**, as in the stored/JSON pile order. The
 order of command arguments does not reorder the selected cards.
 
+Enable **Game Settings → Personal piles → Allow discarding selected personal-pile
+cards** for **Discard selected pile cards…** (in the contextual **Table** menu).
+This option defaults to off and requires both personal piles/table and discard
+piles. It is independent of whole-pile discard, taking cards and transfers.
+
+Choose a nonempty accessible source, a shared discard or one of the current
+player's personal discards, and one or more cards. The GUI lists cards top first;
+nonadjacent selections, a single card, and an explicit selection of all cards
+are supported. The chosen cards are appended in their original source order,
+so the topmost selected source card ends up on top of the discard. Unselected
+source cards keep their order. Hands and their reveal markings are unchanged.
+Access to the source is checked even when it belongs to a departed player.
+
+Source contents, access and the selected discard destination are rechecked when
+applying the selection. Failure or cancellation leaves both piles unchanged.
+The entire discard creates one Undo step and one checkpoint. Public event/log
+output records source, destination and count. The option survives presets,
+save/load and restart; saved Undo restores both the source and discard pile.
+
+CLI: enable `--discard-personal-cards`, then use
+`discard-pile-cards 1 1 shared 1 1 3` to discard source player 1 / pile 1 cards 1
+and 3 into shared discard 1. Use `personal` instead of `shared` for the current
+player's own personal discard (enable those with `--personal-discards COUNT`).
+All player/pile numbers start at 1; source card numbers are **bottom first, top
+last**, consistent with the stored/JSON pile order. Argument order does not
+reorder the selected cards.
+
 Enable **Game Settings → Special actions → Enable special actions** and
 **Allow drawing multiple cards at once** for **Draw multiple cards…**, also
 available in the contextual **Special actions** menu. Enter a positive whole

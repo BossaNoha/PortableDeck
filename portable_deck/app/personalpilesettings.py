@@ -15,6 +15,7 @@ class PersonalPileSettings:
         self.players_var = players_var
         self.fit_window = fit_window
         legacy_count = settings.get("personal_discard_pile_count", 0)
+        self.discard_cards_var = tk.BooleanVar(value=settings.get("allow_discard_personal_cards", False))
         self.discard_whole_var = tk.BooleanVar(value=settings.get("allow_discard_whole_personal_pile", False))
         self.take_cards_var = tk.BooleanVar(value=settings.get("allow_take_personal_cards", False))
         self.take_whole_var = tk.BooleanVar(value=settings.get("allow_take_whole_personal_pile", False))
@@ -40,6 +41,7 @@ class PersonalPileSettings:
                        command=self.update_states).pack(anchor="w")
         self.options = tk.Frame(parent)
         self.options.pack(fill="x")
+        tk.Checkbutton(self.options, text="Allow discarding selected personal-pile cards", variable=self.discard_cards_var, wraplength=320, justify="left").pack(anchor="w")
         tk.Checkbutton(self.options, text="Allow discarding whole personal piles", variable=self.discard_whole_var, wraplength=320, justify="left").pack(anchor="w")
         tk.Checkbutton(self.options, text="Allow taking selected personal-pile cards into hand", variable=self.take_cards_var, wraplength=320, justify="left").pack(anchor="w")
         tk.Checkbutton(self.options, text="Allow taking whole personal piles into hand", variable=self.take_whole_var, wraplength=320, justify="left").pack(anchor="w")
@@ -273,7 +275,7 @@ class PersonalPileSettings:
             if count:
                 initial.append(dict(owner=owner, pile=pile, count=count, source=row["initial_source"].get()))
         return {"enable_initial_personal_piles": self.initial_enabled.get(), "initial_personal_piles": initial,
-                "allow_discard_whole_personal_pile": self.discard_whole_var.get(), "allow_take_whole_personal_pile": self.take_whole_var.get(), "allow_take_personal_cards": self.take_cards_var.get(), "allow_transfer_personal_piles": self.transfer_var.get(), "allow_transfer_personal_cards": self.transfer_cards_var.get(), "enable_team_pile_access": self.team_access_var.get(), "enable_dealer_pile_access": self.dealer_access_var.get(), "enable_personal_piles": self.enabled_var.get(), "personal_pile_count": int(self.count_var.get()),
+                "allow_discard_whole_personal_pile": self.discard_whole_var.get(), "allow_discard_personal_cards": self.discard_cards_var.get(), "allow_take_whole_personal_pile": self.take_whole_var.get(), "allow_take_personal_cards": self.take_cards_var.get(), "allow_transfer_personal_piles": self.transfer_var.get(), "allow_transfer_personal_cards": self.transfer_cards_var.get(), "enable_team_pile_access": self.team_access_var.get(), "enable_dealer_pile_access": self.dealer_access_var.get(), "enable_personal_piles": self.enabled_var.get(), "personal_pile_count": int(self.count_var.get()),
                 "unequal_personal_piles": self.unequal_var.get(),
                 "personal_pile_counts": [int(var.get()) for var in self.owner_count_vars[:len(counts)]],
                 "personal_pile_settings": [[self.row_value(self.rows[owner, pile])

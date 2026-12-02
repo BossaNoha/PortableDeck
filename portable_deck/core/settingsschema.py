@@ -36,6 +36,7 @@ DEFAULT_SETTINGS = {
     "allow_transfer_personal_cards": False,
     "allow_take_whole_personal_pile": False,
     "allow_take_personal_cards": False,
+    "allow_discard_personal_cards": False,
     "allow_discard_whole_personal_pile": False,
     "enable_special_actions": False,
     "allow_shuffle_draw_deck": False,

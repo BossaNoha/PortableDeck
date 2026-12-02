@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -69,6 +69,7 @@ def _evaluate_availability(g, action, context):
         "draw_cards": g.enable_special_actions and g.allow_draw_multiple_cards,
         "transfer_personal_cards": g.enable_table and g.enable_personal_piles and g.allow_transfer_personal_cards,
         "transfer_personal_pile": g.enable_table and g.enable_personal_piles and g.allow_transfer_personal_piles,
+        "discard_personal_cards": g.enable_table and g.enable_personal_piles and g.enable_discard_pile and g.allow_discard_personal_cards,
         "take_personal_cards": g.enable_table and g.enable_personal_piles and g.allow_take_personal_cards,
         "take_whole_personal_pile": g.enable_table and g.enable_personal_piles and g.allow_take_whole_personal_pile,
         "discard_whole_personal_pile": g.enable_table and g.enable_personal_piles and g.enable_discard_pile and g.allow_discard_whole_personal_pile,
@@ -139,10 +140,14 @@ def _evaluate_availability(g, action, context):
             draw_pile = resolve_draw_pile(g, context.draw_pile_id)
         except ActionValidationError as error:
             return ActionAvailability(False, str(error), error.code)
-    if action in {"take_whole_personal_pile", "take_personal_cards", "discard_whole_personal_pile"}:
+    if action in {"take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "discard_whole_personal_pile"}:
         from .piletransfer import accessible_pile_options
         if not any(pile.card_count for pile in accessible_pile_options(g)):
             return ActionAvailability(False, "No accessible nonempty personal pile is available.", "no_eligible_piles")
+    if action == "discard_personal_cards":
+        from .pileoptions import discard_destinations
+        if not discard_destinations(g, g.current_player_index):
+            return ActionAvailability(False, "No discard destination is available.", "no_discard_destination")
     if action in {"transfer_personal_pile", "transfer_personal_cards"}:
         from .piletransfer import transfer_pile_options
         sources, targets = transfer_pile_options(g)
