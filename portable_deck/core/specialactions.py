@@ -20,7 +20,7 @@ class SpecialActions:
             raise ValueError("allow_shared_offer must be true or false")
         self.allow_shared_offer = offer
 
-    def deal_cards(self, count, draw_pile_id="main"):
+    def deal_cards(self, count, draw_pile_id="main", recipients=None):
         from .actionavailability import ActionContext, action_availability
         from .actionerrors import ActionValidationError
         available = action_availability(self, "deal_cards", ActionContext(draw_pile_id=draw_pile_id))
@@ -35,6 +35,14 @@ class SpecialActions:
             players = list(reversed(players))
         start = players.index(self.current_player_index)
         players = players[start:] + players[:start]
+        if recipients is not None:
+            if not self.allow_choose_deal_recipients:
+                raise ActionValidationError("action_disabled", "Choosing deal recipients is disabled.")
+            if (not isinstance(recipients, list) or not recipients
+                    or any(type(owner) is not int or owner not in players for owner in recipients)
+                    or len(set(recipients)) != len(recipients)):
+                raise ActionValidationError("invalid_target", "Choose each active recipient at most once, with at least one recipient.")
+            players = [owner for owner in players if owner in recipients]
         total = count * len(players)
         if total > len(pile.cards):
             raise ActionValidationError("insufficient_cards", "The draw deck has too few cards for the entire deal.")

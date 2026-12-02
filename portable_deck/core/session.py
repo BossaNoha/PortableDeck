@@ -171,7 +171,7 @@ class SessionController:
             "start_shared_offer": lambda: start_shared_offer(g, context.draw_pile_id),
             "choose_shared_offer": lambda: choose_shared_offer(g, card),
             "deal_to_hand_size": lambda: deal_to_hand_size(g, parameters.get("target_size"), context.draw_pile_id, parameters.get("player_targets")),
-            "deal_cards": lambda: g.deal_cards(parameters.get("count"), context.draw_pile_id),
+            "deal_cards": lambda: g.deal_cards(parameters.get("count"), context.draw_pile_id, parameters.get("recipients")),
             "discard_whole_personal_pile": lambda: g.discard_whole_personal_pile(parameters.get("owner"), parameters.get("pile_index"), parameters.get("discard_pile_index", 0), parameters.get("personal", False)),
             "discard_personal_cards": lambda: _discard_after_validation(g, parameters.get("owner"), parameters.get("pile_index"),
                 parameters.get("card_indices"), parameters.get("discard_pile_index", 0), parameters.get("personal", False), parameters.get("expected_source")),

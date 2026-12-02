@@ -182,7 +182,9 @@ def _evaluate_availability(g, action, context):
         minimum, maximum = deal_target_bounds(g, context.draw_pile_id)
         if maximum < minimum:
             return ActionAvailability(False, "Too few cards to raise the smallest active hands to the next size.", "insufficient_cards")
-    if action in {"deal_cards", "start_shared_offer"} and len(draw_pile.cards) < len(g.active_player_indices()):
+    if action == "deal_cards" and g.allow_choose_deal_recipients and not draw_pile.cards:
+        return ActionAvailability(False, "The selected draw pile is empty.", "empty_deck")
+    if (action == "start_shared_offer" or (action == "deal_cards" and not g.allow_choose_deal_recipients)) and len(draw_pile.cards) < len(g.active_player_indices()):
         return ActionAvailability(False, "Too few cards to deal one to each active player.", "insufficient_cards")
     if action in {"take_table_cards", "discard_table_cards"} and len(g.table_cards) < 2:
         return ActionAvailability(False, "At least two table cards are needed.", "not_enough_cards")

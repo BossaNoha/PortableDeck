@@ -349,7 +349,7 @@ class GameGUIBuilder:
                 self.deal_to_size_button = tk.Button(self.card_actions_frame, text="Deal to hand size…", command=self.deal_to_hand_size)
                 self.deal_to_size_button.pack(side="left", padx=5)
             if self.game.allow_deal_cards:
-                self.deal_cards_button = tk.Button(self.card_actions_frame, text="Deal to active players…", command=self.deal_cards)
+                self.deal_cards_button = tk.Button(self.card_actions_frame, text="Deal cards…" if self.game.allow_choose_deal_recipients else "Deal to active players…", command=self.deal_cards)
                 self.deal_cards_button.pack(side="left", padx=5)
             if self.game.allow_draw_to_hand_size:
                 self.draw_to_size_button = tk.Button(self.card_actions_frame, text="Draw to hand size…", command=self.draw_to_hand_size)

@@ -94,6 +94,7 @@
   "allow_deal_to_hand_size": false,
   "allow_individual_deal_targets": false,
   "allow_deal_cards": false,
+  "allow_choose_deal_recipients": false,
   "allow_new_deal": false,
   "allow_shared_offer": false,
   "allow_transfer_personal_piles": false,

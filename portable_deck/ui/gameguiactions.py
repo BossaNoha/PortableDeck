@@ -197,6 +197,11 @@ class GameGUIActions:
         return self._choose_draw_count("draw_cards")
 
     def deal_cards(self):
+        if self.game.allow_choose_deal_recipients:
+            from .dealrecipientsui import DealRecipientsUI
+            if not hasattr(self, "deal_recipients_ui"):
+                self.deal_recipients_ui = DealRecipientsUI(self)
+            return self.deal_recipients_ui.show()
         return self._choose_draw_count("deal_cards")
 
     def _choose_draw_count(self, action):
@@ -643,6 +648,8 @@ class GameGUIActions:
         return self.run_action(action)
 
     def handle_turn_start(self):
+        if hasattr(self, "deal_recipients_ui"):
+            self.deal_recipients_ui.close()
         if hasattr(self, "deal_targets_ui"):
             self.deal_targets_ui.close()
         if hasattr(self, "pile_discard_ui"):

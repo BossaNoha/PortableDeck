@@ -1985,3 +1985,34 @@ CLI: enable **--individual-deal-targets** (also enables target dealing), then us
 for player 2. Repeat **PLAYER TARGET** pairs after the common target; players are
 numbered from one, cannot repeat, and omitted players inherit the common value.
 Without pairs, **deal-to SIZE** still applies one common target.
+
+
+Choose fixed-count deal recipients
+-----------------------------------
+Enable **Game Settings → Special actions → Allow choosing recipients when dealing
+cards** with **Allow dealing cards to all active players** and **Enable special
+actions**. This option is disabled by default; existing fixed-count dealing
+continues to deal to all active players unless recipients are explicitly chosen.
+
+With the option enabled, **Deal cards…** opens one form for a positive number of
+cards per selected player and active-player checkboxes, initially all selected.
+Choose at least one recipient. The current player may be omitted. Departed,
+nonexistent and duplicate recipients are rejected by the core. Selection order
+does not change dealing order: cards go one at a time in the current turn
+direction, beginning from the current seat and skipping unselected seats.
+
+The full request must fit the current selected draw pile; source access is still
+checked and automatic recycling is not used. Selecting one recipient can succeed
+even when there are too few cards to deal to every active player. Insufficient
+capacity or invalid selection changes nothing. The dialog rechecks turn owner,
+active seats and direction before submitting; errors can be corrected in place.
+
+Like other distribution actions, this does not consume or fulfill individual
+draw limits/minimums and remains separate from the no-drawing-after-play rule.
+One deal remains one Undo step and one checkpoint. Public history identifies
+recipients and counts without exposing cards. Saves, presets, restart and new
+deals retain the permission; older saves default to disabled.
+
+CLI: **--choose-deal-recipients** also enables fixed-count dealing. Then use
+**deal 2 1 3** to give two cards each to players 1 and 3. Player numbers start at
+one; **deal 2** without recipients retains the original all-active-player action.
