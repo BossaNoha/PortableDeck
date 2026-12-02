@@ -20,6 +20,7 @@ def export_session(game):
         "allow_shuffle_draw_deck": game.allow_shuffle_draw_deck,
         "allow_draw_multiple_cards": game.allow_draw_multiple_cards,
         "allow_deal_cards": game.allow_deal_cards,
+        "allow_new_deal": game.allow_new_deal,
         "allow_shared_offer": game.allow_shared_offer,
         "pending_card_exchange": game.pending_card_exchange,
         "pending_shared_offer": game.pending_shared_offer,
@@ -246,6 +247,9 @@ def restore_session(game_class, state):
     game.allow_reorder_draw_peek = state.get("allow_reorder_draw_peek", False)
     if type(game.allow_reorder_draw_peek) is not bool:
         raise ValueError("Saved allow_reorder_draw_peek must be true or false")
+    game.allow_new_deal = state.get("allow_new_deal", False)
+    if type(game.allow_new_deal) is not bool:
+        raise ValueError("Saved allow_new_deal must be true or false")
     game.allow_search_draw_pile = state.get("allow_search_draw_pile", False)
     if type(game.allow_search_draw_pile) is not bool:
         raise ValueError("Saved allow_search_draw_pile must be true or false")

@@ -25,14 +25,18 @@ class TurnHandoff:
         self.frame.pack(fill="both", expand=True)
         panel = tk.Frame(self.frame)
         panel.place(relx=.5, rely=.5, anchor="center")
-        tk.Label(panel, text="Pass the device to the next player", font=("TkDefaultFont", 18, "bold"),
+        reveal_only = getattr(self.gui.turn_flow, "reveal_only", False)
+        title = (f"New deal — pass the device to {self.gui.game.players[self.gui.game.current_player_index].name}"
+                 if reveal_only else "Pass the device to the next player")
+        tk.Label(panel, text=title, font=("TkDefaultFont", 18, "bold"),
                  wraplength=500, justify="center").pack(pady=(0, 12))
         tk.Label(panel, text="Cards stay hidden until the next player is ready.",
                  wraplength=500, justify="center").pack(pady=(0, 20))
         self.ready = tk.Button(panel, text="Start next turn — show cards", command=self.confirm)
         self.ready.pack(pady=5)
         self.back = tk.Button(panel, text="Cancel handoff", command=self.cancel)
-        self.back.pack(pady=5)
+        if not reveal_only:
+            self.back.pack(pady=5)
         self.ready.focus_set()
         self.gui.root.update_idletasks()
 

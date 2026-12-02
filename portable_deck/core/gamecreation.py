@@ -17,14 +17,18 @@ def start_prepared_game(game, cards_per_player, configuration_info, *, starting_
     return game
 
 
-def restart_game(game, keep_scores=False):
-    """Recreate current rules, independently of app settings or any interface."""
+def configured_game_parameters(game):
+    """Reconstruct the original setup from embedded rules and card definitions."""
     from .game import Game
     aliases = {"num_players": len(game.players), "deck_path": game.deck,
                "player_names": [player.name for player in game.players]}
-    parameters = {name: aliases[name] if name in aliases else getattr(game, name)
-                  for name in inspect.signature(Game).parameters}
-    restarted = create_configured_game(parameters)
+    return {name: aliases[name] if name in aliases else getattr(game, name)
+            for name in inspect.signature(Game).parameters}
+
+
+def restart_game(game, keep_scores=False):
+    """Recreate current rules, independently of app settings or any interface."""
+    restarted = create_configured_game(configured_game_parameters(game))
     if not game.reset_chip_accounts_on_restart:
         restarted.chip_balances = game.chip_balances.copy()
         restarted.chip_pot = game.chip_pot

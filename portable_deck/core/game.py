@@ -121,6 +121,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_bottom_draw_peek=False,
         allow_partial_pot_withdrawal=False,
         allow_split_pot=False,
+        allow_new_deal=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -241,6 +242,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_split_pot) is not bool:
             raise ValueError("allow_split_pot must be true or false")
         self.allow_split_pot = allow_split_pot
+        if type(allow_new_deal) is not bool:
+            raise ValueError("allow_new_deal must be true or false")
+        self.allow_new_deal = allow_new_deal
         self.minimum_bet = minimum_bet
         self.starting_balance = starting_balance
         self.require_pot_withdrawal_confirmation = bool(require_pot_withdrawal_confirmation)

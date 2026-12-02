@@ -22,6 +22,7 @@ class GameUndoActions:
             "personal_discard_piles": copy.deepcopy(self.personal_discard_piles),
             "table_cards": copy.deepcopy(self.table_cards),
             "current_player_index": self.current_player_index,
+            "round_start_player_index": self.round_start_player_index,
             "turn_direction": self.turn_direction,
             "pending_card_exchange": copy.deepcopy(self.pending_card_exchange),
             "pending_shared_offer": copy.deepcopy(self.pending_shared_offer),
@@ -80,6 +81,7 @@ class GameUndoActions:
         self.table_cards = copy.deepcopy(state["table_cards"])
         self.normalize_table_positions()
         self.current_player_index = state["current_player_index"]
+        self.round_start_player_index = state.get("round_start_player_index", self.round_start_player_index)
         self.turn_direction = state.get("turn_direction", 1)
         self.pending_card_exchange = copy.deepcopy(state.get("pending_card_exchange"))
         self.pending_shared_offer = copy.deepcopy(state.get("pending_shared_offer"))

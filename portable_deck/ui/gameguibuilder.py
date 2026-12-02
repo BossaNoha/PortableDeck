@@ -315,6 +315,9 @@ class GameGUIBuilder:
 
         if self.game.enable_special_actions:
             self.special_actions_ui = SpecialActionsUI(self)
+            if self.game.allow_new_deal:
+                self.new_deal_button = tk.Button(self.card_actions_frame, text="New deal…", command=self.new_deal)
+                self.new_deal_button.pack(side="left", padx=5)
             if self.game.allow_search_draw_pile:
                 from .drawsearchui import DrawSearchUI
                 self.search_ui = DrawSearchUI(self)

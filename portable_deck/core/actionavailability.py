@@ -28,7 +28,7 @@ ACTIONS = frozenset((
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
     "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
-    "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
+    "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "deal_cards", "draw_cards", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
 
 
@@ -52,6 +52,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "new_deal": g.enable_special_actions and g.allow_new_deal,
         "respond_card_exchange": g.interaction_allowed("request_card_exchange"),
         "accept_card_exchange": g.interaction_allowed("request_card_exchange"),
         "discard_table_cards": g.enable_table and g.enable_discard_pile and g.allow_move_table_card_to_discard and g.allow_discard_multiple_table_cards,
@@ -119,6 +120,8 @@ def _evaluate_availability(g, action, context):
         error = exchange_action_error(g, action)
         if error:
             return ActionAvailability(False, str(error), error.code)
+    if action == "new_deal" and (g.pending_point_request or g.pending_pot_withdrawal or g.pending_card_exchange):
+        return ActionAvailability(False, "Finish pending confirmations and card exchanges before a new deal.", "pending_request")
     if action == "request_card_exchange":
         if g.pending_card_exchange is not None:
             return ActionAvailability(False, "Finish or cancel the pending card exchange first.", "card_exchange_pending")

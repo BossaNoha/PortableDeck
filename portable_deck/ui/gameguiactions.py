@@ -7,6 +7,35 @@ from ..core.playersessionview import build_player_session_view
 from ..core.turnstart import build_turn_start_view
 
 class GameGUIActions:
+    def new_deal(self):
+        from ..core.actionavailability import action_availability
+        from ..app.turnhandoff import TurnHandoffController
+        if getattr(getattr(self, "turn_flow", None), "pending", False):
+            return
+        available = action_availability(self.game, "new_deal")
+        if not available.allowed:
+            messagebox.showwarning("Cannot deal again", available.reason, parent=self.root)
+            return
+        game = self.game
+        before = game.capture_undo_state()
+        if not messagebox.askyesno("New deal", "Collect the cards and apply the initial deal again? Scores, chips, pot and history will be kept.", parent=self.root):
+            return
+        if self.game is not game or game.capture_undo_state() != before:
+            messagebox.showwarning("Game changed", "Reopen New deal for the current game state.", parent=self.root)
+            return
+        def execute():
+            result = self.session.execute("new_deal")
+            if result.success and self.confirm_next_turn:
+                if not hasattr(self, "turn_flow"):
+                    self.turn_flow = TurnHandoffController(self.session, enabled=True, confirm_skip=self.confirm_skip)
+                self.turn_flow.request_reveal(game.players[game.current_player_index].name)
+                self.turn_handoff.show()
+            return result
+        result = self.run_action(execute)
+        if not result.success:
+            messagebox.showwarning("Cannot deal again", result.message, parent=self.root)
+        return result
+
     def start_shared_offer(self):
         result = self.run_action(lambda: self.session.execute("start_shared_offer", **self.draw_source_parameters()))
         if not result.success:
@@ -595,6 +624,8 @@ class GameGUIActions:
 
     def _turn_action_buttons(self):
         buttons = [self.draw_button, self.discard_button, self.play_button, self.next_button]
+        if hasattr(self, "new_deal_button"):
+            buttons.append(self.new_deal_button)
         if hasattr(self, "search_draw_button"):
             buttons.append(self.search_draw_button)
         if hasattr(self, "peek_draw_button"):

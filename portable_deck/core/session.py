@@ -157,10 +157,12 @@ class SessionController:
             except ActionValidationError as error:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile preview ready.")
+        from .newdeal import _new_deal_after_validation
         from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
         from .sharedoffer import start_shared_offer, choose_shared_offer
         handlers = {
+            "new_deal": lambda: _new_deal_after_validation(g),
             "take_searched_card": lambda: _take_after_validation(g, parameters.get("preview_token"), card, context.draw_pile_id),
             "bottom_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id, destination="bottom"),
             "reorder_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id),

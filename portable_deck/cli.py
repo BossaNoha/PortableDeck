@@ -18,7 +18,7 @@ from .core.sharedoffer import shared_offer_view
 from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pile
 
 
-HELP = "Commands: exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
+HELP = "Commands: new-deal, exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, take-pile PLAYER PILE, transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, deal COUNT, shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
 class CLIClient:
@@ -121,7 +121,7 @@ class CLIClient:
             command, args = parts[0].lower(), parts[1:]
             arity = {"recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1, "deal": 1, "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
                      "pending": 0, "approve": 0, "reject": 0, "point": 0, "score": 1, "move-hand": 2, "peek": 1,
-                     "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "exchange": 0, "exchange-accept": 0, "exchange-cancel": 0, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
+                     "bet": 1, "pot": 1, "pay-pot": 2, "take-search": 1, "exchange": 0, "new-deal": 0, "exchange-accept": 0, "exchange-cancel": 0, "help": 0, "quit": 0, "ready": 0, "cancel": 0}
             if command == "exchange-offer":
                 if len(args) < 2:
                     raise ValueError("Use exchange-offer PLAYER CARD [CARD ...].")
@@ -225,7 +225,7 @@ class CLIClient:
                 return True
             parameters = {}
             actions = {"recycle": "recycle_discard", "insert-draw": "insert_draw_deck", "offer": "start_shared_offer", "choose-offer": "choose_shared_offer", "deal": "deal_cards", "discard-pile": "discard_whole_personal_pile", "take-pile": "take_whole_personal_pile", "transfer-pile": "transfer_personal_pile", "draw-many": "draw_cards", "shuffle": "shuffle_draw_deck", "discard-table-many": "discard_table_cards", "take-many": "take_table_cards", "give-many": "give_cards", "discard-many": "discard_cards", "play-many": "play_cards", "skip": "end_turn", "reverse": "reverse_turn_order", "draw": "draw_card", "play": "play_card", "end": "end_turn",
-                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "exchange-offer": "request_card_exchange", "exchange-return": "respond_card_exchange", "exchange-accept": "accept_card_exchange", "exchange-cancel": "cancel_card_exchange", "search-deck": "search_draw_pile", "take-search": "take_searched_card", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
+                       "point": "request_point", "score": "change_score", "move-hand": "move_hand_card", "peek": "peek_draw_pile", "reorder-peek": "reorder_draw_peek", "bottom-peek": "bottom_draw_peek", "bet": "play_chips", "pot": "take_pot", "new-deal": "new_deal", "exchange-offer": "request_card_exchange", "exchange-return": "respond_card_exchange", "exchange-accept": "accept_card_exchange", "exchange-cancel": "cancel_card_exchange", "search-deck": "search_draw_pile", "take-search": "take_searched_card", "pay-pot": "take_partial_pot", "split-pot": "split_pot"}
             if command in {"approve", "reject"}:
                 prompt = build_turn_start_view(self.game).next_confirmation
                 if prompt is None:
@@ -309,7 +309,12 @@ class CLIClient:
                                                 skip_next=parameters.get("skip_next", False))
             else:
                 result = self.session.execute(action, **parameters)
+            handoff = None
+            if action == "new_deal" and result.success and self.turn_flow.enabled:
+                handoff = self.turn_flow.request_reveal(self.game.players[self.game.current_player_index].name)
             self.report_result(action, result)
+            if handoff:
+                self.report_result("new_deal_ready", handoff)
             if action == "search_draw_pile" and result.success:
                 view = result.value
                 self.draw_search_preview = view
@@ -362,6 +367,7 @@ def main(argv=None):
     parser.add_argument("--confirm-skip", action="store_true", help="Require confirm-skip before skipping a player")
     parser.add_argument("--play-multiple-cards", action="store_true", help="Allow play-many for new games")
     parser.add_argument("--discard-multiple-cards", action="store_true", help="Allow discard-many for new games")
+    parser.add_argument("--new-deal", action="store_true", help="Enable a new deal retaining match scores, chips and history")
     parser.add_argument("--card-exchange", action="store_true", help="Enable confirmed two-way card exchanges")
     parser.add_argument("--give-multiple-cards", action="store_true", help="Allow give-many for new games")
     parser.add_argument("--take-multiple-cards", action="store_true", help="Allow take-many for new games")
@@ -490,7 +496,7 @@ def main(argv=None):
                 "allow_discard_whole_personal_pile": args.discard_whole_personal_pile,
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "personal_pile_count": max([2 if args.transfer_personal_piles else 1] + [entry["pile"] + 1 for entry in initial_personal]),
-                "enable_special_actions": args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
+                "enable_special_actions": args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,
                 "allow_search_draw_pile": args.search_draw_pile,
@@ -498,6 +504,7 @@ def main(argv=None):
                 "allow_reorder_draw_peek": args.reorder_draw_peek,
                 "allow_bottom_draw_peek": args.bottom_draw_peek,
                 "allow_deal_cards": args.deal_cards,
+                "allow_new_deal": args.new_deal,
                 "allow_draw_multiple_cards": args.draw_multiple_cards,
                 "allow_shuffle_draw_deck": args.shuffle_draw_deck,
                 "enable_interactions": args.give_multiple_cards or args.card_exchange,

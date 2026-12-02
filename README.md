@@ -1459,3 +1459,37 @@ and their own numbered hand; `exchange-return 2` proposes their second card in
 return. The requester uses `exchange` to review both offers on their turn, then
 `exchange-accept` to settle. Either participant can use `exchange-cancel` to
 reject or cancel. JSON mode emits private contents only in `private_card_exchange`.
+
+
+### New deal within the current match
+
+Enable **Special actions → Allow new deal keeping scores, chips and history**
+(default off). **New deal…** confirms before collecting the current cards and
+reapplying the original starting setup. Scores, team scores, chip balances, the
+pot, turn direction, departed-player status, and history remain in the same
+session. This is separate from restarting the game; the chip-reset-on-restart
+option does not reset chips here.
+
+The embedded main and independent card sets are shuffled and restored, including
+configured starting hands/sources, personal piles, table cards and discard piles.
+The original per-player hand sizes and starter bonus apply. Departed players get
+no new hand. Configured table and personal-pile setup still applies. Additional
+runtime draw-pile metadata is retained as empty piles, as on restart; configured
+piles refill from their original setup. External deck files are not reread.
+
+The starting-player rules apply again. Starter rotation takes precedence and
+skips departed seats; otherwise a chosen departed seat falls through to the next
+active seat, or random selection uses only active players. Pending score/pot
+approvals, shared offers and card exchanges must finish or be cancelled first.
+The entire new deal creates one Undo step and one checkpoint. Undo restores the
+previous cards, turn and round boundary, while history records each completed
+deal. Private card previews and old card selections are invalidated.
+
+With hotseat handoff confirmation enabled, the new hand stays behind the privacy
+curtain until the named starter is ready. This reveal step does not advance the
+turn again. The deal is already committed, so the reveal cannot be cancelled;
+after revealing, Undo can restore the previous deal.
+
+CLI: `--new-deal` enables the option; `new-deal` applies the configured deal.
+With `--confirm-next-turn`, use `ready` to reveal the starter's hand. `undo`
+restores the previous deal. Both clients use the same core action.

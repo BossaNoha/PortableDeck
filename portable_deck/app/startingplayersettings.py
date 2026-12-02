@@ -22,9 +22,9 @@ class StartingPlayerSettings:
                      width=24).pack(anchor="w")
         self.choice = ttk.Combobox(frame, state="readonly", width=24)
         self.choice.bind("<<ComboboxSelected>>", lambda _: self.player_index.set(self.choice.current()))
-        tk.Checkbutton(frame, text="Rotate starter to next seat on restart", variable=self.rotate,
+        tk.Checkbutton(frame, text="Rotate starter on restart / new deal", variable=self.rotate,
                        command=self.update, wraplength=280, justify="left").pack(anchor="w")
-        tk.Label(frame, text="Rotation takes priority over a new random choice on restart. Dealing and seats stay in the same order.",
+        tk.Label(frame, text="Rotation takes priority over a new random choice on restart or new deal. Dealing and seats stay in the same order.",
                  wraplength=280, justify="left").pack(anchor="w", pady=3)
         bonus = tk.Frame(frame)
         bonus.pack(anchor="w", pady=3)

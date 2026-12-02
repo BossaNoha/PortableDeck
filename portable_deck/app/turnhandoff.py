@@ -10,7 +10,18 @@ class TurnHandoffController:
         self.awaiting_skip = False
         self.pending = False
         self.completing = False
+        self.reveal_only = False
         self._advance = None
+
+    def request_reveal(self, player_name):
+        """Hide a committed new deal until its starter is ready; cancellation cannot reveal it."""
+        if self.pending:
+            return ActionResult(False, message="Finish the pending handoff first.", code="handoff_pending")
+        self.pending = True
+        self.reveal_only = True
+        self.awaiting_skip = False
+        self._advance = lambda: ActionResult(True, message="New deal ready.", code="handoff_complete")
+        return ActionResult(True, message=f"Pass to {player_name}; use ready to reveal the new hand.", code="handoff_required")
 
     def request(self, advance, *, next_player=None, skip_next=False):
         if self.pending:
@@ -19,6 +30,7 @@ class TurnHandoffController:
             return advance()
         if not self.enabled and not (skip_next and self.confirm_skip_enabled):
             return advance()
+        self.reveal_only = False
         self._advance = advance
         self._turn_parameters = {"next_player": next_player, "skip_next": skip_next}
         self.pending = True
@@ -57,12 +69,15 @@ class TurnHandoffController:
             result = self._advance()
             if result.success:
                 self.pending = False
+                self.reveal_only = False
                 self._advance = None
             return result
         finally:
             self.completing = False
 
     def cancel(self):
+        if self.pending and self.reveal_only:
+            return ActionResult(False, message="The new deal is already committed. Use ready to reveal the starter's hand.", code="handoff_required")
         if not self.pending or self.completing:
             return ActionResult(False, message="No cancellable turn handoff is pending.", code="handoff_not_pending")
         self.pending = False
