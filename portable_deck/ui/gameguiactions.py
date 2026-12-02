@@ -248,6 +248,31 @@ class GameGUIActions:
             messagebox.showwarning(failure_title, result.message, parent=self.root)
         return result
 
+    def reveal_multiple_cards(self):
+        from tkinter import simpledialog
+        from ..core.actionavailability import ActionContext, action_availability
+        from ..core.revealtotable import reveal_capacity
+        parameters = self.draw_source_parameters()
+        source = parameters.get("draw_pile_id", "main")
+        available = action_availability(self.game, "reveal_many_to_table", ActionContext(draw_pile_id=source))
+        if not available.allowed:
+            messagebox.showwarning("Cannot reveal cards", available.reason, parent=self.root)
+            return
+        snapshot = build_selection_snapshot(self.game)
+        count = simpledialog.askinteger("Reveal multiple cards", "How many top cards to reveal onto the table?",
+            parent=self.root, minvalue=1, maxvalue=reveal_capacity(self.game, source))
+        if count is None:
+            return
+        current = build_selection_snapshot(self.game)
+        if ((snapshot.session, snapshot.owner, snapshot.table_revision)
+                != (current.session, current.owner, current.table_revision)):
+            messagebox.showwarning("Table or turn changed", "Reopen the reveal dialog for the current table and player.", parent=self.root)
+            return
+        result = self.run_action(lambda: self.session.execute("reveal_many_to_table", count=count, **parameters))
+        if not result.success:
+            messagebox.showwarning("Cannot reveal cards", result.message, parent=self.root)
+        return result
+
     def reveal_to_table(self):
         result = self.run_action(lambda: self.session.execute("reveal_to_table", **self.draw_source_parameters()))
         if not result.success:
@@ -717,6 +742,8 @@ class GameGUIActions:
             buttons.append(self.take_pile_cards_button)
         if hasattr(self, "transfer_pile_cards_button"):
             buttons.append(self.transfer_pile_cards_button)
+        if hasattr(self, "reveal_many_button"):
+            buttons.append(self.reveal_many_button)
         if hasattr(self, "reveal_to_table_button"):
             buttons.append(self.reveal_to_table_button)
         if hasattr(self, "new_deal_button"):

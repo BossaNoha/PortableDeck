@@ -43,6 +43,7 @@ DEFAULT_SETTINGS = {
     "allow_draw_multiple_cards": False,
     "allow_draw_to_hand_size": False,
     "allow_reveal_to_table": False,
+    "allow_reveal_multiple_cards": False,
     "allow_deal_to_hand_size": False,
     "allow_individual_deal_targets": False,
     "allow_deal_cards": False,

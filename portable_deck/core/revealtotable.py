@@ -1,4 +1,6 @@
 """Public top-card placement without passing through a private hand."""
+import copy
+
 from .actionerrors import ActionValidationError
 from .actionavailability import ActionContext, action_availability
 from .drawpiles import resolve_draw_pile
@@ -22,6 +24,10 @@ def reveal_to_table(game, draw_pile_id="main", position=None):
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
     position = reveal_table_position(game, position)
+    return _place_top_card(game, draw_pile_id, position)
+
+
+def _place_top_card(game, draw_pile_id, position):
     pile = resolve_draw_pile(game, draw_pile_id)
     card = (game.deck if draw_pile_id == "main" else pile).draw_card()
     if card is None:
@@ -30,3 +36,40 @@ def reveal_to_table(game, draw_pile_id="main", position=None):
     game.table_cards.append(dict(player=player, card=card, face_up=True, position=position))
     game.log_action(player, "reveal_to_table", card, draw_pile_id=draw_pile_id, position=position)
     return card
+
+
+def _position_planner(game):
+    planner = copy.copy(game)
+    planner.table_cards = copy.deepcopy(game.table_cards)
+    return planner
+
+
+def reveal_capacity(game, draw_pile_id="main"):
+    """Count default placements without drawing or changing the real table."""
+    planner = _position_planner(game)
+    count = 0
+    for _ in resolve_draw_pile(game, draw_pile_id).cards:
+        try:
+            position = reveal_table_position(planner)
+        except ActionValidationError:
+            break
+        planner.table_cards.append({"position": position})
+        count += 1
+    return count
+
+
+def reveal_many_to_table(game, count, draw_pile_id="main"):
+    available = action_availability(game, "reveal_many_to_table", ActionContext(draw_pile_id=draw_pile_id))
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    if type(count) is not int or count < 1:
+        raise ActionValidationError("invalid_count", "Choose a positive whole number of cards to reveal.")
+    if count > len(resolve_draw_pile(game, draw_pile_id).cards):
+        raise ActionValidationError("insufficient_cards", "The selected source has too few cards for the entire reveal.")
+    planner = _position_planner(game)
+    positions = []
+    for _ in range(count):
+        position = reveal_table_position(planner)
+        planner.table_cards.append({"position": position})
+        positions.append(position)
+    return tuple(_place_top_card(game, draw_pile_id, position) for position in positions)

@@ -92,6 +92,7 @@
   "allow_draw_multiple_cards": false,
   "allow_draw_to_hand_size": false,
   "allow_reveal_to_table": false,
+  "allow_reveal_multiple_cards": false,
   "allow_deal_to_hand_size": false,
   "allow_individual_deal_targets": false,
   "allow_deal_cards": false,

@@ -2073,3 +2073,27 @@ and new deals retain it, and older saves default to disabled.
 CLI: enable **--reveal-to-table**, choose **source ID** if needed, then use
 **reveal-table**. The resulting face-up card is visible in the table view and
 public event history.
+
+
+Reveal multiple top cards onto the table
+----------------------------------------
+Under **Game Settings → Special actions**, enable **Allow revealing multiple top
+cards onto the table**, together with single-card revealing and special actions.
+The new option is disabled by default; single-card reveal remains available.
+
+Use **Reveal multiple cards…**, also in the contextual **Special actions** menu,
+to choose a positive card count. The core first checks that the selected source
+contains the whole batch and plans all default table positions using the current
+layout and limits. If any card would lack a destination, nothing is removed or
+revealed. No automatic recycling or source switching occurs.
+
+Cards then move directly to the table face up, in top-first order. The entire
+batch is one Undo step and one checkpoint, with public reveal events for each
+card. Individual hands, draw counters and play counters stay unchanged, just as
+for single-card revealing. Pending confirmations and source access still apply.
+
+The GUI bounds the count by source and table capacity and asks for a fresh dialog
+if the table, session or turn owner changes while it is open. Saves and presets
+retain the permission; restart and new deals retain it, and older saves default
+to disabled. CLI: **--reveal-multiple-cards** also enables public revealing; use
+**reveal-many COUNT**, optionally after **source ID**.

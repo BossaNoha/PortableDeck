@@ -217,6 +217,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("allow_individual_deal_targets", "Individual targets when filling active hands"))
     if g.allow_deal_to_hand_size:
         special.append(RuleEntry("deal_to_hand_size", "Deal active hands up to a chosen size"))
+    if g.allow_reveal_to_table and g.allow_reveal_multiple_cards:
+        special.append(RuleEntry("reveal_many_to_table", "Reveal multiple top draw cards onto the table"))
     if g.allow_reveal_to_table:
         special.append(RuleEntry("reveal_to_table", "Reveal top draw card onto the table"))
     if g.allow_draw_to_hand_size:

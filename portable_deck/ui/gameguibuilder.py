@@ -333,6 +333,9 @@ class GameGUIBuilder:
             if self.game.allow_reveal_to_table:
                 self.reveal_to_table_button = tk.Button(self.card_actions_frame, text="Reveal top card to table", command=self.reveal_to_table)
                 self.reveal_to_table_button.pack(side="left", padx=5)
+            if self.game.allow_reveal_to_table and self.game.allow_reveal_multiple_cards:
+                self.reveal_many_button = tk.Button(self.card_actions_frame, text="Reveal multiple cards…", command=self.reveal_multiple_cards)
+                self.reveal_many_button.pack(side="left", padx=5)
             if self.game.allow_new_deal:
                 self.new_deal_button = tk.Button(self.card_actions_frame, text="New deal…", command=self.new_deal)
                 self.new_deal_button.pack(side="left", padx=5)
