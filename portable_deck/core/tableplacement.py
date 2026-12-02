@@ -63,9 +63,12 @@ class TablePlacementActions:
             position = list(self.default_table_position())
         else:
             position = list(self.default_table_position())
+        from .turnplaylimit import require_turn_plays
+        require_turn_plays(self)
         player = self.players[self.current_player_index]
         card = player.play_card(index)
         if card:
+            self.cards_played_this_turn += 1
             entry = {"player": player.name, "card": card, "face_up": bool(face_up)}
             entry["position"] = position
             self.table_cards.append(entry)

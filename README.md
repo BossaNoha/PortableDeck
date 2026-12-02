@@ -1822,3 +1822,29 @@ form one Undo step and one checkpoint. Public history contains draw events
 without private card names. Presets, saves, restart and new deals retain the
 setting. CLI: enable **--draw-to-hand-size**, then use **draw-to SIZE**; choose
 a named source first with **source ID** when needed.
+
+
+Optional per-turn play limit
+----------------------------
+Enable **Game Settings → Turn order → Limit cards played per turn** and set
+**Maximum plays**. The rule is disabled by default; zero blocks playing cards.
+CLI: **--turn-play-limit COUNT**.
+
+The shared budget counts cards played from the current hand onto the table,
+including positioned and face-down play, swaps with table cards, and cards
+played into accessible personal piles. When the table, discard and interactions
+are all disabled, playing back into a draw pile also consumes one play.
+A multi-card play consumes one play per card and is refused in full before
+placing the first card if it would exceed the remaining budget.
+
+Discarding, giving/exchanging cards with players, drawing, taking cards,
+rearranging existing table cards and special placement into a draw/discard pile
+are separate actions and do not consume this budget. Taking a card back does
+not refund a play. Normal selection, placement and access rules still apply.
+
+The status shows plays used and remaining; play controls and drag-and-drop
+respect the same core checks in GUI and CLI. A new turn (including manual
+handoff or skip), restart or new deal resets the count; reversing direction
+does not. Failed actions and rejected turn endings preserve it. Undo and saved
+sessions restore it, while presets retain the limit setting. Older saves default
+to the rule disabled and zero recorded plays in the current turn.

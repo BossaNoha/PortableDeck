@@ -42,9 +42,12 @@ class GameTableActions(TablePlacementActions):
         ):
             return None
         player = self.players[self.current_player_index]
+        from .turnplaylimit import require_turn_plays
+        require_turn_plays(self)
         replacement = player.play_card(hand_index)
         if replacement is None:
             return None
+        self.cards_played_this_turn += 1
         table_entry = self.table_cards[table_index]
         returned_card = table_entry["card"]
         table_entry["card"] = replacement

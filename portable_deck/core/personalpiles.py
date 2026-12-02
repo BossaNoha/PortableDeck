@@ -127,9 +127,12 @@ class PersonalPileActions:
     def play_to_personal_pile(self, hand_index, owner, pile):
         if not self.can_access_personal_pile(owner, pile):
             return None
+        from .turnplaylimit import require_turn_plays
+        require_turn_plays(self)
         card = self.players[self.current_player_index].play_card(hand_index)
         if card is None:
             return None
+        self.cards_played_this_turn += 1
         cards = self.personal_piles[owner][pile]
         rule = self.personal_pile_settings[owner][pile]
         if rule["ordered"] and rule["order_by"] == "time" and rule["new_card"] == "bottom":

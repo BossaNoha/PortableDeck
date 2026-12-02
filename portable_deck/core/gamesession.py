@@ -76,6 +76,8 @@ def export_session(game):
         "end_turn_hand_limit": game.end_turn_hand_limit,
         "enable_turn_draw_limit": game.enable_turn_draw_limit,
         "turn_draw_limit": game.turn_draw_limit,
+        "enable_turn_play_limit": game.enable_turn_play_limit,
+        "turn_play_limit": game.turn_play_limit,
         "enable_turn_draw_minimum": game.enable_turn_draw_minimum,
         "turn_draw_minimum": game.turn_draw_minimum,
         "enable_individual_draw_minimums": game.enable_individual_draw_minimums,
@@ -133,6 +135,7 @@ def export_session(game):
         "history": game.history,
         "game_log": game.game_log,
         "cards_drawn_this_turn": game.cards_drawn_this_turn,
+        "cards_played_this_turn": game.cards_played_this_turn,
         "discard_draws_this_turn": game.discard_draws_this_turn,
         "cards_per_player": game.cards_per_player,
         "score_enabled": game.score_enabled,
@@ -169,6 +172,13 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    from .turnplaylimit import validate_turn_play_limit
+    game.enable_turn_play_limit = state.get("enable_turn_play_limit", False)
+    game.turn_play_limit = state.get("turn_play_limit", 1)
+    validate_turn_play_limit(game.enable_turn_play_limit, game.turn_play_limit)
+    game.cards_played_this_turn = state.get("cards_played_this_turn", 0)
+    if type(game.cards_played_this_turn) is not int or game.cards_played_this_turn < 0:
+        raise ValueError("Saved cards_played_this_turn must be a nonnegative whole number")
     from .turndrawlimit import validate_turn_draw_limit
     game.enable_turn_draw_limit = state.get("enable_turn_draw_limit", False)
     game.turn_draw_limit = state.get("turn_draw_limit", 1)

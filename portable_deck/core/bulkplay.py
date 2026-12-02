@@ -11,6 +11,8 @@ def play_cards(game, indices):
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
     indices = batch_hand_indices(game, indices)
+    from .turnplaylimit import require_turn_plays
+    require_turn_plays(game, len(indices))
     # Position queries only need a private table list. Plan every destination
     # before touching the real hand, table, log or revealed-card indices.
     planner = copy.copy(game)

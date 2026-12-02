@@ -32,6 +32,10 @@ class StatusPanel(tk.LabelFrame):
         if status.turn_draw_limit is not None or status.turn_draw_minimum is not None:
             self.draw_limit_label.pack(anchor="w")
 
+        self.play_limit_label = tk.Label(self, text="", wraplength=620, justify="left")
+        if status.turn_play_limit is not None:
+            self.play_limit_label.pack(anchor="w")
+
         self.chip_rules_label = None
         self.chip_pot_label = None
         if status.minimum_bet is not None:
@@ -83,6 +87,12 @@ class StatusPanel(tk.LabelFrame):
                 else:
                     message += f"; minimum {status.turn_draw_minimum} ({status.turn_draw_missing} still required to end turn)"
             self.draw_limit_label.config(text=message)
+        if status.turn_play_limit is None:
+            self.play_limit_label.pack_forget()
+        else:
+            if not self.play_limit_label.winfo_manager():
+                self.play_limit_label.pack(anchor="w")
+            self.play_limit_label.config(text=f"Cards played this turn: {status.cards_played_this_turn} / {status.turn_play_limit} ({status.turn_play_remaining} left)")
         for player in status.players:
             count = player.card_count
             display = f"{count} card{'s' if count != 1 else ''}" if count < 8 else "many"

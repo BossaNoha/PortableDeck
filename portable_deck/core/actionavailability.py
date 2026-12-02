@@ -133,8 +133,14 @@ def _evaluate_availability(g, action, context):
             return ActionAvailability(False, "Complete pending confirmations first.", "confirmation_required")
         if not g.players[g.current_player_index].hand:
             return ActionAvailability(False, "You have no cards to offer.", "empty_hand")
-    from .drawpiles import uses_draw_source, resolve_draw_pile
     from .actionerrors import ActionValidationError
+    from .turnplaylimit import PLAY_ACTIONS, require_turn_plays
+    if action in PLAY_ACTIONS:
+        try:
+            require_turn_plays(g)
+        except ActionValidationError as error:
+            return ActionAvailability(False, str(error), error.code)
+    from .drawpiles import uses_draw_source, resolve_draw_pile
     draw_pile = g.deck.draw_pile
     if uses_draw_source(g, action):
         try:

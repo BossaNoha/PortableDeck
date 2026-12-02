@@ -143,6 +143,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         enable_individual_draw_minimums=False,
         individual_draw_minimums=None,
         allow_draw_to_hand_size=False,
+        enable_turn_play_limit=False,
+        turn_play_limit=1,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -170,6 +172,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         validate_turn_draw_limit(enable_turn_draw_limit, turn_draw_limit)
         self.enable_turn_draw_limit = enable_turn_draw_limit
         self.turn_draw_limit = turn_draw_limit
+        from .turnplaylimit import validate_turn_play_limit
+        validate_turn_play_limit(enable_turn_play_limit, turn_play_limit)
+        self.enable_turn_play_limit = enable_turn_play_limit
+        self.turn_play_limit = turn_play_limit
         self.enable_turn_draw_minimum = enable_turn_draw_minimum
         self.turn_draw_minimum = turn_draw_minimum
         from .turndrawminimum import validate_empty_draw_waiver
@@ -312,6 +318,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.undo_stack = []
         self.cards_drawn_this_turn = 0
         self.discard_draws_this_turn = 0
+        self.cards_played_this_turn = 0
         self.cards_per_player = 0
         self.score_enabled = score_enabled
         if type(allow_custom_score_changes) is not bool:
@@ -547,10 +554,13 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             return None
         from .drawpiles import resolve_draw_pile
         pile = resolve_draw_pile(self, draw_pile_id)
+        from .turnplaylimit import require_turn_plays
+        require_turn_plays(self)
         player = self.players[self.current_player_index]
         card = player.play_card(index)
         if card is None:
             return None
+        self.cards_played_this_turn += 1
         pile.cards.append(card)
         (self.deck if draw_pile_id == "main" else pile).shuffle()
         self.log_action(player.name, "play_back_to_draw_pile", card, draw_pile_id=draw_pile_id)
@@ -596,6 +606,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if error:
             raise error
         self.log_draws_for_turn()
+        self.cards_played_this_turn = 0
         active = self.active_player_indices()
         if not active:
             self.log_action("", "all_players_left")

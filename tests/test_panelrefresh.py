@@ -89,11 +89,14 @@ class PanelRefreshTests(unittest.TestCase):
         g.enable_turn_draw_limit = True
         g.turn_draw_limit = 3
         g.cards_drawn_this_turn = 1
+        g.enable_turn_play_limit = True
+        g.turn_play_limit = 2
+        g.cards_played_this_turn = 1
         g.players[0].hand = ["A", "B", "C"]
         status = build_player_session_view(g, 0).status
         panel = SimpleNamespace(player_labels=[Mock(), Mock()], deck_label=Mock(),
                                 discard_label=Mock(), table_label=Mock(), chip_pot_label=None,
-                                turn_direction_label=Mock(), hand_limit_label=Mock(), draw_limit_label=Mock())
+                                turn_direction_label=Mock(), hand_limit_label=Mock(), draw_limit_label=Mock(), play_limit_label=Mock())
         with patch("portable_deck.ui.statuspanel.build_session_status", side_effect=AssertionError("unexpected query")):
             StatusPanel.update_status(panel, status)
         panel.table_label.config.assert_called_once_with(text="Cards on Table: 0")
@@ -101,6 +104,7 @@ class PanelRefreshTests(unittest.TestCase):
         panel.hand_limit_label.config.assert_called_once_with(
             text="End-turn hand limit: 2 — reduce your hand by 1 to end the turn")
         panel.draw_limit_label.config.assert_called_once_with(text="Draws this turn: 1 / 3 (2 left)")
+        panel.play_limit_label.config.assert_called_once_with(text="Cards played this turn: 1 / 2 (1 left)")
 
     def test_pile_renderer_uses_supplied_snapshot_without_game_access(self):
         g = self.game()

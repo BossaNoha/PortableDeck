@@ -385,6 +385,8 @@ def main(argv=None):
     parser.add_argument("--confirm-next-turn", action="store_true", help="Require ready after end before advancing the turn")
     parser.add_argument("--waive-draw-minimum-when-empty", action="store_true",
                         help="Waive the draw minimum if no reachable draw or recyclable cards remain")
+    parser.add_argument("--turn-play-limit", type=int, default=None, metavar="COUNT",
+                        help="Limit cards played from hand per turn")
     parser.add_argument("--turn-draw-minimum", type=int, default=None, metavar="COUNT",
                         help="Require this many draws before ending a turn")
     parser.add_argument("--player-draw-minimum", nargs=2, action="append", default=[], metavar=("PLAYER", "COUNT"),
@@ -563,6 +565,8 @@ def main(argv=None):
                 "enable_individual_draw_minimums": bool(args.player_draw_minimum),
                 "individual_draw_minimums": individual_draw_minimums,
                 "turn_draw_minimum": args.turn_draw_minimum if args.turn_draw_minimum is not None else 1,
+                "enable_turn_play_limit": args.turn_play_limit is not None,
+                "turn_play_limit": args.turn_play_limit if args.turn_play_limit is not None else 1,
                 "enable_turn_draw_limit": args.turn_draw_limit is not None or bool(args.player_draw_limit),
                 "enable_individual_draw_limits": bool(args.player_draw_limit),
                 "individual_draw_limits": individual_draw_limits,
