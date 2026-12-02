@@ -2097,3 +2097,30 @@ if the table, session or turn owner changes while it is open. Saves and presets
 retain the permission; restart and new deals retain it, and older saves default
 to disabled. CLI: **--reveal-multiple-cards** also enables public revealing; use
 **reveal-many COUNT**, optionally after **source ID**.
+
+
+Place top draw cards face down on the table
+------------------------------------------
+Enable **Game Settings → Special actions → Allow placing top draw cards face down
+on the table**, with special actions and the table enabled. This permission is
+disabled by default and independent of public reveals or face-down play from a
+hand. Use **Place draw cards face down…**, also in the contextual **Special actions**
+menu, to choose a positive number of cards from the selected accessible source.
+
+The core plans every default table position and checks the entire source batch
+before removing any cards. Layout and table limits apply; insufficient cards or
+space refuse the whole action. No automatic recycling or source switching occurs.
+Cards move directly to the table in top-first order without entering a hand.
+They do not consume or fulfill individual draw/play limits or close drawing.
+
+Card identities are hidden from every player, including the acting player. The
+action result contains only the placed count; public events and logs record the
+source and positions without card names. Existing authorized table-flipping
+rules can reveal a card later. A placement batch is one Undo step and one
+checkpoint. Saves retain the actual hidden cards and orientation for restoration,
+while player views and CLI output continue to hide them. Presets, restart and new
+deals retain the permission; older saves default to disabled.
+
+CLI: **--place-draw-face-down**, then **place-hidden COUNT**, optionally after
+**source ID**. The GUI count prompt is bounded by the source and table capacity
+and rechecks the table/session/turn before submitting.

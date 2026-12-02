@@ -27,15 +27,18 @@ def reveal_to_table(game, draw_pile_id="main", position=None):
     return _place_top_card(game, draw_pile_id, position)
 
 
-def _place_top_card(game, draw_pile_id, position):
+def _place_top_card(game, draw_pile_id, position, face_up=True):
     pile = resolve_draw_pile(game, draw_pile_id)
     card = (game.deck if draw_pile_id == "main" else pile).draw_card()
     if card is None:
         raise ActionValidationError("empty_deck", "The selected draw pile is empty.")
     player = game.players[game.current_player_index].name
-    game.table_cards.append(dict(player=player, card=card, face_up=True, position=position))
-    game.log_action(player, "reveal_to_table", card, draw_pile_id=draw_pile_id, position=position)
-    return card
+    game.table_cards.append(dict(player=player, card=card, face_up=face_up, position=position))
+    if face_up:
+        game.log_action(player, "reveal_to_table", card, draw_pile_id=draw_pile_id, position=position)
+        return card
+    game.log_action(player, "place_draw_face_down", draw_pile_id=draw_pile_id, position=position, face_up=False)
+    return None
 
 
 def _position_planner(game):
@@ -62,14 +65,29 @@ def reveal_many_to_table(game, count, draw_pile_id="main"):
     available = action_availability(game, "reveal_many_to_table", ActionContext(draw_pile_id=draw_pile_id))
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
+    positions = _plan_positions(game, count, draw_pile_id)
+    return tuple(_place_top_card(game, draw_pile_id, position) for position in positions)
+
+
+def _plan_positions(game, count, draw_pile_id):
     if type(count) is not int or count < 1:
-        raise ActionValidationError("invalid_count", "Choose a positive whole number of cards to reveal.")
+        raise ActionValidationError("invalid_count", "Choose a positive whole number of cards to place.")
     if count > len(resolve_draw_pile(game, draw_pile_id).cards):
-        raise ActionValidationError("insufficient_cards", "The selected source has too few cards for the entire reveal.")
+        raise ActionValidationError("insufficient_cards", "The selected source has too few cards for the entire placement.")
     planner = _position_planner(game)
     positions = []
     for _ in range(count):
         position = reveal_table_position(planner)
         planner.table_cards.append({"position": position})
         positions.append(position)
-    return tuple(_place_top_card(game, draw_pile_id, position) for position in positions)
+    return positions
+
+
+def place_draw_face_down(game, count=1, draw_pile_id="main"):
+    available = action_availability(game, "place_draw_face_down", ActionContext(draw_pile_id=draw_pile_id))
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    positions = _plan_positions(game, count, draw_pile_id)
+    for position in positions:
+        _place_top_card(game, draw_pile_id, position, face_up=False)
+    return len(positions)

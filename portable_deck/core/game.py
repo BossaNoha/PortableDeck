@@ -155,6 +155,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_individual_deal_counts=False,
         allow_reveal_to_table=False,
         allow_reveal_multiple_cards=False,
+        allow_place_draw_face_down=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -419,6 +420,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_reveal_multiple_cards) is not bool:
             raise ValueError("allow_reveal_multiple_cards must be true or false")
         self.allow_reveal_multiple_cards = allow_reveal_multiple_cards
+        if type(allow_place_draw_face_down) is not bool:
+            raise ValueError("allow_place_draw_face_down must be true or false")
+        self.allow_place_draw_face_down = allow_place_draw_face_down
         self.initialize_leaving(enable_player_leaving, leave_conditions, enable_player_return)
         self.initialize_score_limits(enable_target_score, target_score, enable_score_warning, score_warning)
         self.configuration_info = {"name": "Unknown", "modified": None}

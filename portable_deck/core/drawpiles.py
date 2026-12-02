@@ -4,7 +4,7 @@ from .drawpile import DrawPile
 from .actionerrors import ActionValidationError
 
 
-DRAW_SOURCE_ACTIONS = frozenset({"reveal_many_to_table", "reveal_to_table", "draw_card", "draw_cards", "draw_to_hand_size", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "shuffle_draw_deck", "deal_cards", "deal_to_hand_size", "start_shared_offer", "insert_draw_deck", "recycle_discard"})
+DRAW_SOURCE_ACTIONS = frozenset({"place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "draw_card", "draw_cards", "draw_to_hand_size", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "shuffle_draw_deck", "deal_cards", "deal_to_hand_size", "start_shared_offer", "insert_draw_deck", "recycle_discard"})
 
 
 def uses_draw_source(game, action):

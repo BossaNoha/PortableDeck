@@ -4,6 +4,7 @@ from ..core.actionavailability import ActionContext, action_availability
 BUTTON_ACTIONS = {'draw_button': 'draw_card',
  'reveal_to_table_button': 'reveal_to_table',
  'reveal_many_button': 'reveal_many_to_table',
+ 'place_draw_face_down_button': 'place_draw_face_down',
  'new_deal_button': 'new_deal',
  'shared_offer_button': 'start_shared_offer',
  'search_draw_button': 'search_draw_pile',
