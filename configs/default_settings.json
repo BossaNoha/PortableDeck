@@ -77,6 +77,7 @@
   "allow_transfer_personal_piles": false,
   "allow_transfer_personal_cards": false,
   "allow_take_whole_personal_pile": false,
+  "allow_take_personal_cards": false,
   "allow_discard_whole_personal_pile": false,
   "enable_table": true,
   "enable_discard_pile": true,

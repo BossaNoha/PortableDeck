@@ -111,6 +111,31 @@ first pile to player 2's first pile, subject to access. Player/pile numbers star
 at 1. CLI card numbers follow the stored pile order, **bottom first, top last**,
 as shown in the JSON pile view. Input order does not reorder the selected group.
 
+Enable **Game Settings → Personal piles → Allow taking selected personal-pile
+cards into hand** for **Take selected pile cards…** (in the contextual **Table**
+menu). This option is off by default and independent of whole-pile taking and
+transfers between piles. It also works when only one pile is accessible.
+
+Choose a nonempty accessible source, then one or more cards, including
+nonadjacent selections or all cards. The GUI shows the top card first. The cards
+are appended to the current player's hand in their original pile order, while
+the remaining source keeps its order. Existing hand order and reveal markings
+are retained; new cards are not marked as revealed. Configured hand-visibility
+rules continue to apply. Access to a departed player's pile is still governed
+by the existing access rules.
+
+The full take has one Undo step and one checkpoint, with only source/count
+metadata in public logs. Cancelling leaves the game unchanged. Changed source
+contents, revoked access, or a different current turn reject the old selection.
+Presets, save/load and restart retain the setting; saved Undo restores both the
+hand and source pile. Taking cards also cancels a pending exchange if it changes
+a hand that already committed cards, as other hand changes do.
+
+CLI: enable `--take-personal-cards`, then use `take-pile-cards 1 1 1 3` to take
+cards 1 and 3 from player 1's first pile into the current player's hand. Card
+numbers are **bottom first, top last**, as in the stored/JSON pile order. The
+order of command arguments does not reorder the selected cards.
+
 Enable **Game Settings → Special actions → Enable special actions** and
 **Allow drawing multiple cards at once** for **Draw multiple cards…**, also
 available in the contextual **Special actions** menu. Enter a positive whole

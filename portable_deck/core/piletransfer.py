@@ -50,17 +50,57 @@ class TransferSourceView:
     cards: tuple[str, ...]
 
 
-def transfer_source_view(game, owner, pile_index):
+def transfer_source_view(game, owner, pile_index, action="transfer_personal_cards"):
     from .actionavailability import action_availability
-    available = action_availability(game, "transfer_personal_cards")
+    if action not in {"transfer_personal_cards", "take_personal_cards"}:
+        raise ValueError("Choose a supported personal-card action.")
+    available = action_availability(game, action)
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
+    return TransferSourceView(owner, pile_index, tuple(_accessible_source(game, owner, pile_index)))
+
+
+def _accessible_source(game, owner, pile_index):
     if (type(owner) is not int or type(pile_index) is not int
             or not 0 <= owner < len(game.players) or not 0 <= pile_index < len(game.personal_piles[owner])):
         raise ActionValidationError("invalid_pile", "Choose a valid source pile.")
     if not game.can_access_personal_pile(owner, pile_index):
         raise ActionValidationError("access_denied", "You need access to the source pile.")
-    return TransferSourceView(owner, pile_index, tuple(game.personal_piles[owner][pile_index]))
+    return game.personal_piles[owner][pile_index]
+
+
+def _selected_source_indices(source, indices, expected_source):
+    if expected_source is not None and (not isinstance(expected_source, (list, tuple))
+                                        or tuple(source) != tuple(expected_source)):
+        raise ActionValidationError("stale_pile", "The source pile changed. Reopen the card selector.")
+    if (not isinstance(indices, (list, tuple)) or not indices
+            or any(type(index) is not int or not 0 <= index < len(source) for index in indices)
+            or len(set(indices)) != len(indices)):
+        raise ActionValidationError("invalid_selection", "Choose at least one distinct available source card.")
+    return sorted(indices)
+
+
+def take_personal_cards(game, owner, pile_index, indices, expected_source=None):
+    from .actionavailability import action_availability
+    available = action_availability(game, "take_personal_cards")
+    if not available.allowed:
+        raise ActionValidationError(available.code, available.reason)
+    return _take_after_validation(game, owner, pile_index, indices, expected_source)
+
+
+def _take_after_validation(game, owner, pile_index, indices, expected_source=None):
+    source = _accessible_source(game, owner, pile_index)
+    if not source:
+        raise ActionValidationError("empty_pile", "The source pile is empty.")
+    indices = _selected_source_indices(source, indices, expected_source)
+    cards = [source[index] for index in indices]
+    for index in reversed(indices):
+        del source[index]
+    player = game.players[game.current_player_index]
+    player.hand.extend(cards)
+    game.log_action(player.name, "take_personal_cards", count=len(cards),
+                    source=game.players[owner].name, source_pile=pile_index + 1)
+    return len(cards)
 
 
 def _transfer_after_validation(game, source_owner, source_pile, target_owner, target_pile,
@@ -79,15 +119,8 @@ def _transfer_after_validation(game, source_owner, source_pile, target_owner, ta
     target = game.personal_piles[target_owner][target_pile]
     if not source:
         raise ActionValidationError("empty_pile", "The source pile is empty.")
-    if expected_source is not None and (not isinstance(expected_source, (list, tuple))
-                                        or tuple(source) != tuple(expected_source)):
-        raise ActionValidationError("stale_pile", "The source pile changed. Reopen the card selector.")
     if selected:
-        if (not isinstance(indices, (list, tuple)) or not indices
-                or any(type(index) is not int or not 0 <= index < len(source) for index in indices)
-                or len(set(indices)) != len(indices)):
-            raise ActionValidationError("invalid_selection", "Choose at least one distinct available source card.")
-        indices = sorted(indices)
+        indices = _selected_source_indices(source, indices, expected_source)
     else:
         indices = list(range(len(source)))
     moved = [source[index] for index in indices]

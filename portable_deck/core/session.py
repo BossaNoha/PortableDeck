@@ -157,7 +157,7 @@ class SessionController:
             except ActionValidationError as error:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile preview ready.")
-        from .piletransfer import _transfer_after_validation
+        from .piletransfer import _transfer_after_validation, _take_after_validation as _take_pile_after_validation
         from .newdeal import _new_deal_after_validation
         from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
@@ -171,6 +171,8 @@ class SessionController:
             "choose_shared_offer": lambda: choose_shared_offer(g, card),
             "deal_cards": lambda: g.deal_cards(parameters.get("count"), context.draw_pile_id),
             "discard_whole_personal_pile": lambda: g.discard_whole_personal_pile(parameters.get("owner"), parameters.get("pile_index"), parameters.get("discard_pile_index", 0), parameters.get("personal", False)),
+            "take_personal_cards": lambda: _take_pile_after_validation(g, parameters.get("owner"), parameters.get("pile_index"),
+                parameters.get("card_indices"), parameters.get("expected_source")),
             "take_whole_personal_pile": lambda: g.take_whole_personal_pile(parameters.get("owner"), parameters.get("pile_index")),
             "transfer_personal_cards": lambda: _transfer_after_validation(g, parameters.get("source_owner"), parameters.get("source_pile"),
                 parameters.get("target_owner"), parameters.get("target_pile"), parameters.get("card_indices"),
