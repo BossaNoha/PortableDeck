@@ -5,7 +5,7 @@ from tkinter import filedialog, messagebox
 
 from .settings import BASE_DIR, resolve_deck_path
 from .gamesettings import GameSettingsPanel
-from .basicsettings import BasicSettingsPanel
+from .configurationinfo import BASIC_SETTINGS
 from .deckbuilder import DeckBuilder
 from .decklibrary import DeckLibrary
 from .deckpreview import show_deck_preview
@@ -165,16 +165,12 @@ class SettingsWindow:
         custom_names_var.trace_add("write", refresh_name_inputs)
         refresh_name_inputs()
 
-        basic_settings = BasicSettingsPanel(
-            frame, self.settings, lambda: self._fit_window_to_frame(frame)
-        )
-        if not self.session:
-            basic_settings.section.grid_remove()
+        color_categories_var = tk.BooleanVar(value=self.settings.get("color_game_settings_categories", False))
         game_settings = GameSettingsPanel(
             frame, self.root, self.settings,
             lambda: self._fit_window_to_frame(frame),
             players_var=players_var, player_name=player_name, custom_names_var=custom_names_var,
-            color_categories_var=basic_settings.color_categories_var,
+            color_categories_var=color_categories_var,
             starting_hand_var=cards_var,
         )
 
@@ -196,7 +192,7 @@ class SettingsWindow:
 
         def submit():
             self.save_form(players_var, cards_var, deck_var, custom_names_var, name_vars,
-                           game_settings, basic_settings, rules_text)
+                           game_settings, rules_text)
 
         tk.Button(buttons, text="Apply" if self.session else "Save preset…",
                   command=submit).pack(side="left", padx=5)
@@ -238,6 +234,7 @@ class SettingsWindow:
             return
         if rules_text is not None:
             self.rules = rules_text.get("1.0", "end-1c")
+        defaults.update({key: self.settings[key] for key in BASIC_SETTINGS if key in self.settings})
         self.settings = self.session.game_settings(defaults) if self.session else defaults
         self.show_settings()
 
@@ -312,13 +309,12 @@ class SettingsWindow:
 
     def save_form(
         self, players_var, cards_var, deck_var, custom_names_var, name_vars,
-        game_settings_panel, basic_settings_panel, rules_text=None,
+        game_settings_panel, rules_text=None,
     ):
         try:
             num_players = int(players_var.get())
             cards_per_player = int(cards_var.get())
             game_settings_values = game_settings_panel.values()
-            basic_settings_values = basic_settings_panel.values()
             deck_path = deck_var.get().strip()
             player_names = [var.get().strip() for var in name_vars] if custom_names_var.get() else []
         except ValueError as error:
@@ -336,7 +332,7 @@ class SettingsWindow:
             "use_custom_player_names": custom_names_var.get(),
             "player_names": player_names,
             **game_settings_values,
-            **basic_settings_values,
+            **{key: self.settings[key] for key in BASIC_SETTINGS if key in self.settings},
         }
         if self.session:
             selected_settings = self.session.game_settings(selected_settings)

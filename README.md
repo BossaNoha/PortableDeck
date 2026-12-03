@@ -18,7 +18,10 @@ On Windows, `py main.py` can be used if the Python launcher is installed.
 
 **New session** sets the session name and player count. Leave a player name blank
 to generate one. **Manage session** changes the roster or session name. A session
-keeps its own game settings and resume point under `saves/sessions/`.
+keeps its game settings, Basic Settings and resume point under `saves/sessions/`.
+
+**Game settings** configures the deck, setup and game rules. **Basic settings**
+controls session preferences such as autosave, Undo and hotseat confirmations.
 
 **Start new game** uses the session's current settings. **Resume game** opens its
 most recently started, loaded or restarted game at the latest checkpoint.
@@ -738,14 +741,15 @@ import, or export one.
 ## Basic Settings
 
 **Autosave** enables automatic checkpoints after game actions and when leaving a
-session. **Autosaves to keep** (1–1000, default 5) includes the latest checkpoint
-used by Resume. Earlier versions are available through **Autosaves** in the main
-menu. Unchanged checkpoints do not create another version. Disabling Autosave
-stops new automatic saves and keeps existing saves available.
+game. **Autosaves to keep** (1–1000, default 5) includes the latest checkpoint
+used by **Resume game**. Earlier versions are available under **Load game → Autosaves**
+in the selected game library. Unchanged checkpoints do not create another version.
+Disabling Autosave stops ongoing checkpoints while keeping existing saves available.
 
-**Require exit confirmation** controls the save/confirmation dialog when leaving
-a game and the confirmation when quitting from the main menu. When disabled,
-leaving is immediate; use **Save** during a game to create a named save manually.
+**Require exit confirmation** controls the save dialog when leaving a game.
+Use **Save** during a game to create a named save manually.
+
+## Table and discard pile
 
 **Game Settings -> Table settings -> Enable table** shows the table and enables
 playing cards onto it. **Game Settings -> Discard pile -> Enable discard pile**

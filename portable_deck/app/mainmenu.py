@@ -5,6 +5,7 @@ from tkinter import filedialog, messagebox, simpledialog
 
 from ..core.game import Game
 from ..ui.guibase import GameGUI
+from .basicsettings import BasicSettingsPanel
 from .checkpoints import save_checkpoint
 from .discardstorage import save_discard_pile
 from .newgame import create_game
@@ -101,6 +102,7 @@ class MainMenu:
             ("Start new game", self.play, True),
             ("Load game", self.load_game, True),
             ("Game settings", self.show_settings, True),
+            ("Basic settings", self.show_basic_settings, True),
             ("Load preset", self.load_session_preset, True),
             ("Manage session", self.manage_session, True),
             ("Resume game", self.resume_game, self.latest_game.is_file()),
@@ -180,6 +182,31 @@ class MainMenu:
     def show_settings(self):
         SettingsWindow(self, self.settings, self.apply_settings, self.show_session_menu,
                        session=self.seating, rules=self.seating.rules).show_settings()
+
+    def show_basic_settings(self):
+        self.clear_window()
+        self.root.minsize(1, 1)
+        self.root.geometry("")
+        self.root.protocol("WM_DELETE_WINDOW", self.show_session_menu)
+        frame = tk.Frame(self.root, padx=24, pady=20)
+        frame.pack()
+        tk.Label(frame, text="Basic settings", font=("TkDefaultFont", 16, "bold")).pack(pady=(0, 12))
+        controls = tk.Frame(frame)
+        controls.pack(anchor="w")
+        panel = BasicSettingsPanel(controls, self.settings)
+
+        def apply():
+            try:
+                values = panel.values()
+            except ValueError as error:
+                self.error("Invalid basic settings", error)
+                return
+            self.update_session(replace(self.seating, settings={**self.settings, **values}))
+
+        buttons = tk.Frame(frame)
+        buttons.pack(anchor="e", pady=(14, 0))
+        tk.Button(buttons, text="Back", command=self.show_session_menu).pack(side="left", padx=5)
+        tk.Button(buttons, text="Apply", command=apply).pack(side="left", padx=5)
 
     def apply_settings(self, settings, rules):
         self.update_session(replace(self.seating, settings=settings, rules=rules))

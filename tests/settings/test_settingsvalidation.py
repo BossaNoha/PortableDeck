@@ -81,10 +81,9 @@ class SettingsValidationTests(unittest.TestCase):
         window = SettingsWindow(SimpleNamespace(root=None), copy.deepcopy(DEFAULT_SETTINGS), None, None)
         variable = lambda value: SimpleNamespace(get=lambda: value)
         panel = SimpleNamespace(values=lambda: {'starting_balance': -1})
-        basic = SimpleNamespace(values=lambda: {})
         with patch('portable_deck.app.settingswindow.messagebox.showerror') as error:
             window.save_form(variable('3'), variable('5'), variable('decks/demodeck.json'),
-                             variable(False), [], panel, basic)
+                             variable(False), [], panel)
         with self.assertRaises(ValueError) as caught:
             validate_settings({**DEFAULT_SETTINGS, 'starting_balance': -1})
         self.assertEqual(error.call_args.args[1], str(caught.exception))

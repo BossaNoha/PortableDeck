@@ -1,24 +1,20 @@
-"""Application-wide saving and exit preferences."""
+"""Basic preferences for the current session."""
 import tkinter as tk
-from ..ui.collapsiblesection import CollapsibleSection
 
 
 class BasicSettingsPanel:
-    def __init__(self, parent, settings, fit_window=lambda: None):
+    def __init__(self, parent, settings):
         self.color_categories_var = tk.BooleanVar(value=settings.get("color_game_settings_categories", False))
         self.context_actions_var = tk.BooleanVar(value=settings.get("contextual_session_actions", False))
         self.show_log_var = tk.BooleanVar(value=settings.get("show_game_log", True))
-        self.fit_window = fit_window
         self.undo_var = tk.BooleanVar(value=bool(settings.get("enable_undo", False)))
         self.autosave_var = tk.BooleanVar(value=settings.get("autosave_enabled", True))
         self.count_var = tk.StringVar(value=str(settings.get("autosave_count", 5)))
         self.confirm_exit_var = tk.BooleanVar(value=settings.get("require_exit_confirmation", True))
         self.confirm_skip_var = tk.BooleanVar(value=settings.get("confirm_skip", False))
         self.confirm_turn_var = tk.BooleanVar(value=settings.get("confirm_next_turn", False))
-        self.section = CollapsibleSection(parent, "Basic Settings", fit_window)
-        self.section.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(8, 0))
-        self.frame = self.section.content
-        self.button = self.section.button
+        self.frame = parent
+        self.saved_count = settings.get("autosave_count", 5)
         tk.Checkbutton(self.frame, text="Autosave", variable=self.autosave_var,
                        command=self.update_controls).grid(row=0, column=0, sticky="w")
         self.count_frame = tk.Frame(self.frame)
@@ -48,12 +44,12 @@ class BasicSettingsPanel:
         else:
             self.count_frame.grid_remove()
 
-        self.frame.after_idle(self.fit_window)
-
-    def toggle(self):
-        self.section.toggle()
-
     def values(self):
-        count = int(self.count_var.get()) if self.autosave_var.get() else 5
+        try:
+            count = int(self.count_var.get()) if self.autosave_var.get() else self.saved_count
+        except ValueError:
+            raise ValueError("Autosaves to keep must be between 1 and 1000.") from None
+        if not 1 <= count <= 1000:
+            raise ValueError("Autosaves to keep must be between 1 and 1000.")
         return {"contextual_session_actions": self.context_actions_var.get(), "show_game_log": self.show_log_var.get(), "color_game_settings_categories": self.color_categories_var.get(), "enable_undo": self.undo_var.get(), "autosave_enabled": self.autosave_var.get(), "autosave_count": count,
                 "require_exit_confirmation": self.confirm_exit_var.get(), "confirm_next_turn": self.confirm_turn_var.get(), "confirm_skip": self.confirm_skip_var.get()}

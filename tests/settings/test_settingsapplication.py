@@ -65,12 +65,13 @@ class SettingsApplicationTests(unittest.TestCase):
     def test_gui_restore_updates_form_and_keeps_session_roster(self):
         from portable_deck.app.seating import Seating
         seating = Seating.create("Friday", ["Alice", "Bob"], self.current())
-        window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock(), session=seating)
+        window = SettingsWindow(SimpleNamespace(root=None), {**self.current(), "autosave_count": 17},
+                                Mock(), Mock(), session=seating)
         window.show_settings = Mock()
         with patch("portable_deck.app.settingswindow.messagebox.askyesno", return_value=True), patch(
                 "portable_deck.app.settingswindow.load_default_settings", return_value=DEFAULT_SETTINGS):
             window.restore_defaults()
-        self.assertEqual(window.settings, seating.game_settings(DEFAULT_SETTINGS))
+        self.assertEqual(window.settings, seating.game_settings({**DEFAULT_SETTINGS, "autosave_count": 17}))
         window.on_save.assert_not_called()
         window.show_settings.assert_called_once()
 
@@ -113,18 +114,18 @@ class SettingsApplicationTests(unittest.TestCase):
     def submit(self, window, balance=100):
         var = lambda value: SimpleNamespace(get=lambda: value)
         window.save_form(var("2"), var("3"), var("decks/demodeck.json"), var(False), [],
-                         SimpleNamespace(values=lambda: {"starting_balance": balance}),
-                         SimpleNamespace(values=lambda: {"enable_undo": True}))
+                         SimpleNamespace(values=lambda: {"starting_balance": balance}))
 
     def test_gui_submits_validated_settings_with_session_roster(self):
         from portable_deck.app.seating import Seating
         seating = Seating.create("Friday", ["Alice", "Bob", "Cara"], self.current())
-        window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock(),
-                                session=seating, rules="Deal clockwise.")
+        window = SettingsWindow(SimpleNamespace(root=None), {**self.current(), "enable_undo": True},
+                                Mock(), Mock(), session=seating, rules="Deal clockwise.")
         self.submit(window)
         prepared, rules = window.on_save.call_args.args
         self.assertEqual(prepared["configuration_name"], "Friday")
         self.assertEqual(prepared["cards_per_player"], 3)
+        self.assertTrue(prepared["enable_undo"])
         self.assertEqual(prepared["num_players"], 3)
         self.assertEqual(prepared["player_names"], ["Alice", "Bob", "Cara"])
         self.assertEqual(rules, "Deal clockwise.")
