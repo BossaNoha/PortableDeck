@@ -325,6 +325,44 @@ Next Turn retains the existing seat-wrap round behavior. The rule is off by
 default, belongs to presets/saved sessions, supports Undo and uses the same
 optional hotseat handoff. Older sessions default to disabled.
 
+## Tests
+
+Run the full suite from the project root using the standard-library `unittest` runner.
+
+```bash
+python -m unittest discover -s tests
+```
+
+For a focused run, pass one or more test directories to the discovery command in
+separate invocations. For example, after changing draw and turn rules, run:
+
+```bash
+python -m unittest discover -s tests/draw -t .
+python -m unittest discover -s tests/turns -t .
+```
+
+| Directory under `tests/` | Run after changing |
+| --- | --- |
+| `architecture` | Imports and boundaries between the core, application services, and GUI |
+| `cards` | Hand and table actions, discards, and personal piles |
+| `cli` | CLI startup, command loop, and text or JSON output |
+| `draw` | Drawing, dealing during play, source and destination selection, and recycling |
+| `gui` | Desktop controls, refreshes, selection, and player-facing views |
+| `players` | Player interactions, exchanges, roles, teams, departure, and return |
+| `resources` | Chips, pots, scores, and their notifications |
+| `session` | Command execution, availability, undo, logs, saves, and checkpoints |
+| `settings` | Preferences, validation, presets, and the rules overview |
+| `setup` | Deck library, initial cards and layout, new games, and restart |
+| `turns` | Turn order, limits, hotseat handoff, and turn-start work |
+
+Feature groups also cover their GUI, CLI, and save behavior where applicable.
+For changes to shared CLI command handling or save formats, run the full suite
+to include those feature-specific cases. Add new tests to the directory for
+the behavior they verify.
+
+To run a single module, use its dotted name, for example
+`python -m unittest tests.draw.test_drawsources`.
+
 ## Development CLI
 
 New games from application settings can be created without Tkinter using
@@ -509,7 +547,7 @@ failed write/replacement preserves the previous settings file.
 Startup uses `load_settings_result()` to retain loaded/default values in memory
 and warn if settings cannot be saved. The menu can still open; this does not
 guarantee that other application directories are writable.
-`tests/test_appboundary.py` guards extracted services against GUI imports,
+`tests/architecture/test_appboundary.py` guards extracted services against GUI imports,
 including function-local imports, and imports them with GUI dependencies blocked
 in a clean process. Add newly extracted services to its explicit service set.
 `show` emits a structured player view rather than an encoded JSON string.
@@ -809,7 +847,7 @@ with `checkpoint_failed`/`checkpoint_error` on failure and no gameplay Undo step
 The original `checkpoint()` error-string/`None` API remains supported.
 `game.session.log_snapshot()` returns an immutable ordered tuple of public log
 messages; GUI rendering uses it instead of the mutable model list.
-`tests/test_uistateboundary.py` prevents GUI access to `game_log`, `gui_log` and
+`tests/architecture/test_uistateboundary.py` prevents GUI access to `game_log`, `gui_log` and
 `undo_stack`, directing clients to session log/Undo APIs instead.
 `game.session.end_turn_availability()` supplies the same availability/reason used
 by end-turn execution and the GUI Next turn button.

@@ -419,7 +419,7 @@ rendering without model access and headless use. Log formatting, save/Undo
 contents and existing public/private message rules are unchanged; this is not
 a new remote-log authorization or filtering protocol.
 
-`tests/test_uistateboundary.py` scans every Python module under portable_deck/ui
+`tests/architecture/test_uistateboundary.py` scans every Python module under portable_deck/ui
 and rejects attribute access to game_log, legacy gui_log and undo_stack, including
 writes/deletes and literal getattr/setattr/delattr/hasattr calls. Diagnostics
 name the replacement session APIs. Guard fixtures verify deferred accesses and
@@ -500,7 +500,7 @@ and GUI modules, including function-local ordinary imports.
 
 ## Implementation evidence and earlier audits
 
-`tests/test_appboundary.py` protects the 17 explicitly extracted application
+`tests/architecture/test_appboundary.py` protects the 17 explicitly extracted application
 service modules. AST inspection checks ordinary absolute/relative imports,
 including function-local imports, against Tkinter, `portable_deck.ui` and app
 modules outside the service set. A separate clean process imports every service
