@@ -39,6 +39,17 @@ class Seating:
             "player_names": list(self.players),
         }
 
+    def new_game_settings(self):
+        settings = self.game_settings()
+        # Hidden options can still refer to the roster used before teams or
+        # Dealer were switched off. Keep them in the session for later editing.
+        roles_enabled = settings["enable_roles_teams"]
+        if not (roles_enabled and settings["enable_teams"]):
+            settings.update(enable_teams=False, team_count=1, team_names=[], player_teams=[])
+        if not (roles_enabled and settings["enable_dealer"]):
+            settings.update(enable_dealer=False, dealer_players=[])
+        return settings
+
 
 class SeatingStore:
     def __init__(self, saves_dir):

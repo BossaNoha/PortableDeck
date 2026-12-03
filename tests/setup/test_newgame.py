@@ -64,7 +64,8 @@ class NewGameTests(unittest.TestCase):
     def test_menu_delegates_and_only_changes_screen_after_success(self):
         menu = SimpleNamespace(settings={"num_players": 2}, root=None,
                                clear_window=Mock(), enter_game=Mock(),
-                               seating=SimpleNamespace(rules=""), error=Mock())
+                               seating=Mock(rules=""), error=Mock())
+        menu.seating.new_game_settings.return_value = menu.settings
         game = object()
         with patch("portable_deck.app.mainmenu.create_game", return_value=game) as create:
             MainMenu.play(menu)

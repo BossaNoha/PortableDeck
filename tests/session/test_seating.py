@@ -35,6 +35,47 @@ class SeatingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique"):
             changed.with_roster("Duplicate", ["Alice", "ALICE"])
 
+    def test_start_game_ignores_disabled_team_settings_from_an_older_roster(self):
+        settings = {
+            **DEFAULT_SETTINGS,
+            "enable_roles_teams": True,
+            "enable_teams": False,
+            "enable_dealer": True,
+            "team_count": 3,
+            "player_teams": ["team_1", "team_2", None],
+            "dealer_players": [True, False],
+        }
+        seating = Seating.create("Friday", ["Alice", "Bob"], settings)
+        self.store.save(seating)
+        menu = object.__new__(MainMenu)
+        menu.root = None
+        menu.seating = self.store.load(self.store.folder(seating) / "session.json")
+        with patch.object(menu, "enter_game") as enter:
+            menu.play()
+        game = enter.call_args.args[0]
+        self.assertEqual(game.player_teams, [None, None])
+        self.assertEqual(game.dealer_players, [True, False])
+        self.assertEqual(menu.settings["player_teams"], settings["player_teams"])
+
+    def test_disabled_roles_ignore_stale_flags_but_active_teams_validate(self):
+        settings = {
+            **DEFAULT_SETTINGS,
+            "enable_roles_teams": False,
+            "enable_teams": True,
+            "enable_dealer": True,
+            "player_teams": ["team_1"],
+            "dealer_players": [True],
+        }
+        seating = Seating.create("Friday", ["Alice", "Bob"], settings)
+        game = create_game(seating.new_game_settings())
+        self.assertEqual(game.player_teams, [None, None])
+        self.assertEqual(game.dealer_players, [False, False])
+        active = Seating.create("Friday", ["Alice", "Bob"], {
+            **settings, "enable_roles_teams": True, "enable_dealer": False,
+        })
+        with self.assertRaisesRegex(ValueError, "Assign each player"):
+            create_game(active.new_game_settings())
+
     def test_legacy_game_is_rejected_as_session(self):
         path = self.root / "old.json"
         save_session(create_game(self.first.game_settings()), path)

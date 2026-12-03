@@ -228,7 +228,7 @@ class MainMenu:
 
     def play(self):
         try:
-            game = create_game(self.settings)
+            game = create_game(self.seating.new_game_settings())
             if self.seating.rules:
                 game.configuration_info["written_rules"] = self.seating.rules
             self.enter_game(game)
