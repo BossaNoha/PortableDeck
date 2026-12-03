@@ -24,6 +24,9 @@ saves/
 /portable_deck/data/discard.json
 /decks/discard.json
 
+# Local project roadmap
+/roadmap.txt
+
 # Temporary save files
 *.json.tmp
 
