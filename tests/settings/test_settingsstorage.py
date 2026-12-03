@@ -58,7 +58,9 @@ class SettingsStorageTests(unittest.TestCase):
             self.assertIn("Denied", warning.call_args.args[1])
             self.assertEqual(menu.settings["num_players"], 2)
             self.assertEqual(path.read_bytes(), original)
-            with patch.object(menu, "clear_window"), patch.object(menu, "show_game") as game:
+            from portable_deck.app.seating import Seating
+            menu.seating = Seating.create("Friday", ["Alice", "Bob"], menu.settings)
+            with patch.object(menu, "enter_game") as game:
                 menu.play()
             self.assertEqual(len(game.call_args.args[0].players), 2)
 

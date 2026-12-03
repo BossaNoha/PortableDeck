@@ -17,7 +17,7 @@ SERVICES = frozenset((
     "deckstorage", "discardstorage", "namedsaves", "newgame", "sessioncatalog",
     "sessionfiles", "sessionstorage", "sessionview", "settings",
     "settingsapplication", "settingspresets",
-    "turnhandoff",
+    "seating", "turnhandoff",
 ))
 ROOT = Path(__file__).resolve().parents[2]
 

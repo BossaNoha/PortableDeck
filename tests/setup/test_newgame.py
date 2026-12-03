@@ -63,20 +63,20 @@ class NewGameTests(unittest.TestCase):
 
     def test_menu_delegates_and_only_changes_screen_after_success(self):
         menu = SimpleNamespace(settings={"num_players": 2}, root=None,
-                               clear_window=Mock(), show_game=Mock())
+                               clear_window=Mock(), enter_game=Mock(),
+                               seating=SimpleNamespace(rules=""), error=Mock())
         game = object()
         with patch("portable_deck.app.mainmenu.create_game", return_value=game) as create:
             MainMenu.play(menu)
         create.assert_called_once_with(menu.settings)
-        menu.show_game.assert_called_once_with(game)
+        menu.enter_game.assert_called_once_with(game)
         menu.clear_window.reset_mock()
-        menu.show_game.reset_mock()
-        with patch("portable_deck.app.mainmenu.create_game", side_effect=ValueError("Invalid")), patch(
-                "portable_deck.app.mainmenu.messagebox.showerror") as error:
+        menu.enter_game.reset_mock()
+        with patch("portable_deck.app.mainmenu.create_game", side_effect=ValueError("Invalid")):
             MainMenu.play(menu)
-        error.assert_called_once()
+        menu.error.assert_called_once()
         menu.clear_window.assert_not_called()
-        menu.show_game.assert_not_called()
+        menu.enter_game.assert_not_called()
 
     def test_service_starts_from_another_directory_without_tkinter(self):
         repo = str(Path(__file__).resolve().parents[2])

@@ -46,40 +46,32 @@ class SettingsApplicationTests(unittest.TestCase):
                 restore_default_settings()
             save.assert_not_called()
 
-    def test_gui_restore_cancellation_and_errors_preserve_form_and_active_settings(self):
-        for failure in (None, OSError("Read failed"), SettingsWriteError("Write failed"), ValueError("Invalid defaults")):
+    def test_gui_restore_cancellation_and_read_error_preserve_form(self):
+        for failure in (None, OSError("Read failed"), ValueError("Invalid defaults")):
             with self.subTest(failure=failure):
-                menu = SimpleNamespace(root=None, settings=self.current())
-                window = SettingsWindow(menu)
-                window.form_settings = {**self.current(), "cards_per_player": 8}
-                before_form = copy.deepcopy(window.form_settings)
+                window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock())
                 window.show_settings = Mock()
                 with patch("portable_deck.app.settingswindow.messagebox.askyesno", return_value=failure is not None), patch(
-                        "portable_deck.app.settingswindow.restore_default_settings", side_effect=failure) as restore, patch(
+                        "portable_deck.app.settingswindow.load_default_settings", side_effect=failure) as restore, patch(
                         "portable_deck.app.settingswindow.messagebox.showerror") as error:
                     window.restore_defaults()
-                self.assertEqual(window.form_settings, before_form)
-                self.assertEqual(menu.settings, self.current())
+                self.assertEqual(window.settings, self.current())
                 window.show_settings.assert_not_called()
+                window.on_save.assert_not_called()
                 self.assertEqual(error.call_count, int(failure is not None))
                 if failure is None:
                     restore.assert_not_called()
 
-    def test_gui_restore_commits_only_after_successful_service_call(self):
-        menu = SimpleNamespace(root=None, settings=self.current())
-        window = SettingsWindow(menu)
-        window.form_settings = {**self.current(), "cards_per_player": 8}
+    def test_gui_restore_updates_form_and_keeps_session_roster(self):
+        from portable_deck.app.seating import Seating
+        seating = Seating.create("Friday", ["Alice", "Bob"], self.current())
+        window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock(), session=seating)
         window.show_settings = Mock()
-        restored = copy.deepcopy(DEFAULT_SETTINGS)
-        def restore():
-            self.assertEqual(menu.settings, self.current())
-            self.assertEqual(window.form_settings["cards_per_player"], 8)
-            return restored
         with patch("portable_deck.app.settingswindow.messagebox.askyesno", return_value=True), patch(
-                "portable_deck.app.settingswindow.restore_default_settings", side_effect=restore):
+                "portable_deck.app.settingswindow.load_default_settings", return_value=DEFAULT_SETTINGS):
             window.restore_defaults()
-        self.assertIs(menu.settings, restored)
-        self.assertIsNone(window.form_settings)
+        self.assertEqual(window.settings, seating.game_settings(DEFAULT_SETTINGS))
+        window.on_save.assert_not_called()
         window.show_settings.assert_called_once()
 
     def current(self):
@@ -118,49 +110,32 @@ class SettingsApplicationTests(unittest.TestCase):
             self.assertEqual(str(error.exception), "Denied")
         self.assertEqual(current, before)
 
-    def submit(self, window, mode="use", balance=100):
+    def submit(self, window, balance=100):
         var = lambda value: SimpleNamespace(get=lambda: value)
         window.save_form(var("2"), var("3"), var("decks/demodeck.json"), var(False), [],
                          SimpleNamespace(values=lambda: {"starting_balance": balance}),
-                         SimpleNamespace(values=lambda: {"enable_undo": True}), mode=mode)
+                         SimpleNamespace(values=lambda: {"enable_undo": True}))
 
-    def test_gui_use_persists_before_updating_menu_while_named_only_prepares(self):
-        for mode in ("use", "named"):
-            with self.subTest(mode=mode):
-                menu = SimpleNamespace(root=None, settings=self.current(), show_main_menu=Mock())
-                window = SettingsWindow(menu)
-                window.save_named_settings = Mock()
-                with patch("portable_deck.app.settingsapplication.save_settings") as save:
-                    self.submit(window, mode)
-                if mode == "use":
-                    save.assert_called_once_with(menu.settings)
-                    self.assertEqual(menu.settings["cards_per_player"], 3)
-                    menu.show_main_menu.assert_called_once()
-                    window.save_named_settings.assert_not_called()
-                else:
-                    save.assert_not_called()
-                    menu.show_main_menu.assert_not_called()
-                    prepared = window.save_named_settings.call_args.args[0]
-                    self.assertEqual(prepared["configuration_name"], "Friday")
-                    self.assertEqual(prepared["cards_per_player"], 3)
-                    self.assertEqual(menu.settings, self.current())
+    def test_gui_submits_validated_settings_with_session_roster(self):
+        from portable_deck.app.seating import Seating
+        seating = Seating.create("Friday", ["Alice", "Bob", "Cara"], self.current())
+        window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock(),
+                                session=seating, rules="Deal clockwise.")
+        self.submit(window)
+        prepared, rules = window.on_save.call_args.args
+        self.assertEqual(prepared["configuration_name"], "Friday")
+        self.assertEqual(prepared["cards_per_player"], 3)
+        self.assertEqual(prepared["num_players"], 3)
+        self.assertEqual(prepared["player_names"], ["Alice", "Bob", "Cara"])
+        self.assertEqual(rules, "Deal clockwise.")
 
-    def test_gui_failures_preserve_form_and_menu_with_specific_error_titles(self):
-        for validation_error in (False, True):
-            with self.subTest(validation_error=validation_error):
-                menu = SimpleNamespace(root=None, settings=self.current(), show_main_menu=Mock())
-                window = SettingsWindow(menu)
-                window.form_settings = self.current()
-                before = copy.deepcopy(window.form_settings)
-                with patch("portable_deck.app.settingsapplication.save_settings", side_effect=OSError("Denied")) as save, patch(
-                        "portable_deck.app.settingswindow.messagebox.showerror") as error:
-                    self.submit(window, balance=-1 if validation_error else 100)
-                self.assertEqual(error.call_args.args[0], "Invalid settings" if validation_error else "Could not save")
-                self.assertEqual(window.form_settings, before)
-                self.assertEqual(menu.settings, self.current())
-                menu.show_main_menu.assert_not_called()
-                if validation_error:
-                    save.assert_not_called()
+    def test_gui_validation_failure_preserves_form_without_submitting(self):
+        window = SettingsWindow(SimpleNamespace(root=None), self.current(), Mock(), Mock())
+        with patch("portable_deck.app.settingswindow.messagebox.showerror") as error:
+            self.submit(window, balance=-1)
+        self.assertEqual(error.call_args.args[0], "Invalid settings")
+        self.assertEqual(window.settings, self.current())
+        window.on_save.assert_not_called()
 
     def test_application_service_works_without_tkinter(self):
         with tempfile.TemporaryDirectory() as folder:

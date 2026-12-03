@@ -1,79 +1,118 @@
-import os
-from dataclasses import asdict
+from dataclasses import replace
+from pathlib import Path
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import filedialog, messagebox, simpledialog
 
 from ..core.game import Game
 from ..ui.guibase import GameGUI
-from .settings import BASE_DIR, DISCARD_PATH, load_settings_result
-from .settingswindow import SettingsWindow
-from .savemanager import SaveManager
-from .sessionbrowser import SessionBrowser
-from .sessionview import TableViewState
 from .checkpoints import save_checkpoint
-from .newgame import create_game
-from .sessionstorage import load_session_with_view
 from .discardstorage import save_discard_pile
+from .newgame import create_game
+from .savemanager import SaveManager
+from .seating import SeatingStore, assign_game_names, matching_names
+from .seatingdialogs import PlayerMappingDialog, RosterDialog, SessionPicker
+from .sessionbrowser import SessionBrowser
+from .sessionstorage import load_game_with_origin, save_session
+from .sessionview import TableViewState
+from .settings import BASE_DIR, DISCARD_PATH, load_settings_result
+from .settingspresets import PRESETS_DIR, load_preset, save_preset
+from .settingswindow import SettingsWindow
 
-SAVES_DIR = os.path.join(BASE_DIR, "saves")
-AUTOSAVE_PATH = os.path.join(SAVES_DIR, "last_session.json")
+SAVES_DIR = Path(BASE_DIR) / "saves"
+LOAD_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError)
 
 
 class MainMenu:
     def __init__(self, root):
         self.root = root
         loaded = load_settings_result()
-        self.settings = loaded.settings
+        self.defaults = loaded.settings
+        self.seating = None
+        self.store = SeatingStore(SAVES_DIR)
         self.migrate_discard_data()
-        os.makedirs(SAVES_DIR, exist_ok=True)
-        self.save_manager = SaveManager(self.root, SAVES_DIR)
-        self.root.title("Portable Deck")
-        self.root.protocol("WM_DELETE_WINDOW", self.quit_app)
         self.show_main_menu()
         if loaded.error:
             messagebox.showwarning(
                 "Could not save settings",
-                "The application is using the loaded or default settings in memory. "
-                "Changes could not be saved to disk.\n\n" + loaded.error,
-                parent=self.root,
+                "The application is using settings in memory.\n\n" + loaded.error, parent=self.root,
             )
 
     def migrate_discard_data(self):
-        """Move the previous user-visible discard file into internal app data."""
-        legacy_path = os.path.join(BASE_DIR, "decks", "discard.json")
-        if os.path.isfile(legacy_path) and not os.path.exists(DISCARD_PATH):
-            os.makedirs(os.path.dirname(DISCARD_PATH), exist_ok=True)
+        legacy = Path(BASE_DIR) / "decks" / "discard.json"
+        destination = Path(DISCARD_PATH)
+        if legacy.is_file() and not destination.exists():
             try:
-                os.replace(legacy_path, DISCARD_PATH)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                legacy.replace(destination)
             except OSError:
-                # Keep startup available if legacy data cannot be moved; exit
-                # will still write the current discard pile to the new path.
+                # The legacy file remains available when the move fails.
                 pass
+
+    @property
+    def settings(self):
+        return self.seating.game_settings() if self.seating else self.defaults
+
+    @property
+    def game_directory(self):
+        return self.store.folder(self.seating) / "games"
+
+    @property
+    def latest_game(self):
+        return self.game_directory / "last_session.json"
+
+    def error(self, title, error):
+        messagebox.showerror(title, str(error), parent=self.root)
 
     def clear_window(self):
         for widget in self.root.winfo_children():
             widget.destroy()
 
-    def show_main_menu(self):
+    def show_menu(self, title, items, on_close, subtitle=""):
         self.clear_window()
+        self.root.title("Portable Deck")
         self.root.minsize(1, 1)
-        self.root.protocol("WM_DELETE_WINDOW", self.quit_app)
+        self.root.protocol("WM_DELETE_WINDOW", on_close)
         frame = tk.Frame(self.root, padx=32, pady=28)
-        # Let the menu determine the window size instead of stretching the
-        # frame to the dimensions used by the game session.
         frame.pack()
-        tk.Label(frame, text="Portable Deck", font=("TkDefaultFont", 20, "bold")).pack(pady=(0, 20))
-        tk.Button(frame, text="New game", width=24, command=self.play).pack(pady=5)
-        resume_state = "normal" if os.path.isfile(AUTOSAVE_PATH) else "disabled"
-        tk.Button(frame, text="Resume game", width=24, state=resume_state, command=self.resume_game).pack(pady=5)
-        tk.Button(frame, text="Load save", width=24, command=self.load_game).pack(pady=5)
-        tk.Button(frame, text="Settings", width=24, command=self.show_settings).pack(pady=5)
-        tk.Button(frame, text="Quit", width=24, command=self.quit_app).pack(pady=5)
+        tk.Label(frame, text=title, wraplength=420,
+                 font=("TkDefaultFont", 20, "bold")).pack(pady=(0, 12))
+        if subtitle:
+            tk.Label(frame, text=subtitle, wraplength=420, justify="center").pack(pady=(0, 10))
+        for label, command, enabled in items:
+            tk.Button(frame, text=label, width=24, command=command,
+                      state="normal" if enabled else "disabled").pack(pady=5)
         self.root.update_idletasks()
-        width = frame.winfo_reqwidth()
-        height = frame.winfo_reqheight()
+        width, height = frame.winfo_reqwidth(), frame.winfo_reqheight()
         self.root.minsize(width, height)
         self.root.geometry(f"{width}x{height}")
+
+    def show_main_menu(self):
+        self.seating = None
+        self.show_menu("Portable Deck", [
+            ("New session", self.new_session, True),
+            ("Load session", self.load_session, True),
+            ("Presets", self.show_presets, True),
+            ("Resume last session", self.resume_session, self.store.last.is_file()),
+            ("Quit", self.quit_app, True),
+        ], self.quit_app)
+
+    def show_session_menu(self):
+        self.show_menu(self.seating.name, [
+            ("Start new game", self.play, True),
+            ("Load game", self.load_game, True),
+            ("Game settings", self.show_settings, True),
+            ("Load preset", self.load_session_preset, True),
+            ("Manage session", self.manage_session, True),
+            ("Resume game", self.resume_game, self.latest_game.is_file()),
+            ("Quit session", self.show_main_menu, True),
+        ], self.show_main_menu, ", ".join(self.seating.players))
+
+    def show_presets(self):
+        self.show_menu("Presets", [
+            ("Load preset", self.edit_preset, True),
+            ("New preset", self.new_preset, True),
+            ("Back", self.show_main_menu, True),
+        ], self.show_main_menu)
 
     def quit_app(self):
         if self.settings.get("require_exit_confirmation", True) and not messagebox.askyesno(
@@ -82,87 +121,232 @@ class MainMenu:
             return
         self.root.destroy()
 
+    def open_session(self, seating, *, persist=False):
+        if persist:
+            self.store.save(seating)
+        self.store.remember(seating)
+        self.seating = seating
+        self.show_session_menu()
+
+    def new_session(self):
+        count = simpledialog.askinteger("New session", "Number of players",
+                                        initialvalue=self.defaults["num_players"],
+                                        minvalue=1, maxvalue=20, parent=self.root)
+        if count is None:
+            return
+        seating = RosterDialog(self.root, self.defaults, count=count).result
+        if seating is not None:
+            try:
+                self.open_session(seating, persist=True)
+            except OSError as error:
+                self.error("Could not save session", error)
+
+    def session_choices(self):
+        return [(f"{seating.name} ({', '.join(seating.players)})", path)
+                for seating, path in self.store.entries()]
+
+    def load_session(self):
+        try:
+            path = SessionPicker(self.root, self.session_choices(), browse_dir=self.store.root).result
+            if path:
+                seating = self.store.load(path)
+                canonical = self.store.folder(seating) / "session.json"
+                if Path(path).resolve() != canonical.resolve() and canonical.exists():
+                    raise ValueError("This session already exists. Select it from the session list.")
+                self.open_session(seating, persist=Path(path).resolve() != canonical.resolve())
+        except LOAD_ERRORS as error:
+            self.error("Could not load session", error)
+
+    def resume_session(self):
+        try:
+            self.open_session(self.store.resume())
+        except LOAD_ERRORS as error:
+            self.error("Could not resume session", error)
+
+    def update_session(self, seating):
+        try:
+            self.store.save(seating)
+        except OSError as error:
+            self.error("Could not save session", error)
+            return
+        self.seating = seating
+        self.show_session_menu()
+
+    def manage_session(self):
+        seating = RosterDialog(self.root, self.settings, seating=self.seating).result
+        if seating is not None:
+            self.update_session(seating)
+
     def show_settings(self):
-        SettingsWindow(self).show_settings()
+        SettingsWindow(self, self.settings, self.apply_settings, self.show_session_menu,
+                       session=self.seating, rules=self.seating.rules).show_settings()
+
+    def apply_settings(self, settings, rules):
+        self.update_session(replace(self.seating, settings=settings, rules=rules))
+
+    def choose_preset(self):
+        path = filedialog.askopenfilename(title="Load preset", initialdir=PRESETS_DIR,
+                                         filetypes=(("Presets", "*.json"),), parent=self.root)
+        if not path:
+            return None
+        try:
+            preset = load_preset(path, self.settings, use_saved_count=True,
+                                 session_players=self.seating.players if self.seating else None)
+        except LOAD_ERRORS as error:
+            self.error("Could not load preset", error)
+            return None
+        if preset.notices:
+            messagebox.showwarning("Preset compatibility", "\n\n".join(preset.notices), parent=self.root)
+        return preset
+
+    def load_session_preset(self):
+        preset = self.choose_preset()
+        if preset is not None:
+            self.apply_settings(preset.settings, preset.rules)
+
+    def edit_preset(self):
+        preset = self.choose_preset()
+        if preset is not None:
+            SettingsWindow(self, preset.settings, self.save_preset, self.show_presets,
+                           rules=preset.rules).show_settings()
+
+    def new_preset(self):
+        SettingsWindow(self, self.defaults, self.save_preset, self.show_presets).show_settings()
+
+    def save_preset(self, settings, rules):
+        try:
+            Path(PRESETS_DIR).mkdir(parents=True, exist_ok=True)
+            path = filedialog.asksaveasfilename(title="Save preset", initialdir=PRESETS_DIR,
+                                               initialfile=settings["configuration_name"] + ".json",
+                                               defaultextension=".json",
+                                               filetypes=(("Presets", "*.json"),), parent=self.root)
+            if path:
+                save_preset(path, settings, rules=rules)
+                self.show_presets()
+        except LOAD_ERRORS as error:
+            self.error("Could not save preset", error)
 
     def play(self):
         try:
             game = create_game(self.settings)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            messagebox.showerror("Could not start game", str(error), parent=self.root)
-            return
-
-        self.clear_window()
-        self.show_game(game)
+            if self.seating.rules:
+                game.configuration_info["written_rules"] = self.seating.rules
+            self.enter_game(game)
+        except LOAD_ERRORS as error:
+            self.error("Could not start game", error)
 
     def load_game(self):
-        path = SessionBrowser(self.root, SAVES_DIR).show()
-        if not path:
-            return
         try:
-            game, table_view = load_session_with_view(Game, path)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            messagebox.showerror("Could not load game", str(error), parent=self.root)
-            return
-        self.clear_window()
-        self.show_game(game, table_view=table_view)
+            entries = [(seating.name + " (" + ", ".join(seating.players) + ")",
+                        path.parent / "games") for seating, path in self.store.entries()
+                       if seating.id != self.seating.id]
+            choices = [(self.seating.name + " (current session)", self.game_directory),
+                       *entries, ("Older game saves", SAVES_DIR)]
+            directory = SessionPicker(self.root, choices, title="Choose game library").result
+            if directory is not None:
+                path = SessionBrowser(self.root, directory).show()
+                if path:
+                    self.open_saved_game(path)
+        except LOAD_ERRORS as error:
+            self.error("Could not load game", error)
 
     def resume_game(self):
         try:
-            game, table_view = load_session_with_view(Game, AUTOSAVE_PATH)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            messagebox.showerror("Could not resume game", str(error), parent=self.root)
-            return
-        self.clear_window()
-        self.show_game(game, table_view=table_view)
+            self.open_saved_game(self.latest_game, resume=True)
+        except LOAD_ERRORS as error:
+            self.error("Could not resume game", error)
 
-    def show_game(self, game, table_view=None):
-        self.save_manager.table_view = table_view if table_view is not None else TableViewState()
+    def open_saved_game(self, path, *, resume=False):
+        game, table_view, origin = load_game_with_origin(Game, path)
+        names = matching_names(game, self.seating)
+        if origin != self.seating.id:
+            if resume:
+                raise ValueError("The latest game does not belong to this session.")
+            if not messagebox.askyesno(
+                "Game from another session",
+                "This game comes from another session or an older save. Load it into this session?",
+                parent=self.root,
+            ):
+                return
+            # A subsequent save writes a new copy within the active session.
+            game.named_save_path = None
+        if names is None:
+            names = PlayerMappingDialog(self.root, game, self.seating).result
+            if names is None:
+                return
+        assign_game_names(game, self.seating, names)
+        self.enter_game(game, table_view)
+
+    def enter_game(self, game, table_view=None):
+        manager = SaveManager(self.root, self.game_directory, self.seating.id)
+        manager.table_view = table_view if table_view is not None else TableViewState()
+        # Establish the current game's resume point before leaving the menu.
+        error = self.write_latest(game, manager, force=True)
+        if error:
+            raise OSError(error)
+        self.save_manager = manager
+        self.clear_window()
+        settings = self.settings
         GameGUI(
-            self.root,
-            game,
-            table_view=self.save_manager.table_view,
-            on_save=self.save_manager.save_session,
-            on_save_as=self.save_manager.save_session_as,
-            on_exit_menu=self.exit_to_menu,
-            on_exit_desktop=self.exit_to_desktop,
-            on_restart=self.restart_game,
-            on_checkpoint=self.checkpoint_game,
-            require_exit_confirmation=self.settings.get("require_exit_confirmation", True),
-            confirm_next_turn=self.settings.get("confirm_next_turn", False),
-            confirm_skip=self.settings.get("confirm_skip", False),
-            contextual_session_actions=self.settings.get("contextual_session_actions", False),
-            show_game_log=self.settings.get("show_game_log", True),
+            self.root, game, table_view=manager.table_view,
+            on_save=self.save_game, on_save_as=self.save_game_as,
+            on_exit_menu=self.exit_to_menu, on_exit_desktop=self.exit_to_desktop,
+            on_restart=self.restart_game, on_checkpoint=self.checkpoint_game,
+            require_exit_confirmation=settings.get("require_exit_confirmation", True),
+            confirm_next_turn=settings.get("confirm_next_turn", False),
+            confirm_skip=settings.get("confirm_skip", False),
+            contextual_session_actions=settings.get("contextual_session_actions", False),
+            show_game_log=settings.get("show_game_log", True), exit_menu_label="Exit to Session Menu",
         )
 
+    def write_latest(self, game, manager, *, force=False):
+        settings = self.settings
+        if settings.get("autosave_enabled", True):
+            return save_checkpoint(game, self.latest_game, count=settings.get("autosave_count", 5),
+                                   client_state=manager.client_state())
+        if force:
+            try:
+                save_session(game, self.latest_game, client_state=manager.client_state())
+            except (OSError, TypeError, ValueError) as error:
+                return str(error)
+        return None
+
     def checkpoint_game(self, game):
-        return save_checkpoint(game, AUTOSAVE_PATH,
-            enabled=self.settings.get("autosave_enabled", True),
-            count=self.settings.get("autosave_count", 5),
-            client_state={"table_view": asdict(self.save_manager.table_view)})
+        return self.write_latest(game, self.save_manager)
+
+    def save_game(self, game):
+        return self.finish_save(game, self.save_manager.save_session(game))
+
+    def save_game_as(self, game):
+        return self.finish_save(game, self.save_manager.save_session_as(game))
+
+    def finish_save(self, game, saved):
+        if not saved:
+            return False
+        error = self.write_latest(game, self.save_manager, force=True)
+        if error:
+            self.error("Could not update resume game", error)
+        return True
 
     def restart_game(self, game, keep_scores):
         try:
-            restarted = game.restart(keep_scores=keep_scores)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            messagebox.showerror("Could not restart game", str(error), parent=self.root)
-            return
-        self.clear_window()
-        self.show_game(restarted)
+            self.enter_game(game.restart(keep_scores=keep_scores))
+        except LOAD_ERRORS as error:
+            self.error("Could not restart game", error)
 
     def exit_to_menu(self, game, should_save):
-        if should_save and not self.save_manager.save_session(game):
+        if should_save and not self.save_game(game):
             return
-        self.show_main_menu()
+        self.show_session_menu()
 
     def exit_to_desktop(self, game, should_save):
-        if should_save and not self.save_manager.save_session(game):
+        if should_save and not self.save_game(game):
             return
         if game.enable_discard_pile and self.settings["save_discard_on_exit"]:
             try:
                 save_discard_pile(game, DISCARD_PATH)
             except OSError as error:
-                messagebox.showerror("Could not save", str(error), parent=self.root)
+                self.error("Could not save discard pile", error)
         self.root.destroy()
 
 

@@ -22,6 +22,10 @@ def show_rules_overview(gui):
     text.pack(fill="both", expand=True)
     text.configure(yscrollcommand=bar.set)
     text.tag_configure("heading", font=("TkDefaultFont", 11, "bold"), spacing1=8, spacing3=4)
+    written = gui.game.configuration_info.get("written_rules")
+    if written:
+        text.insert("end", "Written rules\n", "heading")
+        text.insert("end", written + "\n\n")
     for section in overview.sections:
         text.insert("end", section.title + "\n", "heading")
         for entry in section.entries:

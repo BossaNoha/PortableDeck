@@ -35,15 +35,16 @@ class DiscardStorageTests(unittest.TestCase):
         menu = Mock(root=Mock(), settings={"save_discard_on_exit": True})
         game = Mock(enable_discard_pile=True)
         with patch("portable_deck.app.discardstorage.open", side_effect=OSError("Disk full")), patch(
-                "portable_deck.app.discardstorage.os.makedirs"), patch(
-                "portable_deck.app.mainmenu.messagebox.showerror") as error:
+                "portable_deck.app.discardstorage.os.makedirs"):
             MainMenu.exit_to_desktop(menu, game, False)
-        error.assert_called_once_with("Could not save", "Disk full", parent=menu.root)
+        menu.error.assert_called_once()
+        self.assertEqual(menu.error.call_args.args[0], "Could not save discard pile")
+        self.assertEqual(str(menu.error.call_args.args[1]), "Disk full")
         menu.root.destroy.assert_called_once()
 
     def test_canceled_session_save_does_not_write_discard_or_close(self):
         menu = Mock(settings={"save_discard_on_exit": True})
-        menu.save_manager.save_session.return_value = False
+        menu.save_game.return_value = False
         with patch("portable_deck.app.mainmenu.save_discard_pile") as save:
             MainMenu.exit_to_desktop(menu, Mock(enable_discard_pile=True), True)
         save.assert_not_called()

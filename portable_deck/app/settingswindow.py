@@ -13,22 +13,19 @@ from ..ui.tooltip import add_tooltip
 from ..ui.collapsiblesection import CollapsibleSection
 from ..ui.contentscrollarea import ContentScrollArea
 from .deckcheck import check_deck
-from .settingsapplication import SettingsWriteError, apply_settings, prepare_settings, restore_default_settings
+from .settings import load_default_settings
+from .settingsapplication import prepare_settings
 
 
 class SettingsWindow:
-    def __init__(self, menu):
+    def __init__(self, menu, settings, on_save, on_back, *, session=None, rules=""):
         self.menu = menu
         self.root = menu.root
-
-    @property
-    def settings(self):
-        return self.form_settings if getattr(self, "form_settings", None) is not None else self.menu.settings
-
-    @settings.setter
-    def settings(self, value):
-        self.menu.settings = value
-        self.form_settings = None
+        self.settings = settings
+        self.on_save = on_save
+        self.on_back = on_back
+        self.session = session
+        self.rules = rules
 
     def show_settings(self):
         self.menu.clear_window()
@@ -38,7 +35,7 @@ class SettingsWindow:
         self.viewport.pack(fill="both", expand=True)
         frame = tk.Frame(self.viewport.contents, padx=20, pady=18)
         frame.pack(fill="x")
-        tk.Label(frame, text="Settings", font=("TkDefaultFont", 16, "bold")).grid(
+        tk.Label(frame, text="Game settings" if self.session else "Preset", font=("TkDefaultFont", 16, "bold")).grid(
             row=0, column=0, columnspan=3, pady=(0, 14)
         )
 
@@ -49,7 +46,10 @@ class SettingsWindow:
         deck_var = tk.StringVar(value=str(self.settings["deck_path"]))
         custom_names_var = tk.BooleanVar(value=bool(self.settings["use_custom_player_names"]))
         add_tooltip(tk.Label(basic, text="Players:"), "Number of players in each new game.").grid(row=0, column=0, sticky="w", pady=4)
-        add_tooltip(tk.Spinbox(basic, from_=1, to=20, textvariable=players_var, width=8), "Choose between 1 and 20 players.").grid(row=0, column=1, sticky="w")
+        if self.session:
+            tk.Label(basic, textvariable=players_var).grid(row=0, column=1, sticky="w")
+        else:
+            tk.Spinbox(basic, from_=1, to=20, textvariable=players_var, width=8).grid(row=0, column=1, sticky="w")
         add_tooltip(tk.Label(basic, text="Starting hand:"), "Cards dealt to each player when a new game starts.").grid(row=1, column=0, sticky="w", pady=4)
         add_tooltip(tk.Spinbox(basic, from_=0, to=1000, textvariable=cards_var, width=8), "Number of cards dealt to each player at the start.").grid(row=1, column=1, sticky="w")
         deck_section = CollapsibleSection(
@@ -95,11 +95,13 @@ class SettingsWindow:
             ),
             "View available decks and quickly select, edit, or duplicate one.",
         ).pack(side="left", padx=(0, 6))
-        add_tooltip(tk.Checkbutton(
+        names_toggle = add_tooltip(tk.Checkbutton(
             basic,
             text="Custom player names",
             variable=custom_names_var,
-        ), "Show a separate name field for every player.").grid(row=6, column=0, columnspan=3, sticky="w", pady=3)
+        ), "Show a separate name field for every player.")
+        if not self.session:
+            names_toggle.grid(row=6, column=0, columnspan=3, sticky="w", pady=3)
 
         names_frame = tk.LabelFrame(frame, text="Player names", padx=8, pady=5)
         names_frame.grid(row=2, column=0, columnspan=3, sticky="ew", pady=5)
@@ -107,6 +109,8 @@ class SettingsWindow:
         game_settings = None
 
         def player_name(owner):
+            if self.session and owner < len(self.session.players):
+                return self.session.players[owner]
             if custom_names_var.get() and owner < len(name_vars):
                 return name_vars[owner].get().strip() or f"Player {owner + 1}"
             return f"Player {owner + 1}"
@@ -127,7 +131,7 @@ class SettingsWindow:
             for widget in names_frame.winfo_children():
                 widget.destroy()
             name_vars.clear()
-            if not custom_names_var.get():
+            if self.session or not custom_names_var.get():
                 names_frame.grid_remove()
                 update_pile_names()
                 self.root.after_idle(lambda: self._fit_window_to_frame(frame))
@@ -164,6 +168,8 @@ class SettingsWindow:
         basic_settings = BasicSettingsPanel(
             frame, self.settings, lambda: self._fit_window_to_frame(frame)
         )
+        if not self.session:
+            basic_settings.section.grid_remove()
         game_settings = GameSettingsPanel(
             frame, self.root, self.settings,
             lambda: self._fit_window_to_frame(frame),
@@ -174,52 +180,28 @@ class SettingsWindow:
 
         self.game_settings_panel = game_settings
 
+        rules_text = None
+        if not self.session:
+            rules_box = tk.LabelFrame(frame, text="Written rules", padx=8, pady=5)
+            rules_box.grid(row=9, column=0, columnspan=3, sticky="ew", pady=(8, 0))
+            rules_text = tk.Text(rules_box, height=5, width=55, wrap="word")
+            rules_text.insert("1.0", self.rules)
+            rules_text.pack(fill="x")
+
         buttons = tk.Frame(frame)
-        buttons.grid(row=9, column=0, columnspan=3, sticky="e", pady=(12, 0))
-        tk.Button(buttons, text="Back", command=self.menu.show_main_menu).pack(side="left", padx=5)
-        tk.Button(buttons, text="Restore Defaults", command=self.restore_defaults).pack(side="left", padx=5)
-        def submit(mode="use"):
+        buttons.grid(row=10, column=0, columnspan=3, sticky="e", pady=(12, 0))
+        tk.Button(buttons, text="Back", command=self.on_back).pack(side="left", padx=5)
+        tk.Button(buttons, text="Restore defaults",
+                  command=lambda: self.restore_defaults(rules_text)).pack(side="left", padx=5)
+
+        def submit():
             self.save_form(players_var, cards_var, deck_var, custom_names_var, name_vars,
-                           game_settings, basic_settings, mode=mode)
-        tk.Button(buttons, text="Use current settings", command=submit).pack(side="left", padx=5)
-        tk.Button(buttons, text="Save settings", command=lambda: submit("named")).pack(side="left", padx=5)
-        self.current_app_settings = lambda: {**basic_settings.values(), "num_players": int(players_var.get())}
-        tk.Button(buttons, text="Load settings", command=self.load_named_settings).pack(side="left", padx=5)
+                           game_settings, basic_settings, rules_text)
+
+        tk.Button(buttons, text="Apply" if self.session else "Save preset…",
+                  command=submit).pack(side="left", padx=5)
         frame.columnconfigure(1, weight=1)
         self.root.after_idle(lambda: self._fit_window_to_frame(frame))
-
-    def save_named_settings(self, selected_settings):
-        from .settingspresets import PRESETS_DIR, save_preset
-        os.makedirs(PRESETS_DIR, exist_ok=True)
-        path = filedialog.asksaveasfilename(title="Save settings", initialdir=PRESETS_DIR,
-                                          initialfile="My settings.json", defaultextension=".json",
-                                          filetypes=(("Settings", "*.json"),), parent=self.root)
-        if not path:
-            return
-        try:
-            saved_settings = save_preset(path, selected_settings)
-        except (OSError, ValueError, TypeError) as error:
-            messagebox.showerror("Could not save settings", str(error), parent=self.root)
-            return
-        self.form_settings = saved_settings
-        messagebox.showinfo("Settings saved", f"Saved as {saved_settings['configuration_name']}.", parent=self.root)
-
-    def load_named_settings(self):
-        from .settingspresets import PRESETS_DIR, load_preset
-        os.makedirs(PRESETS_DIR, exist_ok=True)
-        path = filedialog.askopenfilename(title="Load settings", initialdir=PRESETS_DIR,
-                                         filetypes=(("Settings", "*.json"),), parent=self.root)
-        if not path:
-            return
-        try:
-            result = load_preset(path, {**self.settings, **self.current_app_settings()})
-        except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
-            messagebox.showerror("Could not load settings", str(error), parent=self.root)
-            return
-        if result.notices:
-            messagebox.showwarning("Preset compatibility", "\n\n".join(result.notices), parent=self.root)
-        self.form_settings = result.settings
-        self.show_settings()
 
     def _fit_window_to_frame(self, frame):
         if not frame.winfo_exists() or getattr(self, "fitting_window", False):
@@ -246,19 +228,17 @@ class SettingsWindow:
         finally:
             self.fitting_window = False
 
-    def restore_defaults(self):
-        if not messagebox.askyesno(
-            "Restore defaults?",
-            "Replace the current settings with the saved default settings?",
-            parent=self.root,
-        ):
+    def restore_defaults(self, rules_text=None):
+        if not messagebox.askyesno("Restore defaults?", "Reset the form to default settings?", parent=self.root):
             return
         try:
-            restored = restore_default_settings()
+            defaults = load_default_settings()
         except (OSError, ValueError, TypeError) as error:
             messagebox.showerror("Could not restore defaults", str(error), parent=self.root)
             return
-        self.settings = restored
+        if rules_text is not None:
+            self.rules = rules_text.get("1.0", "end-1c")
+        self.settings = self.session.game_settings(defaults) if self.session else defaults
         self.show_settings()
 
     def browse_deck(self, deck_var):
@@ -332,7 +312,7 @@ class SettingsWindow:
 
     def save_form(
         self, players_var, cards_var, deck_var, custom_names_var, name_vars,
-        game_settings_panel, basic_settings_panel, mode="use",
+        game_settings_panel, basic_settings_panel, rules_text=None,
     ):
         try:
             num_players = int(players_var.get())
@@ -358,20 +338,12 @@ class SettingsWindow:
             **game_settings_values,
             **basic_settings_values,
         }
+        if self.session:
+            selected_settings = self.session.game_settings(selected_settings)
         try:
-            if mode == "named":
-                selected_settings = prepare_settings(selected_settings, self.settings)
-            else:
-                selected_settings = apply_settings(selected_settings, self.settings)
-        except SettingsWriteError as error:
-            messagebox.showerror("Could not save", str(error), parent=self.root)
-            return
+            selected_settings = prepare_settings(selected_settings, self.settings)
         except (OSError, ValueError, TypeError) as error:
             messagebox.showerror("Invalid settings", str(error), parent=self.root)
             return
-        if mode == "named":
-            self.save_named_settings(selected_settings)
-            return
-        self.settings = selected_settings
-        self.menu.show_main_menu()
-
+        rules = rules_text.get("1.0", "end-1c") if rules_text is not None else self.rules
+        self.on_save(selected_settings, rules)

@@ -7,7 +7,7 @@ class GameGUI(GameGUIBuilder, GameGUIActions):
     def __init__(
         self, root, game, on_save=None, on_exit_menu=None, on_exit_desktop=None,
         on_restart=None, on_checkpoint=None, require_exit_confirmation=True, on_save_as=None, show_game_log=True, contextual_session_actions=False, table_view=None,
-        confirm_next_turn=False, confirm_skip=False,
+        confirm_next_turn=False, confirm_skip=False, exit_menu_label="Exit to Main Menu",
     ):
         from .turnhandoff import TurnHandoff
         self.confirm_next_turn = bool(confirm_next_turn)
@@ -27,6 +27,7 @@ class GameGUI(GameGUIBuilder, GameGUIActions):
         self.on_save = on_save
         self.on_save_as = on_save_as
         self.on_exit_menu = on_exit_menu
+        self.exit_menu_label = exit_menu_label
         self.on_exit_desktop = on_exit_desktop
         self.on_restart = on_restart
         self.on_checkpoint = on_checkpoint

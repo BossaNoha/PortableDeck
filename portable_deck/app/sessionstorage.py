@@ -1,6 +1,7 @@
 """JSON session files, atomic writes and legacy external-deck resolution."""
 import json
 import os
+from uuid import uuid4
 
 from ..core.deck import Deck
 from ..core.gamesession import export_session, restore_session
@@ -11,12 +12,16 @@ def save_session(game, path, *, client_state=None):
     state = export_session(game)
     if client_state is not None:
         state["client_state"] = client_state
+    write_json(path, state)
+
+
+def write_json(path, state):
     path = os.fspath(path)
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    temporary_path = path + ".tmp"
+    temporary_path = f"{path}.{uuid4().hex}.tmp"
     try:
-        with open(temporary_path, "w", encoding="utf-8") as session_file:
+        with open(temporary_path, "x", encoding="utf-8") as session_file:
             json.dump(state, session_file, indent=2)
         os.replace(temporary_path, path)
     except Exception:
@@ -35,6 +40,13 @@ def load_session_with_view(game_class, path):
     """Load game and separate table view from the same file read."""
     game, state = _load_session(game_class, path)
     return game, table_view_from_state(state)
+
+
+def load_game_with_origin(game_class, path):
+    game, state = _load_session(game_class, path)
+    client_state = state.get("client_state")
+    origin = client_state.get("session_id") if isinstance(client_state, dict) else None
+    return game, table_view_from_state(state), origin
 
 
 def _load_session(game_class, path):

@@ -32,7 +32,7 @@ class GameGUIBuilder:
         self.options_menu.add_separator()
         self.options_menu.add_command(label="Restart Game", command=self.restart)
         self.options_menu.add_separator()
-        self.options_menu.add_command(label="Exit to Main Menu", command=self.exit_to_menu)
+        self.options_menu.add_command(label=self.exit_menu_label, command=self.exit_to_menu)
         self.options_menu.add_command(label="Exit to Desktop", command=self.exit_to_desktop)
         self.options_button.configure(menu=self.options_menu)
         self.options_button.pack(side="left")

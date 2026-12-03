@@ -14,6 +14,29 @@ python main.py
 
 On Windows, `py main.py` can be used if the Python launcher is installed.
 
+### Sessions, games and presets
+
+**New session** sets the session name and player count. Leave a player name blank
+to generate one. **Manage session** changes the roster or session name. A session
+keeps its own game settings and resume point under `saves/sessions/`.
+
+**Start new game** uses the session's current settings. **Resume game** opens its
+most recently started, loaded or restarted game at the latest checkpoint.
+Use **Load game** to open named saves and checkpoints from this session or another
+game library. A game from another session requires confirmation. The player count
+must match. If names differ ignoring case, assign each current player to a saved
+seat. The saved cards, scores and turn order stay with those seats.
+
+**Load session** accepts files created by the new session menu. Older game files
+are available through **Load game → Older game saves**. **Resume last session**
+opens the menu for the most recently opened session.
+
+**Presets → New preset** saves game settings, the required player count and written
+rules. **Presets → Load preset** opens a preset for review or editing. In a session,
+**Load preset** applies a matching preset to future games using the session roster.
+Written rules appear in the game's rules overview. Older presets without a player
+count use the application default and show a compatibility notice.
+
 For hotseat privacy, enable **Hide cards until the next player confirms
 (hotseat)** under **Basic Settings**, then use the current settings. Next Turn
 hides the game and options before advancing. Pass the device to the next player,

@@ -3,21 +3,28 @@ import os
 from dataclasses import asdict
 from tkinter import messagebox, filedialog
 from .sessionview import TableViewState
-from .namedsaves import save_named_session, validate_named_save_path, next_session_number
+from .namedsaves import save_named_session, validate_named_save_path
 
 
 class SaveManager:
-    def __init__(self, root, saves_dir):
+    def __init__(self, root, saves_dir, session_id=None):
         self.root = root
         self.saves_dir = saves_dir
         self.table_view = TableViewState()
+        self.session_id = session_id
+
+    def client_state(self):
+        state = {"table_view": asdict(self.table_view)}
+        if self.session_id is not None:
+            state["session_id"] = self.session_id
+        return state
 
     def save_session(self, game):
         path = getattr(game, "named_save_path", None)
         if not path:
             return self.save_session_as(game)
         try:
-            save_named_session(game, path, client_state={"table_view": asdict(self.table_view)}, overwrite=True)
+            save_named_session(game, path, client_state=self.client_state(), overwrite=True)
             messagebox.showinfo("Game saved", f"Saved as {os.path.basename(path)}.", parent=self.root)
             return True
         except (OSError, TypeError, ValueError) as error:
@@ -28,9 +35,9 @@ class SaveManager:
         path = filedialog.asksaveasfilename(
             title="Save as",
             initialdir=self.saves_dir,
-            initialfile=f"session{self.next_session_number()}.json",
+            initialfile="Game.json",
             defaultextension=".json",
-            filetypes=(("Saved sessions", "*.json"), ("All files", "*.*")),
+            filetypes=(("Saved games", "*.json"), ("All files", "*.*")),
             confirmoverwrite=False,
             parent=self.root,
         )
@@ -50,12 +57,9 @@ class SaveManager:
         ):
             return False
         try:
-            save_named_session(game, path, client_state={"table_view": asdict(self.table_view)}, overwrite=existing)
+            save_named_session(game, path, client_state=self.client_state(), overwrite=existing)
             messagebox.showinfo("Game saved", f"Saved as {name}.", parent=self.root)
             return True
         except (OSError, TypeError, ValueError) as error:
             messagebox.showerror("Could not save game", str(error), parent=self.root)
             return False
-
-    def next_session_number(self):
-        return next_session_number(self.saves_dir)

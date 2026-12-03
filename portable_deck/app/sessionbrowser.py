@@ -1,4 +1,4 @@
-"""A compact library for browsing named game sessions."""
+"""A compact library for browsing saved games."""
 import os
 from datetime import datetime
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -14,7 +14,7 @@ class SessionBrowser:
         self.saves_dir = saves_dir
         self.selected_path = None
         self.window = tk.Toplevel(parent)
-        self.window.title("Load save")
+        self.window.title("Load game")
         self.window.transient(parent)
         self.window.grab_set()
         self.window.minsize(660, 360)
@@ -34,7 +34,7 @@ class SessionBrowser:
         columns = ("name", "players", "turn", "configuration", "modified", "saved")
         self.tree = ttk.Treeview(container, columns=columns, show="headings", selectmode="browse")
         for key, title, width in (
-            ("name", "Session", 180), ("players", "Players", 220),
+            ("name", "Game", 180), ("players", "Players", 220),
             ("turn", "Next turn", 120), ("configuration", "Configuration", 160),
             ("modified", "Modified preset", 110), ("saved", "Saved", 145),
         ):
@@ -76,10 +76,10 @@ class SessionBrowser:
         try:
             entries = list_sessions(self.base_saves_dir, self.source.get())
         except OSError as error:
-            messagebox.showerror('Could not list sessions', str(error), parent=self.window)
+            messagebox.showerror('Could not list games', str(error), parent=self.window)
             return
         for entry in entries:
-            names = ', '.join(entry.player_names) if entry.error is None else 'Could not read session'
+            names = ', '.join(entry.player_names) if entry.error is None else 'Could not read game'
             next_turn = entry.next_player or ('Unavailable' if entry.error else 'Unknown')
             saved_at = (datetime.fromtimestamp(entry.saved_at).strftime('%Y-%m-%d %H:%M')
                         if entry.saved_at is not None else 'Unavailable')
@@ -97,7 +97,7 @@ class SessionBrowser:
     def load_selected(self):
         filename = self.selected_filename()
         if not filename:
-            messagebox.showinfo("Select a session", "Choose a saved session to load.", parent=self.window)
+            messagebox.showinfo("Select a game", "Choose a saved game to load.", parent=self.window)
             return
         self.selected_path = self.session_path(filename)
         self.window.destroy()
@@ -105,35 +105,35 @@ class SessionBrowser:
     def rename_selected(self):
         old_name = self.selected_filename()
         if not old_name:
-            messagebox.showinfo("Select a session", "Choose a session to rename.", parent=self.window)
+            messagebox.showinfo("Select a game", "Choose a game to rename.", parent=self.window)
             return
-        new_name = simpledialog.askstring("Rename session", "New session name:", initialvalue=os.path.splitext(old_name)[0], parent=self.window)
+        new_name = simpledialog.askstring("Rename game", "New game name:", initialvalue=os.path.splitext(old_name)[0], parent=self.window)
         if new_name is None:
             return
         try:
             new_path = rename_session(self.session_path(old_name), new_name)
         except (OSError, TypeError, ValueError) as error:
-            messagebox.showerror("Could not rename session", str(error), parent=self.window)
+            messagebox.showerror("Could not rename game", str(error), parent=self.window)
             return
         self.refresh(select_name=new_path.name)
 
     def delete_selected(self):
         filename = self.selected_filename()
         if not filename:
-            messagebox.showinfo("Select a session", "Choose a session to delete.", parent=self.window)
+            messagebox.showinfo("Select a game", "Choose a game to delete.", parent=self.window)
             return
-        if not messagebox.askyesno("Delete session?", f"Permanently delete '{filename}'?", parent=self.window):
+        if not messagebox.askyesno("Delete game?", f"Permanently delete '{filename}'?", parent=self.window):
             return
         try:
             delete_session(self.session_path(filename), confirmed=True)
         except (OSError, TypeError, ValueError) as error:
-            messagebox.showerror("Could not delete session", str(error), parent=self.window)
+            messagebox.showerror("Could not delete game", str(error), parent=self.window)
             return
         self.refresh()
 
     def browse_external(self):
         path = filedialog.askopenfilename(
-            title="Browse for a saved session",
+            title="Browse for a saved game",
             initialdir=self.saves_dir,
             filetypes=(("Saved games", "*.json"), ("All files", "*.*")),
             parent=self.window,

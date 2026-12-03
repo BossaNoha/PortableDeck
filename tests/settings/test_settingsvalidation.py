@@ -78,7 +78,7 @@ class SettingsValidationTests(unittest.TestCase):
 
     def test_form_and_preset_report_same_validation_error(self):
         from portable_deck.app.settingswindow import SettingsWindow
-        window = SettingsWindow(SimpleNamespace(root=None, settings=copy.deepcopy(DEFAULT_SETTINGS)))
+        window = SettingsWindow(SimpleNamespace(root=None), copy.deepcopy(DEFAULT_SETTINGS), None, None)
         variable = lambda value: SimpleNamespace(get=lambda: value)
         panel = SimpleNamespace(values=lambda: {'starting_balance': -1})
         basic = SimpleNamespace(values=lambda: {})

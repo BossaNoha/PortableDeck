@@ -9,7 +9,7 @@ import warnings
 from unittest.mock import Mock, patch
 from portable_deck.app.settings import DEFAULT_SETTINGS
 from portable_deck.app.settingspresets import load_preset, read_preset, save_preset, write_preset
-from portable_deck.app.settingswindow import SettingsWindow
+from portable_deck.app.mainmenu import MainMenu
 
 class SettingsPresetTests(unittest.TestCase):
     def test_save_returns_independent_metadata_and_keeps_application_preferences(self):
@@ -45,33 +45,27 @@ class SettingsPresetTests(unittest.TestCase):
             self.assertFalse(Path(str(path) + ".tmp").exists())
             self.assertEqual(settings, before)
 
-    def test_gui_save_uses_returned_metadata_after_success(self):
-        from portable_deck.app.configurationinfo import configuration_info
+    def test_gui_save_writes_rules_and_returns_to_presets(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = str(Path(folder) / "Friday.json")
-            window = Mock(root=None, form_settings={"previous": True})
-            settings = copy.deepcopy(DEFAULT_SETTINGS)
-            with patch("portable_deck.app.settingspresets.PRESETS_DIR", folder), patch(
-                    "portable_deck.app.settingswindow.filedialog.asksaveasfilename", return_value=path), patch(
-                    "portable_deck.app.settingswindow.messagebox.showinfo") as info:
-                SettingsWindow.save_named_settings(window, settings)
-            self.assertEqual(configuration_info(window.form_settings), {"name": "Friday", "modified": False})
-            info.assert_called_once_with("Settings saved", "Saved as Friday.", parent=None)
+            path = Path(folder) / "Friday.json"
+            menu = Mock(root=None)
+            with patch("portable_deck.app.mainmenu.PRESETS_DIR", folder), patch(
+                    "portable_deck.app.mainmenu.filedialog.asksaveasfilename", return_value=str(path)):
+                MainMenu.save_preset(menu, copy.deepcopy(DEFAULT_SETTINGS), "Deal clockwise.")
+            self.assertEqual(load_preset(path).rules, "Deal clockwise.")
+            menu.show_presets.assert_called_once()
 
-    def test_canceled_or_failed_gui_save_preserves_form(self):
+    def test_canceled_or_failed_gui_save_stays_in_editor(self):
         with tempfile.TemporaryDirectory() as folder:
             for chosen in ("", str(Path(folder) / "Friday.json")):
                 with self.subTest(chosen=chosen):
-                    window = Mock(root=None, form_settings={"previous": True})
-                    with patch("portable_deck.app.settingspresets.PRESETS_DIR", folder), patch(
-                            "portable_deck.app.settingswindow.filedialog.asksaveasfilename", return_value=chosen), patch(
-                            "portable_deck.app.settingspresets.os.replace", side_effect=OSError("Disk full")), patch(
-                            "portable_deck.app.settingswindow.messagebox.showerror") as error, patch(
-                            "portable_deck.app.settingswindow.messagebox.showinfo") as info:
-                        SettingsWindow.save_named_settings(window, copy.deepcopy(DEFAULT_SETTINGS))
-                    self.assertEqual(window.form_settings, {"previous": True})
-                    self.assertEqual(error.call_count, int(bool(chosen)))
-                    info.assert_not_called()
+                    menu = Mock(root=None)
+                    with patch("portable_deck.app.mainmenu.PRESETS_DIR", folder), patch(
+                            "portable_deck.app.mainmenu.filedialog.asksaveasfilename", return_value=chosen), patch(
+                            "portable_deck.app.settingspresets.os.replace", side_effect=OSError("Disk full")):
+                        MainMenu.save_preset(menu, copy.deepcopy(DEFAULT_SETTINGS), "")
+                    self.assertEqual(menu.error.call_count, int(bool(chosen)))
+                    menu.show_presets.assert_not_called()
 
     def test_loading_returns_notices_as_data_and_preserves_adapter_behavior(self):
         current = copy.deepcopy(DEFAULT_SETTINGS)
@@ -96,39 +90,31 @@ class SettingsPresetTests(unittest.TestCase):
             result.settings["interaction_options"]["give_card"] = True
             self.assertEqual(current, original)
 
-    def test_gui_load_applies_service_result_and_displays_notices(self):
+    def test_gui_load_returns_service_result_and_displays_notices(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "Old.json"
-            path.write_text('{"settings":{"enable_table":"yes"}}', encoding="utf-8")
-            window = Mock(root=None, settings=copy.deepcopy(DEFAULT_SETTINGS))
-            window.current_app_settings.return_value = {"num_players": 4, "autosave_count": 12}
-            with patch("portable_deck.app.settingspresets.PRESETS_DIR", folder), patch(
-                    "portable_deck.app.settingswindow.filedialog.askopenfilename", return_value=str(path)), patch(
-                    "portable_deck.app.settingswindow.messagebox.showwarning") as warning:
-                SettingsWindow.load_named_settings(window)
-            self.assertEqual(window.form_settings["num_players"], 4)
-            self.assertEqual(window.form_settings["autosave_count"], 12)
-            self.assertTrue(window.form_settings["enable_table"])
+            path.write_text('{"num_players":4,"settings":{"enable_table":"yes"}}', encoding="utf-8")
+            menu = Mock(root=None, seating=None, settings={**DEFAULT_SETTINGS, "autosave_count": 12})
+            with patch("portable_deck.app.mainmenu.filedialog.askopenfilename", return_value=str(path)), patch(
+                    "portable_deck.app.mainmenu.messagebox.showwarning") as warning:
+                result = MainMenu.choose_preset(menu)
+            self.assertEqual(result.settings["num_players"], 4)
+            self.assertEqual(result.settings["autosave_count"], 12)
+            self.assertTrue(result.settings["enable_table"])
             self.assertEqual(warning.call_args.args[0], "Preset compatibility")
-            window.show_settings.assert_called_once()
 
-    def test_canceled_or_invalid_gui_load_preserves_form(self):
+    def test_canceled_or_invalid_gui_load_returns_no_preset(self):
         with tempfile.TemporaryDirectory() as folder:
             invalid = Path(folder) / "invalid.json"
             invalid.write_text("broken", encoding="utf-8")
             for chosen in ("", str(invalid)):
                 with self.subTest(chosen=chosen):
-                    window = Mock(root=None, settings=copy.deepcopy(DEFAULT_SETTINGS), form_settings={"previous": True})
-                    window.current_app_settings.return_value = {}
-                    with patch("portable_deck.app.settingspresets.PRESETS_DIR", folder), patch(
-                            "portable_deck.app.settingswindow.filedialog.askopenfilename", return_value=chosen), patch(
-                            "portable_deck.app.settingswindow.messagebox.showwarning") as warning, patch(
-                            "portable_deck.app.settingswindow.messagebox.showerror") as error:
-                        SettingsWindow.load_named_settings(window)
-                    self.assertEqual(window.form_settings, {"previous": True})
-                    window.show_settings.assert_not_called()
+                    menu = Mock(root=None, seating=None, settings=copy.deepcopy(DEFAULT_SETTINGS))
+                    with patch("portable_deck.app.mainmenu.filedialog.askopenfilename", return_value=chosen), patch(
+                            "portable_deck.app.mainmenu.messagebox.showwarning") as warning:
+                        self.assertIsNone(MainMenu.choose_preset(menu))
                     warning.assert_not_called()
-                    self.assertEqual(error.call_count, int(bool(chosen)))
+                    self.assertEqual(menu.error.call_count, int(bool(chosen)))
 
     def test_loader_works_without_tkinter_or_warning_side_effects(self):
         with tempfile.TemporaryDirectory() as folder:

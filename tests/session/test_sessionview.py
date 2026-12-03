@@ -7,6 +7,8 @@ from unittest.mock import Mock, patch
 from portable_deck.app.sessionview import TableViewState, load_table_view, save_with_view
 from portable_deck.app.savemanager import SaveManager
 from portable_deck.app.mainmenu import MainMenu
+from portable_deck.app.seating import Seating, SeatingStore
+from portable_deck.app.settings import DEFAULT_SETTINGS
 from portable_deck.app.sessionstorage import load_session, load_session_with_view
 from portable_deck.core.game import Game
 from portable_deck.app.sessionstorage import save_session
@@ -48,23 +50,26 @@ class SessionViewTests(unittest.TestCase):
 
     def test_gui_load_and_resume_use_the_combined_read(self):
         with tempfile.TemporaryDirectory() as folder:
-            for name, method in (("named.json", MainMenu.load_game),
-                                 ("last_session.json", MainMenu.resume_game)):
-                with self.subTest(name=name):
-                    path = str(Path(folder) / name)
+            menu = object.__new__(MainMenu)
+            menu.root = None
+            menu.store = SeatingStore(folder)
+            menu.seating = Seating.create("Friday", ["Player1", "Player2"], DEFAULT_SETTINGS)
+            menu.enter_game = Mock()
+            for path in (menu.game_directory / "named.json", menu.latest_game):
+                with self.subTest(path=path):
                     view = TableViewState(125, .1, .2)
-                    save_with_view(self.game(), path, view)
-                    menu = Mock(root=None)
-                    with patch("portable_deck.app.mainmenu.SessionBrowser") as browser, patch(
-                            "portable_deck.app.mainmenu.AUTOSAVE_PATH", path), patch(
-                            "builtins.open", wraps=open) as source:
-                        browser.return_value.show.return_value = path
-                        method(menu)
+                    manager = SaveManager(None, menu.game_directory, menu.seating.id)
+                    manager.table_view = view
+                    save_session(self.game(), path, client_state=manager.client_state())
+                    with patch("builtins.open", wraps=open) as source:
+                        if path == menu.latest_game:
+                            menu.resume_game()
+                        else:
+                            menu.open_saved_game(path)
                     source.assert_called_once_with(path, "r", encoding="utf-8")
-                    menu.clear_window.assert_called_once()
-                    loaded = menu.show_game.call_args.args[0]
-                    self.assertEqual(menu.show_game.call_args.kwargs, {"table_view": view})
-                    self.assertEqual(hasattr(loaded, "named_save_path"), name == "named.json")
+                    loaded, loaded_view = menu.enter_game.call_args.args
+                    self.assertEqual(loaded_view, view)
+                    self.assertEqual(hasattr(loaded, "named_save_path"), path != menu.latest_game)
 
     def test_view_roundtrip_is_separate_from_game_and_undo(self):
         g = self.game()
@@ -117,15 +122,16 @@ class SessionViewTests(unittest.TestCase):
     def test_checkpoint_and_archive_keep_their_own_views(self):
         g = self.game()
         with tempfile.TemporaryDirectory() as folder:
-            latest = str(Path(folder) / "last_session.json")
-            menu = Mock(settings={"autosave_enabled": True, "autosave_count": 2})
+            menu = object.__new__(MainMenu)
+            menu.store = SeatingStore(folder)
+            menu.seating = Seating.create("Friday", ["Player1", "Player2"],
+                                          {**DEFAULT_SETTINGS, "autosave_count": 2})
+            menu.save_manager = SaveManager(None, menu.game_directory, menu.seating.id)
             menu.save_manager.table_view = TableViewState(125, .1, .2)
-            with patch("portable_deck.app.mainmenu.SAVES_DIR", folder), patch(
-                    "portable_deck.app.mainmenu.AUTOSAVE_PATH", latest):
-                self.assertIsNone(MainMenu.checkpoint_game(menu, g))
-                menu.save_manager.table_view.zoom = 175
-                self.assertIsNone(MainMenu.checkpoint_game(menu, g))
-            self.assertEqual(load_table_view(latest).zoom, 175)
-            archived = list((Path(folder) / "autosaves").glob("*.json"))
+            self.assertIsNone(menu.checkpoint_game(g))
+            menu.save_manager.table_view.zoom = 175
+            self.assertIsNone(menu.checkpoint_game(g))
+            self.assertEqual(load_table_view(menu.latest_game).zoom, 175)
+            archived = list((menu.game_directory / "autosaves").glob("*.json"))
             self.assertEqual(len(archived), 1)
             self.assertEqual(load_table_view(archived[0]).zoom, 125)
