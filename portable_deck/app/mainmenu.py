@@ -297,11 +297,17 @@ class MainMenu:
                 return
             # A subsequent save writes a new copy within the active session.
             game.named_save_path = None
-        if names is None:
-            names = PlayerMappingDialog(self.root, game, self.seating).result
-            if names is None:
+        seating = self.seating
+        if names is None or (not resume and len(game.players) != len(seating.players)):
+            assignment = PlayerMappingDialog(self.root, game, seating).result
+            if assignment is None:
                 return
-        assign_game_names(game, self.seating, names)
+            seating, names = assignment
+        assign_game_names(game, seating, names)
+        if seating != self.seating:
+            self.store.save(seating)
+            self.seating = seating
+            self.show_session_menu()
         self.enter_game(game, table_view)
 
     def enter_game(self, game, table_view=None):

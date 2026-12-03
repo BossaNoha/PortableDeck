@@ -2,15 +2,17 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from .seating import Seating
+from .seating import Seating, validate_game_names
 from ..ui.contentscrollarea import ContentScrollArea
 
 
 class RosterDialog(simpledialog.Dialog):
-    def __init__(self, parent, settings, seating=None, count=0):
+    def __init__(self, parent, settings, seating=None, count=0, minimum_players=1):
         self.settings = settings
         self.seating = seating
+        self.minimum_players = minimum_players
         self.names = list(seating.players) if seating else [""] * count
+        self.names.extend([""] * (minimum_players - len(self.names)))
         super().__init__(parent, "Manage session" if seating else "New session")
 
     def body(self, master):
@@ -38,7 +40,7 @@ class RosterDialog(simpledialog.Dialog):
             self.inputs.append(entry)
             if self.seating:
                 tk.Button(self.rows, text="Remove", command=lambda i=index: self.remove_player(i),
-                          state="normal" if len(self.names) > 1 else "disabled").grid(row=index, column=2)
+                          state="normal" if len(self.names) > self.minimum_players else "disabled").grid(row=index, column=2)
         self.viewport.schedule_resize()
 
     def add_player(self):
@@ -116,25 +118,61 @@ class SessionPicker(simpledialog.Dialog):
 class PlayerMappingDialog(simpledialog.Dialog):
     def __init__(self, parent, game, seating):
         self.old_names = [player.name for player in game.players]
-        self.new_names = seating.players
+        self.seating = seating
         super().__init__(parent, "Assign players")
 
     def body(self, master):
-        tk.Label(master, text="Saved player").grid(row=0, column=0, sticky="w")
-        tk.Label(master, text="Session player").grid(row=0, column=1, sticky="w")
+        self.summary = tk.Label(master, wraplength=410, justify="left")
+        self.summary.pack(anchor="w", pady=(0, 8))
+        tk.Button(master, text="Edit session players…", command=self.edit_roster).pack(anchor="w")
+        viewport = ContentScrollArea(master, width=410, fit_window=lambda: None)
+        viewport.pack(fill="both", expand=True)
+        rows = viewport.contents
+        tk.Label(rows, text="Saved player").grid(row=0, column=0, sticky="w")
+        tk.Label(rows, text="Session player").grid(row=0, column=1, sticky="w")
         self.choices = []
         for row, name in enumerate(self.old_names, 1):
-            tk.Label(master, text=f"{row}. {name}").grid(row=row, column=0, sticky="w", padx=(0, 12))
-            choice = ttk.Combobox(master, values=self.new_names, state="readonly")
-            choice.set(next((new for new in self.new_names if new.casefold() == name.casefold()), ""))
+            tk.Label(rows, text=f"{row}. {name}", wraplength=200, justify="left").grid(
+                row=row, column=0, sticky="w", padx=(0, 12))
+            choice = ttk.Combobox(rows, state="readonly")
             choice.grid(row=row, column=1, pady=2)
             self.choices.append(choice)
+        self.refresh_choices()
         return self.choices[0]
+
+    def refresh_choices(self):
+        names = {name.casefold(): name for name in self.seating.players}
+        selected = [names.get(choice.get().casefold(), "") for choice in self.choices]
+        used = set(selected)
+        for choice, saved_name, current in zip(self.choices, self.old_names, selected):
+            match = names.get(saved_name.casefold(), "")
+            choice.configure(values=self.seating.players)
+            if not current and match not in used:
+                current = match
+                used.add(match)
+            choice.set(current)
+        seats, players = len(self.old_names), len(names)
+        summary = f"Saved game: {seats} seats. Session: {players} players."
+        if players < seats:
+            summary += f" Add {seats - players} players to fill the saved seats."
+        elif players > seats:
+            summary += " Players without a seat can join the next game."
+        self.summary.configure(text=summary)
+
+    def edit_roster(self):
+        roster = RosterDialog(self, self.seating.settings, seating=self.seating,
+                              minimum_players=len(self.old_names)).result
+        self.grab_set()
+        if roster is not None:
+            self.seating = roster
+            self.refresh_choices()
 
     def validate(self):
         names = [choice.get() for choice in self.choices]
-        if sorted(names) != sorted(self.new_names):
-            messagebox.showerror("Invalid assignment", "Assign each session player to one saved seat.", parent=self)
+        try:
+            validate_game_names(len(self.old_names), self.seating, names)
+        except ValueError as error:
+            messagebox.showerror("Invalid assignment", str(error), parent=self)
             return False
-        self.result = names
+        self.result = self.seating, names
         return True

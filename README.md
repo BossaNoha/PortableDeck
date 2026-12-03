@@ -27,8 +27,11 @@ controls session preferences such as autosave, Undo and hotseat confirmations.
 most recently started, loaded or restarted game at the latest checkpoint.
 Use **Load game** to open named saves and checkpoints from this session or another
 game library. A game from another session requires confirmation. The player count
-must match. If names differ ignoring case, assign each current player to a saved
-seat. The saved cards, scores and turn order stay with those seats.
+can differ. Assign a session player to each saved seat, and use **Edit session
+players** to add missing players or remove players from the session. Extra players
+can stay in the session without taking a seat in the loaded game. Names that match
+ignoring case are preselected. The saved cards, scores and turn order stay with
+their original seats.
 
 **Load session** accepts files created by the new session menu. Older game files
 are available through **Load game → Older game saves**. **Resume last session**

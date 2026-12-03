@@ -102,21 +102,23 @@ class SeatingStore:
 
 
 def matching_names(game, seating):
-    """Match names in saved seat order, or require an explicit mapping."""
-    if len(game.players) != len(seating.players):
-        raise ValueError(f"This game has {len(game.players)} players. "
-                         f"The session has {len(seating.players)} players.")
+    """Match saved seats by name, leaving any extra session players unassigned."""
     by_name = {name.casefold(): name for name in seating.players}
     names = [player.name.casefold() for player in game.players]
-    if set(names) == set(by_name):
+    if len(set(names)) == len(names) and set(names) <= by_name.keys():
         return [by_name[name] for name in names]
     return None
 
 
+def validate_game_names(seat_count, seating, names):
+    if (len(names) != seat_count or len(set(names)) != seat_count
+            or not set(names) <= set(seating.players)):
+        raise ValueError("Assign a different session player to every saved seat.")
+
+
 def assign_game_names(game, seating, names):
     """Keep the saved seat order and all index-based game state intact."""
-    if len(names) != len(game.players) or sorted(names) != sorted(seating.players):
-        raise ValueError("Assign each session player to exactly one saved seat.")
+    validate_game_names(len(game.players), seating, names)
     for player, name in zip(game.players, names):
         player.name = name
     for snapshot in game.undo_stack:
