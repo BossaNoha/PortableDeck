@@ -25,7 +25,7 @@ def interaction_target_error(game, action, target):
             or not 0 <= target < len(game.players) or target == game.current_player_index):
         return ActionValidationError("invalid_target", "Choose another player.")
     if target in game.left_players:
-        return ActionValidationError("target_left", "This player has left the session.")
+        return ActionValidationError("target_left", "This player has left the game.")
     if action in {"take_random_card", "discard_random_card", "peek_random_card", "peek_all_cards", "request_card_exchange"} and not game.players[target].hand:
         return ActionValidationError("target_hand_empty", "The chosen player has no cards.")
     if action == "steal_chips":

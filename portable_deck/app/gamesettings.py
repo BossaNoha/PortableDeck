@@ -330,7 +330,7 @@ class GameSettingsPanel:
         visibility = section("Cards visibility")
         self.cards_visibility = CardsVisibilitySettings(visibility, self.settings, self.players_var, self.player_name, self.roles_teams)
 
-        leaving = section("Leaving session")
+        leaving = section("Leaving game")
         self.player_leaving = PlayerLeavingSettings(leaving, self.settings, self.score_var, self.chip_accounts_var, self.score_limits)
 
         turns = section("Turn order")
@@ -438,7 +438,7 @@ class GameSettingsPanel:
             "Roles/teams": (self.roles_teams.enabled_var,),
             "Player interactions": (self.interactions.enabled,),
             "Cards visibility": (self.cards_visibility.enabled,),
-            "Leaving session": (self.player_leaving.enabled, self.player_leaving.allow_return),
+            "Leaving game": (self.player_leaving.enabled, self.player_leaving.allow_return),
         }
         for variables in self.section_states.values():
             for variable in variables:

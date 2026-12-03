@@ -276,7 +276,7 @@ def build_rules_overview(game):
             leaving.append(RuleEntry("any_time", "Leaving allowed at any time"))
     if g.enable_player_return:
         leaving.append(RuleEntry("return", "Departed players may return"))
-    add("leaving", "Leaving session", g.enable_player_leaving or g.enable_player_return, leaving)
+    add("leaving", "Leaving game", g.enable_player_leaving or g.enable_player_return, leaving)
     info = g.configuration_info
     return RulesOverview(info.get("name", "Unknown"), info.get("modified"), tuple(sections))
 

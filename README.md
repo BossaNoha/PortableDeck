@@ -270,7 +270,7 @@ and skipping the next player. Being exactly at the limit is allowed. Card-gainin
 actions and initial dealing may exceed it; reduce the hand using the configured
 play, give or discard actions before ending the turn. No cards are automatically
 discarded. The destination player's hand size does not block the outgoing turn;
-they must meet their own limit when their turn ends. Leaving the session remains
+they must meet their own limit when their turn ends. Leaving the game remains
 subject to the existing leaving rules and is not blocked by this hand limit.
 
 The status panel shows the active maximum and how many cards must leave the hand.
@@ -1810,7 +1810,7 @@ requirement and disables Next turn, manual handoff and Skip until it is met.
 The core also checks these actions for CLI and when confirming hotseat handoff.
 By default the requirement remains in force when draw sources are empty. Enable
 the optional empty-supply waiver below to allow ending the turn in that case.
-The check never draws or recycles cards automatically. Leaving the session remains governed
+The check never draws or recycles cards automatically. Leaving the game remains governed
 by the existing leaving settings.
 
 Undo and saved sessions retain the draw count. A new turn, restart or new deal

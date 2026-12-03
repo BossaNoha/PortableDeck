@@ -120,7 +120,7 @@ def _evaluate_availability(g, action, context):
     if not g.active_player_indices():
         return ActionAvailability(False, "All players have left. Return a player or restart the game.", "no_active_players")
     if g.current_player_index in g.left_players:
-        return ActionAvailability(False, "This player has left the session.", "player_left")
+        return ActionAvailability(False, "This player has left the game.", "player_left")
     if action == "swap_table_card":
         for index, cards, message in (
             (context.hand_index, g.players[g.current_player_index].hand, "Select an available card in your hand."),

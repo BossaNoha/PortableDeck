@@ -321,7 +321,7 @@ class GameGUIBuilder:
             self.visible_hands_button.pack(side="left", padx=5)
 
         if self.game.enable_player_leaving:
-            self.leave_session_button = tk.Button(self.turn_actions_frame, text="Leave session", command=self.leave_current_player)
+            self.leave_session_button = tk.Button(self.turn_actions_frame, text="Leave game", command=self.leave_current_player)
             self.leave_session_button.pack(side="left", padx=5)
 
         if self.game.enable_player_return:

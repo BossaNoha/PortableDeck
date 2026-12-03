@@ -9,7 +9,7 @@ def next_player_error(game, player):
     if not isinstance(player, int) or isinstance(player, bool) or not 0 <= player < len(game.players):
         return ActionValidationError("invalid_target", "Choose a valid next player.")
     if player in game.left_players:
-        return ActionValidationError("target_left", "The chosen player has left the session.")
+        return ActionValidationError("target_left", "The chosen player has left the game.")
     return None
 
 

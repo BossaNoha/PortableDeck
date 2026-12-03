@@ -170,9 +170,9 @@ class GameLogTests(unittest.TestCase):
         g.take_from_personal_pile(0, 0)
         self.assertIn('personal pile', g.game_log[-1])
         g.leave_session()
-        self.assertIn('left the session', g.game_log[-2])
+        self.assertIn('left the game', g.game_log[-2])
         g.return_player(0)
-        self.assertIn('returned to the session', g.game_log[-1])
+        self.assertIn('returned to the game', g.game_log[-1])
 
     def test_save_round_trip_and_legacy_log_key(self):
         g = self.game()

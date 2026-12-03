@@ -144,7 +144,7 @@ def _transfer_after_validation(game, source_owner, source_pile, target_owner, ta
     if (source_owner, source_pile) == (target_owner, target_pile):
         raise ActionValidationError("same_pile", "Choose a different destination pile.")
     if target_owner in game.left_players:
-        raise ActionValidationError("target_left", "The destination player has left the session.")
+        raise ActionValidationError("target_left", "The destination player has left the game.")
     source = game.personal_piles[source_owner][source_pile]
     target = game.personal_piles[target_owner][target_pile]
     if not source:

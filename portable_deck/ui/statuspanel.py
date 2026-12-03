@@ -111,7 +111,7 @@ class StatusPanel(tk.LabelFrame):
             if player.dealer:
                 display += "  |  Role: Dealer"
             if not player.active:
-                display += "  |  Left session"
+                display += "  |  Left game"
             self.player_labels[player.index].config(text=f"{player.name}: {display}")
 
         draw_display = str(status.draw_count) if status.draw_count < 12 else "many"

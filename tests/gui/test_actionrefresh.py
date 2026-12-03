@@ -278,7 +278,7 @@ class ActionRefreshTests(unittest.TestCase):
                     self.assertEqual(game.capture_undo_state(), before)
                 else:
                     self.assertEqual(result.code, "action_disabled")
-                    warning.assert_called_once_with("Cannot leave session", result.message, parent=None)
+                    warning.assert_called_once_with("Cannot leave game", result.message, parent=None)
                     self.assertEqual(gui.selection.hand_index, 0)
                     gui.handle_turn_start.assert_not_called()
                     self.assertEqual(game.capture_undo_state(), before)

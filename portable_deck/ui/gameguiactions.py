@@ -715,7 +715,7 @@ class GameGUIActions:
         def action():
             result = self.session.execute("leave_session")
             if not result.success:
-                messagebox.showwarning("Cannot leave session", result.message, parent=self.root)
+                messagebox.showwarning("Cannot leave game", result.message, parent=self.root)
                 return result
             self.selection.hand_index = None
             if self.game.active_player_indices():

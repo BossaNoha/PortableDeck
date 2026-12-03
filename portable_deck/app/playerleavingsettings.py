@@ -11,8 +11,8 @@ class PlayerLeavingSettings:
         self.enabled = tk.BooleanVar(value=settings.get("enable_player_leaving", False))
         self.variables = {key: tk.BooleanVar(value=saved.get(key, False)) for key in ("own_score", "opponent_score", "no_chips")}
         self.modes = {key: tk.StringVar(value=saved.get(key + "_at", "target")) for key in ("own_score", "opponent_score")}
-        tk.Checkbutton(parent, text="Enable leaving session", variable=self.enabled, command=self.update).pack(anchor="w")
-        tk.Checkbutton(parent, text="Enable player return to session", variable=self.allow_return).pack(anchor="w")
+        tk.Checkbutton(parent, text="Enable leaving game", variable=self.enabled, command=self.update).pack(anchor="w")
+        tk.Checkbutton(parent, text="Enable player return to game", variable=self.allow_return).pack(anchor="w")
         self.checks, self.menus = {}, {}
         labels = {"own_score": "Restrict leaving before player reaches score",
                   "opponent_score": "Restrict leaving before opponent reaches score",

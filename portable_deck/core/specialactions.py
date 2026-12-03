@@ -150,7 +150,7 @@ class SpecialActions:
         if not self.enable_special_actions:
             raise ValueError("Special actions are disabled.")
         if self.current_player_index in self.left_players:
-            raise ValueError("This player has left the session.")
+            raise ValueError("This player has left the game.")
         if self.pending_point_request is not None or self.pending_pot_withdrawal is not None:
             raise ValueError("Complete the pending confirmation first.")
         if destination == "draw" and self.allow_insert_draw_deck:

@@ -7,7 +7,7 @@ def return_player_reason(game, player):
     if not game.enable_player_return:
         return "Player return is disabled."
     if not isinstance(player, int) or isinstance(player, bool) or player not in game.left_players:
-        return "Choose a player who left the session."
+        return "Choose a player who left the game."
     if game.pending_point_request is not None or game.pending_pot_withdrawal is not None:
         return "Complete the pending confirmation first."
     return ""
@@ -37,7 +37,7 @@ def build_player_return_options(game):
     players = tuple(entries)
     allowed = any(player.allowed for player in players)
     reason = ("" if allowed else "Player return is disabled." if not game.enable_player_return
-              else players[0].reason if players else "No players have left the session.")
+              else players[0].reason if players else "No players have left the game.")
     return PlayerReturnOptions(allowed, reason, players)
 
 
@@ -99,7 +99,7 @@ class PlayerLeaving:
         self.left_players.append(player)
         self.log_action(self.players[player].name, "left_session")
         self.finish_turn()
-        return True, f"{self.players[player].name} left the session."
+        return True, f"{self.players[player].name} left the game."
 
     def return_player(self, player):
         reason = return_player_reason(self, player)
@@ -110,4 +110,4 @@ class PlayerLeaving:
         if was_empty:
             self.current_player_index = player
         self.log_action(self.players[player].name, "returned_to_session")
-        return True, f"{self.players[player].name} returned to the session."
+        return True, f"{self.players[player].name} returned to the game."
