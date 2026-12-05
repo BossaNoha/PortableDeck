@@ -24,6 +24,7 @@ class ActionAvailability:
 
 
 ACTIONS = frozenset((
+    "insert_private_draw",
     "disguised_swap",
     "blind_swap",
     "peek_hidden_slot",
@@ -55,6 +56,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "insert_private_draw": g.enable_special_actions and g.allow_insert_private_draw,
         "disguised_swap": g.enable_special_actions and g.allow_disguised_swap,
         "blind_swap": g.enable_special_actions and g.allow_blind_swap,
         "peek_hidden_slot": g.enable_special_actions and g.allow_peek_hidden_slot,
@@ -276,11 +278,11 @@ def _evaluate_availability(g, action, context):
             details.append(f"Your chip account must be empty. Available: {g.chip_balance(g.current_player_index)}.")
         return ActionAvailability(False, ("All conditions required. " if rule["match"] == "all" else "At least one condition required. ") + " ".join(details), "leave_conditions_not_met")
     hand_actions = {"move_hand_card", "play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
-    if (action in hand_actions or action in {"insert_draw_deck", "insert_discard_pile"}) and context.hand_index is None:
+    if (action in hand_actions or action in {"insert_draw_deck", "insert_private_draw", "insert_discard_pile"}) and context.hand_index is None:
         return ActionAvailability(False, "Select a card in your hand first.", "selection_required")
     if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"} and context.table_index is None:
         return ActionAvailability(False, "Select a card on the table first.", "selection_required")
-    if action in hand_actions | {"insert_draw_deck", "insert_discard_pile"}:
+    if action in hand_actions | {"insert_draw_deck", "insert_private_draw", "insert_discard_pile"}:
         if not isinstance(context.hand_index, int) or isinstance(context.hand_index, bool) or not 0 <= context.hand_index < len(g.players[g.current_player_index].hand):
             return ActionAvailability(False, "The selected hand card is no longer available.", "invalid_selection")
     if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"}:

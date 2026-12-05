@@ -165,6 +165,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_peek_hidden_slot=False,
         allow_blind_swap=False,
         allow_disguised_swap=False,
+        allow_insert_private_draw=False,
         allow_return_personal_cards=False,
     ):
         if type(allow_peek_hidden_slot) is not bool:
@@ -176,6 +177,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_disguised_swap) is not bool:
             raise ValueError("allow_disguised_swap must be true or false")
         self.allow_disguised_swap = allow_disguised_swap
+        if type(allow_insert_private_draw) is not bool:
+            raise ValueError("allow_insert_private_draw must be true or false")
+        self.allow_insert_private_draw = allow_insert_private_draw
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
         self.allow_choose_next_player = allow_choose_next_player

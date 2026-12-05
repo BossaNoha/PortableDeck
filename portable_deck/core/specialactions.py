@@ -146,14 +146,16 @@ class SpecialActions:
         self.log_action(self.players[self.current_player_index].name, "shuffle_draw_deck", draw_pile_id=draw_pile_id)
         return len(pile.cards)
 
-    def insert_hand_card(self, hand_index, destination, position, pile_index=0, draw_pile_id="main"):
+    def insert_hand_card(self, hand_index, destination, position, pile_index=0, draw_pile_id="main", *, private=False):
         if not self.enable_special_actions:
             raise ValueError("Special actions are disabled.")
         if self.current_player_index in self.left_players:
             raise ValueError("This player has left the game.")
         if self.pending_point_request is not None or self.pending_pot_withdrawal is not None:
             raise ValueError("Complete the pending confirmation first.")
-        if destination == "draw" and self.allow_insert_draw_deck:
+        if private and (destination != "draw" or not self.allow_insert_private_draw):
+            raise ValueError("Private placement is disabled.")
+        if destination == "draw" and (private or self.allow_insert_draw_deck):
             from .drawpiles import resolve_draw_pile
             pile = resolve_draw_pile(self, draw_pile_id).cards
         elif destination == "discard" and self.allow_insert_discard_pile and self.enable_discard_pile:
@@ -162,17 +164,20 @@ class SpecialActions:
             pile = self.discard_piles[pile_index]
         else:
             raise ValueError("This placement is disabled.")
+        limit = len(pile) + 1 if private else 10
+        position_help = (f"Use 1 through {limit} from the top or -1 through -{limit} from the bottom."
+                         if private else "Use 1–10 (from top), -1–-10 (from bottom), or X (outside both ten-position ranges).")
         if isinstance(position, str):
             position = position.strip()
             if position.casefold() == "x":
                 position = "X"
-            elif re.fullmatch(r"-?(?:[1-9]|10)", position):
+            elif re.fullmatch(r"-?[1-9][0-9]*" if private else r"-?(?:[1-9]|10)", position):
                 position = int(position)
             else:
-                raise ValueError("Use 1–10 (from top), -1–-10 (from bottom), or X (outside both ten-position ranges).")
+                raise ValueError(position_help)
         if position != "X" and (not isinstance(position, int) or isinstance(position, bool)
-                                or not 1 <= abs(position) <= 10):
-            raise ValueError("Use 1–10 (from top), -1–-10 (from bottom), or X (outside both ten-position ranges).")
+                                or not 1 <= abs(position) <= limit):
+            raise ValueError(position_help)
         if position != "X" and abs(position) > len(pile) + 1:
             raise ValueError(f"This pile only has {len(pile) + 1} available positions from either end.")
         if position == "X" and len(pile) < 20:
@@ -185,6 +190,9 @@ class SpecialActions:
         offset = top_offset if destination == "draw" else len(pile) - top_offset
         card = player.play_card(hand_index)
         pile.insert(offset, card)
+        if private:
+            self.log_action(player.name, "insert_private_draw")
+            return True
         self.record_event({"player": player.name, "action": "insert_hand_card", "card": card,
                              "destination": destination, "position": position, "pile_index": pile_index,
                              **({"draw_pile_id": draw_pile_id} if destination == "draw" else {})})

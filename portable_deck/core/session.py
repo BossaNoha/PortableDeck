@@ -247,6 +247,8 @@ class SessionController:
             "leave_session": lambda: g.leave_session(),
             "play_personal_pile": lambda: g.play_to_personal_pile(card + 1, parameters["owner"], parameters["pile_index"]),
             "take_personal_pile": lambda: g.take_from_personal_pile(parameters["owner"], parameters["pile_index"]),
+            "insert_private_draw": lambda: g.insert_hand_card(card + 1, "draw", parameters["position"],
+                                                               draw_pile_id=context.draw_pile_id, private=True),
             "insert_draw_deck": lambda: g.insert_hand_card(card + 1, "draw", parameters["position"], draw_pile_id=context.draw_pile_id),
             "insert_discard_pile": lambda: g.insert_hand_card(card + 1, "discard", parameters["position"], parameters.get("pile_index", 0)),
         }
