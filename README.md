@@ -2532,3 +2532,7 @@ the host and returns a detached card to an open table slot.
 Use `create-token NAME` and `copy-card CARD` to put a new object directly on the
 table. Use `remove-object CARD` to remove a generated object. Copies get their own
 identity and retain the source definition and faces.
+
+Use `card-control CARD PLAYER` to assign a face-up card to another controller
+and `return-control CARD` to return control to the recorded owner. Control
+is public and independent of the card's table position.

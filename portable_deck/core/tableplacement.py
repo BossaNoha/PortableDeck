@@ -71,6 +71,8 @@ class TablePlacementActions:
             self.cards_played_this_turn += 1
             entry = {"player": player.name, "card": card, "face_up": bool(face_up)}
             entry["position"] = position
+            from .tableobjects import remember_owner
+            remember_owner(self, card, self.current_player_index)
             self.table_cards.append(entry)
             self.log_action(player.name, "play", card if face_up else None, face_up=bool(face_up))
             return card

@@ -6,6 +6,8 @@ from .core.session import ActionResult
 
 # Each entry supplies the usage, model operation and positional argument types.
 COMMANDS = {
+    "card-control": ("CARD PLAYER", tableobjects.change_control, (int, int)),
+    "return-control": ("CARD", tableobjects.return_control, (int,)),
     "create-token": ("NAME", tableobjects.create_token, (str,)),
     "copy-card": ("CARD", tableobjects.copy_card, (int,)),
     "remove-object": ("CARD", tableobjects.remove_object, (int,)),

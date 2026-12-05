@@ -39,6 +39,12 @@ def describe_card(game, card):
     counters = details.get("counters", {})
     options = [value for value in (status, ", ".join(markers)) if value]
     options.extend(f"{name}={amount}" for name, amount in counters.items())
+    owner = details.get("owner")
+    controller = details.get("controller")
+    if owner is not None:
+        options.append(f"owner: {game.players[owner].name}")
+    if controller is not None:
+        options.append(f"control: {game.players[controller].name}")
     if "generated" in details:
         options.append(details["generated"])
     attachments = details.get("attachments", [])
@@ -111,6 +117,7 @@ def put_on_table(game, card):
     require(game.enable_table, "The table is disabled.")
     position = game.default_table_position()
     require(position is not None and tuple(position) in game.available_table_positions(), "There is no space on the table.")
+    remember_owner(game, card, game.current_player_index)
     game.table_cards.append({"player": game.players[game.current_player_index].name,
                              "card": card, "position": list(position), "face_up": True})
 
@@ -146,7 +153,7 @@ def create_token(game, name):
     require(bool(name.strip()), "Enter a token name.")
     token = CardInstance(CardDefinition(name))
     put_on_table(game, token)
-    game.card_states[token.instance_id] = {"generated": "token"}
+    game.card_states[token.instance_id]["generated"] = "token"
     return f"Created token {name}."
 
 
@@ -160,7 +167,7 @@ def copy_card(game, number):
         copied["faces"] = details["faces"].copy()
     if "face" in details:
         copied["face"] = details["face"]
-    game.card_states[clone.instance_id] = copied
+    game.card_states[clone.instance_id].update(copied)
     return f"Created a copy of {source}."
 
 
@@ -172,3 +179,27 @@ def remove_object(game, number):
     game.table_cards.pop(number - 1)
     del game.card_states[card.instance_id]
     return f"Removed {details['generated']} {card}."
+
+
+def remember_owner(game, card, seat):
+    if isinstance(card, CardInstance):
+        details = game.card_states.setdefault(card.instance_id, {})
+        details.setdefault("owner", seat)
+
+
+def change_control(game, number, seat):
+    require(seat - 1 in game.active_player_indices(), "Choose an active player.")
+    entry = table_entry(game, number)
+    card = card_instance(entry)
+    previous = next((index for index, player in enumerate(game.players)
+                     if player.name == entry["player"]), None)
+    remember_owner(game, card, previous)
+    game.card_states[card.instance_id]["controller"] = seat - 1
+    return f"{game.players[seat - 1].name} now controls {card}."
+
+
+def return_control(game, number):
+    entry = table_entry(game, number)
+    owner = card_state(game, entry["card"]).get("owner")
+    require(owner is not None, "This card has no recorded owner.")
+    return change_control(game, number, owner + 1)
