@@ -12,15 +12,16 @@ def require(condition, code, message):
         raise ActionValidationError(code, message)
 
 
-def open_round(game):
+def open_round(game, size=1):
     require(game.group_round is None, "group_round_pending", "Close the current group round first.")
+    require(type(size) is int and size >= 1, "invalid_group_size", "Choose a positive response size.")
     players = game.active_player_indices()
     require(len(players) >= 2, "not_enough_players", "At least two active players are needed.")
     require(all(game.can_view_hand(owner, owner)
                 and not any(game.can_view_hand(viewer, owner) for viewer in players if viewer != owner)
                 for owner in players), "non_private_hand", "Submissions require owner-only hands.")
-    game.group_round = {"mode": "anonymous submissions", "players": players, "size": 1,
-                        "entries": [], "revealed": False}
+    game.group_round = {"mode": "anonymous submissions", "players": players, "size": size,
+                        "entries": [], "revealed": False, "winner": None}
     game.log_action("", "group_open", mode=game.group_round["mode"], count=len(players))
 
 
@@ -61,6 +62,16 @@ def reveal_round(game):
     game.log_action("", "group_reveal", choices=[entry["cards"].copy() for entry in state["entries"]])
 
 
+def choose_winner(game, response):
+    state = require_round(game, revealed=True)
+    require(state.get("winner") is None, "winner_already_chosen", "The winning response is already recorded.")
+    require(type(response) is int and 0 <= response < len(state["entries"]),
+            "invalid_response", "Choose a revealed response number.")
+    state["winner"] = response
+    author = game.players[state["entries"][response]["author"]].name
+    game.log_action("", "group_winner", response=response + 1, author=author)
+
+
 def close_round(game, draw_pile_id="main"):
     state = require_round(game, revealed=True)
     require(any(info.id == draw_pile_id and info.owner is None for info in game.draw_piles.view()),
@@ -78,7 +89,7 @@ def restore_round(state, player_count):
     def player(index):
         return type(index) is int and 0 <= index < player_count
     if (not isinstance(state, dict) or state.get("mode") != "anonymous submissions"
-            or state.get("size") != 1 or type(state.get("revealed")) is not bool
+            or type(state.get("size")) is not int or state["size"] < 1 or type(state.get("revealed")) is not bool
             or not isinstance(state.get("players"), list) or not all(map(player, state["players"]))
             or len(set(state["players"])) != len(state["players"])
             or not isinstance(state.get("entries"), list)
@@ -88,6 +99,10 @@ def restore_round(state, player_count):
                    or not all(isinstance(card, str) for card in entry["cards"]) for entry in state["entries"])
             or len({entry["author"] for entry in state["entries"]}) != len(state["entries"])):
         raise ValueError("Invalid saved group round.")
+    winner = state.get("winner")
+    if winner is not None and (not state["revealed"] or type(winner) is not int
+                               or not 0 <= winner < len(state["entries"])):
+        raise ValueError("Invalid saved winning response.")
     return copy.deepcopy(state)
 
 
@@ -96,6 +111,7 @@ GROUP_ACTIONS = {
     "group_submit": submit_cards,
     "group_reveal": reveal_round,
     "group_close": close_round,
+    "group_winner": choose_winner,
 }
 
 

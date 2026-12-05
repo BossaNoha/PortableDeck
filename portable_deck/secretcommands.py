@@ -1,6 +1,9 @@
 """Argument notation shared by the hotseat interfaces."""
 GROUP_COMMANDS = {
     "open-anonymous": ("group_open", "Open anonymous submissions", ""),
+    "open-responses": ("group_open", "Open anonymous multi-card responses", "SIZE"),
+    "submit-response": ("group_submit", "Submit an ordered anonymous response", "CARD CARD [...]"),
+    "choose-response": ("group_winner", "Name a winning response", "RESPONSE"),
     "submit-card": ("group_submit", "Submit one anonymous card", "CARD"),
     "reveal-group": ("group_reveal", "Reveal group choices", ""),
     "close-group": ("group_close", "Close the group round", ""),
@@ -30,11 +33,18 @@ def parse_slot(value):
 
 def execute_secret_command(session, command, args, draw_pile_id="main", *, choice=None):
     action, _, usage = COMMANDS[command]
-    if len(args) != len(usage.split()):
+    if (len(args) < 2 if command == "submit-response" else len(args) != len(usage.split())):
         raise ValueError(f"Use {command} {usage}.")
     if command in GROUP_COMMANDS:
-        if command == "submit-card":
-            return session.execute(action, indices=(int(args[0]) - 1,))
+        if command in {"submit-card", "submit-response"}:
+            return session.execute(action, indices=tuple(int(value) - 1 for value in args))
+        if command == "open-responses":
+            size = int(args[0])
+            if size < 2:
+                raise ValueError("Choose at least two cards per response.")
+            return session.execute(action, size=size)
+        if command == "choose-response":
+            return session.execute(action, response=int(args[0]) - 1)
         if command == "close-group":
             return session.execute(action, draw_pile_id=draw_pile_id)
         return session.execute(action)

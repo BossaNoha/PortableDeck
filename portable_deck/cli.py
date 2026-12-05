@@ -127,8 +127,11 @@ class CLIClient:
                 if self.turn_flow.pending:
                     raise ValueError("Confirm the pending handoff first.")
                 choice = None
-                if command == "submit-card" and not args and sys.stdin.isatty():
-                    args = shlex.split(getpass.getpass("Private card number: "))
+                if command in {"submit-card", "submit-response"} and not args and sys.stdin.isatty():
+                    try:
+                        args = shlex.split(getpass.getpass("Private card numbers: "))
+                    except EOFError:
+                        return True
                 if command == "disguise-swap":
                     if len(args) == 3:
                         choice = args.pop()

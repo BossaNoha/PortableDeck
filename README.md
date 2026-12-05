@@ -2461,3 +2461,10 @@ In an interactive terminal, enter `submit-card` alone for a no-echo prompt.
 without authors. `close-group` shuffles the used cards into the selected shared
 draw source. Unfinished rounds resume from session saves. Undo is unavailable
 during the round, and group actions clear earlier Undo history.
+
+### Ordered anonymous responses (F10)
+
+Use `open-responses SIZE` and `submit-response CARD CARD [...]` to submit the
+same number of cards per player in the specified order. `reveal-group` shuffles
+whole responses. `choose-response RESPONSE` publishes just the winning
+response's author. Identical responses retain separate numbers and authors.

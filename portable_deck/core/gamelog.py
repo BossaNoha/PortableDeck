@@ -16,6 +16,8 @@ def format_game_event(event):
     if action == "group_reveal":
         return "Revealed group choices: " + "; ".join(
             f"{number}. {', '.join(cards)}" for number, cards in enumerate(event["choices"], 1))
+    if action == "group_winner":
+        return f"Winning response {event['response']} was submitted by {event['author']}."
     if action == "group_close":
         return "Closed the group round."
     if action == "discard_personal_cards":
