@@ -61,8 +61,10 @@ class SessionController:
 
     def record_state(self, before, *, record_undo=True):
         after = self.game.capture_undo_state()
-        changed = before != after
-        gameplay_changed = any(before[key] != after[key] for key in before if key != "score_alerts_seen")
+        from .cardinstance import encode_cards
+        before_data, after_data = encode_cards(before), encode_cards(after)
+        changed = before_data != after_data
+        gameplay_changed = any(before_data[key] != after_data[key] for key in before if key != "score_alerts_seen")
         if gameplay_changed:
             if not record_undo:
                 self.game.undo_stack.clear()

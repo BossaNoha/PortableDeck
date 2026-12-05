@@ -38,7 +38,9 @@ def populate_draw_piles(game):
     for entry in game.draw_pile_setup if game.enable_draw_pile_setup else ():
         count = entry["count"]
         if entry.get("mode") == "independent":
-            pile = DrawPile(DeckDefinition.from_data(entry["definition"]).expanded_cards())
+            from .deck import Deck
+            deck = Deck.from_definition(entry["definition"])
+            pile = deck.draw_pile
             pile.shuffle()
             cards = pile.cards
         else:

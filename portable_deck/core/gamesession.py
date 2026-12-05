@@ -1,6 +1,7 @@
 """Serialization helpers for saving and restoring game sessions."""
 import copy
 
+from .cardinstance import decode_cards, encode_cards
 from .deck import Deck
 from .player import Player
 
@@ -192,10 +193,11 @@ def export_session(game):
         "pending_pot_withdrawal": game.pending_pot_withdrawal,
         "undo_stack": game.undo_stack,
     }
-    return copy.deepcopy(state)
+    return encode_cards(state)
 
 
 def restore_session(game_class, state):
+    state = decode_cards(state)
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
