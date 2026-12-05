@@ -1,7 +1,6 @@
 """Immutable card projections containing only identities visible to a player."""
 from dataclasses import dataclass
-from .cardinstance import CardInstance
-from .tableobjects import card_state, describe_card, face_art
+from .tableobjects import describe_card
 from .actionavailability import ActionContext, ActionAvailability, action_availability
 
 
@@ -10,7 +9,6 @@ class CardView:
     index: int
     card: str | None
     revealed: bool
-    artwork: str = ""
 
 
 @dataclass(frozen=True)
@@ -47,15 +45,10 @@ def build_player_hands_view(game, viewer):
     hands = []
     for owner, player in enumerate(game.players):
         full = game.pending_shared_offer is None and game.can_view_hand(viewer, owner)
-        cards = []
-        for index, card in enumerate(player.hand):
-            revealed = index in player.revealed_indices
-            if game.pending_shared_offer is None and (full or revealed):
-                label = card_state(game, card).get("face", str(card))
-                cards.append(CardView(index, label, revealed, face_art(game, card)))
-            else:
-                cards.append(CardView(index, None, revealed))
-        hands.append(HandView(owner, player.name, full, tuple(cards)))
+        cards = tuple(CardView(i, card if game.pending_shared_offer is None and (full or i in player.revealed_indices) else None,
+                               i in player.revealed_indices)
+                      for i, card in enumerate(player.hand))
+        hands.append(HandView(owner, player.name, full, cards))
     return PlayerHandsView(viewer, game.players[viewer].name, tuple(hands))
 
 
@@ -66,7 +59,6 @@ class TableCardView:
     player: str
     position: tuple[int, int]
     face_up: bool
-    artwork: str = ""
 
 
 @dataclass(frozen=True)
@@ -86,15 +78,9 @@ def build_player_table_view(game, viewer):
     A disabled table exposes no cards or targets.
     """
     _validate_viewer(game, viewer)
-    def artwork(entry):
-        card = entry["card"]
-        if not isinstance(card, CardInstance):
-            return ""
-        return face_art(game, card) if entry.get("face_up", True) else card.definition.back
-
     cards = tuple(TableCardView(
         i, describe_card(game, entry["card"]) if entry.get("face_up", True) else None,
-        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), artwork(entry))
+        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)))
         for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
     positions = game.available_table_positions() if game.enable_table else set()
     if (game.enable_table and not game.allow_positioned_play

@@ -2501,37 +2501,15 @@ bottom of that pile. `reveal-group` shows the selected phases together.
 The original cards stay in their owner's separate pile, ready for the next
 round. Resolve phase effects manually after the reveal.
 
-
-### Card artwork
-
-A deck JSON can include an optional `artwork` object keyed by the expanded card label,
-for example `"Queen of Hearts": {"image": "queen.png", "back": "blue.png"}`.
-Use a Tk-supported image file or a data URL with base64-encoded PNG/GIF.
-File paths resolve from the application's working directory. Embedded images travel with saves.
-A distinct back is public information when the card is face down on the table.
-
-
 ### Manual table objects
 
 Open **Options → Cards and reactions** or use the commands listed by CLI `help`.
 Card numbers are one-based in table order, including face-down slots.
 `inspect-card CARD` shows the card's public details.
-Use `add-face CARD NAME [IMAGE]` to define another face, then `set-face CARD NAME`
-to switch between names, including the original label. Quote text containing spaces.
-
-Use `card-status CARD ready|exhausted` and `card-marker CARD NAME add|remove`
-to show public readiness and markers on a face-up table card.
-
-Use `card-counter CARD NAME VALUE` to set independently named card counters.
-Setting a counter to zero clears its display.
-
-Use `attach-card CHILD HOST` for face-up cards or `attach-token HOST NAME` for a named token.
-Attachments travel with the host. `detach HOST ATTACHMENT` uses the number shown on
-the host and returns a detached card to an open table slot.
 
 Use `create-token NAME` and `copy-card CARD` to put a new object directly on the
 table. Use `remove-object CARD` to remove a generated object. Copies get their own
-identity and retain the source definition and faces.
+identity and retain the source definition.
 
 Use `card-control CARD PLAYER` to assign a face-up card to another controller
 and `return-control CARD` to return control to the recorded owner. Control
@@ -2540,8 +2518,3 @@ is public and independent of the card's table position.
 Use `react-as PLAYER` to let another active player take temporary actions, then
 `return-reaction` to resume the suspended player's turn and counters. The
 configured hotseat handoff applies in both directions.
-
-Use `queue-effect DESCRIPTION [CARD]` to record a paused effect and an optional
-public target. `effects` lists the queue. Resolve or cancel any entry in the agreed
-order with `finish-effect EFFECT resolve|cancel`. The table records the decision.
-Players carry out the effect with the normal actions.

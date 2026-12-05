@@ -188,7 +188,6 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.secret_archive = []
         self.card_states = {}
         self.reaction_turn = None
-        self.reaction_queue = []
         self.group_round = None
         from .secretroles import normalize_secret_role_setup
         self.secret_role_setup = normalize_secret_role_setup(secret_role_setup, num_players)
@@ -537,7 +536,6 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
 
         self.card_states = {}
         self.reaction_turn = None
-        self.reaction_queue = []
         self.secret_archive.clear()
         self.group_round = None
         self.cards_per_player = cards_per_player

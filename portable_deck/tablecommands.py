@@ -8,9 +8,6 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
-    "queue-effect": ("DESCRIPTION [CARD]", tableobjects.queue_effect, (str, int)),
-    "effects": ("", tableobjects.list_effects, ()),
-    "finish-effect": ("EFFECT resolve|cancel", tableobjects.finish_effect, (int, str)),
     "react-as": ("PLAYER", tableobjects.begin_reaction, (int,)),
     "return-reaction": ("", tableobjects.end_reaction, ()),
     "card-control": ("CARD PLAYER", tableobjects.change_control, (int, int)),
@@ -18,15 +15,7 @@ COMMANDS = {
     "create-token": ("NAME", tableobjects.create_token, (str,)),
     "copy-card": ("CARD", tableobjects.copy_card, (int,)),
     "remove-object": ("CARD", tableobjects.remove_object, (int,)),
-    "attach-card": ("CHILD HOST", tableobjects.attach_card, (int, int)),
-    "attach-token": ("HOST NAME", tableobjects.attach_marker, (int, str)),
-    "detach": ("HOST ATTACHMENT", tableobjects.detach, (int, int)),
-    "card-counter": ("CARD NAME VALUE", tableobjects.set_counter, (int, str, int)),
-    "card-status": ("CARD ready|exhausted", tableobjects.set_status, (int, str)),
-    "card-marker": ("CARD NAME add|remove", tableobjects.set_marker, (int, str, str)),
     "inspect-card": ("CARD", tableobjects.inspect_card, (int,)),
-    "add-face": ("CARD NAME [IMAGE]", tableobjects.add_face, (int, str, str)),
-    "set-face": ("CARD NAME", tableobjects.set_face, (int, str)),
 }
 
 
@@ -59,5 +48,5 @@ def execute_table_command(session, command, arguments):
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"inspect-card", "effects"}
+READ_ONLY = {"inspect-card"}
 

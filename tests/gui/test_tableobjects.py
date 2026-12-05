@@ -18,12 +18,10 @@ class TableObjectsGUITests(unittest.TestCase):
         gui = GameGUI(root, game, confirm_next_turn=True)
         gui.refresh_session_panels()
         root.update()
-        self.assertTrue(gui.hand_frame.card_buttons[0].cget("image"))
         self.assertTrue(game.session.execute("play_face_down", card_index=0).success)
         gui.refresh_session_panels()
         root.update()
         hidden = gui.table_frame.card_buttons[0]
-        self.assertTrue(hidden.cget("image"))
         self.assertNotIn("Sun", hidden.cget("text"))
         self.assertTrue(game.session.execute("flip_table_card", card_index=0).success)
         self.assertTrue(game.session.execute("play_card", card_index=0).success)
@@ -43,30 +41,22 @@ class TableObjectsGUITests(unittest.TestCase):
                 root.update()
                 message.showwarning.assert_not_called()
 
-            for label, value in (("add-face", "1 Moon"), ("set-face", "1 Moon"),
-                                 ("card-status", "1 exhausted"), ("card-marker", "1 Shield add"),
-                                 ("card-counter", "1 Damage 2"), ("attach-card", "2 1"),
-                                 ("attach-token", "1 Energy"), ("card-control", "1 2"),
-                                 ("create-token", "Spark"), ("copy-card", "1"),
-                                 ("remove-object", "3"), ("remove-object", "2"),
-                                 ("queue-effect", "Pause 1")):
+            labels = {menu.entrycget(i, "label") for i in range(menu.index("end") + 1)}
+            self.assertEqual(labels, {"inspect-card", "react-as", "return-reaction", "card-control",
+                                      "return-control", "create-token", "copy-card", "remove-object"})
+            for label, value in (("card-control", "1 2"), ("create-token", "Spark"),
+                                 ("copy-card", "1"), ("remove-object", "4"), ("remove-object", "3")):
                 invoke(label, value)
             self.assertEqual(original, game.table_cards[0]["card"].instance_id)
-            self.assertIn("Moon", gui.table_frame.card_buttons[0].cget("text"))
-            self.assertIn("Damage=2", gui.table_frame.card_buttons[0].cget("text"))
-            self.assertIn("Energy", gui.table_frame.card_buttons[0].cget("text"))
-            invoke("effects")
-            self.assertIn("Pause", message.showinfo.call_args.args[1])
+            self.assertIn("control: Player2", gui.table_frame.card_buttons[0].cget("text"))
             invoke("react-as", "2")
             self.assertTrue(gui.turn_handoff.visible)
             gui.turn_handoff.ready.invoke()
             root.update()
             self.assertEqual(game.current_player_index, 1)
-            invoke("finish-effect", "1 resolve")
             invoke("return-reaction")
             self.assertTrue(gui.turn_handoff.visible)
             gui.turn_handoff.ready.invoke()
             root.update()
             self.assertEqual(game.current_player_index, 0)
-            self.assertFalse(game.reaction_queue)
-            self.assertIn("Resolved effect", gui.log_text.get("1.0", "end"))
+            self.assertIn("resumes the turn", gui.log_text.get("1.0", "end"))
