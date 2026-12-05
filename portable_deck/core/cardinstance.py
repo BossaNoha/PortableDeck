@@ -53,3 +53,60 @@ def decode_cards(value):
     if isinstance(value, (list, tuple)):
         return type(value)(decode_cards(item) for item in value)
     return value
+
+
+def pack_session_cards(state):
+    """Preserve existing label fields and store identity at each card occurrence."""
+    instances = []
+
+    def pack(value, path):
+        if isinstance(value, CardInstance):
+            instances.append([path, encode_cards(value)])
+            return str(value)
+        if isinstance(value, dict):
+            return {key: pack(item, [*path, str(key)]) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return type(value)(pack(item, [*path, index]) for index, item in enumerate(value))
+        return value
+
+    result = pack(state, [])
+    result["card_instances"] = instances
+    return result
+
+
+def unpack_session_cards(state):
+    state = decode_cards(state)
+    instances = {tuple(path): decode_cards(data) for path, data in state.pop("card_instances", [])}
+
+    def unpack(value, path):
+        if path in instances:
+            card = instances.pop(path)
+            if not isinstance(card, CardInstance) or value != card:
+                raise ValueError("Saved card identity does not match its label.")
+            return card
+        if isinstance(value, dict):
+            return {key: unpack(item, (*path, str(key))) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return type(value)(unpack(item, (*path, index)) for index, item in enumerate(value))
+        return value
+
+    result = unpack(state, ())
+    if instances:
+        raise ValueError("Saved card identity points outside the session.")
+    return result
+
+
+def assign_legacy_cards(game):
+    """Create distinct identities where an older format recorded only labels."""
+    def instance(card):
+        return card if isinstance(card, CardInstance) else CardInstance(CardDefinition(card))
+
+    zones = [player.hand for player in game.players]
+    zones.extend(game.draw_piles.get(pile.id).cards for pile in game.draw_piles.view())
+    zones.extend(pile for _, pile in game.all_discard_piles())
+    zones.extend(pile for group in game.personal_piles for pile in group)
+    zones.append(game.secret_archive)
+    for zone in zones:
+        zone[:] = [instance(card) for card in zone]
+    for entry in game.table_cards:
+        entry["card"] = instance(entry["card"])

@@ -1,4 +1,6 @@
 """Manual operations on public table objects."""
+from uuid import uuid4
+
 from .actionerrors import ActionValidationError
 from .cardinstance import CardDefinition, CardInstance
 
@@ -28,7 +30,9 @@ def card_state(game, card):
 
 
 def inspect_card(game, number):
-    return describe_card(game, table_entry(game, number)["card"])
+    entry = table_entry(game, number)
+    row, column = entry["position"]
+    return f"{describe_card(game, entry['card'])} (row {row + 1}, column {column + 1})"
 
 
 def describe_card(game, card):
@@ -236,7 +240,6 @@ def end_reaction(game):
 def queue_effect(game, label, target=None):
     require(bool(label.strip()), "Enter an effect description.")
     card = card_instance(table_entry(game, target)) if target is not None else None
-    from uuid import uuid4
     game.reaction_queue.append({"id": uuid4().hex, "label": label,
                                 "target": card.instance_id if card is not None else None})
     return f"Queued effect: {label}."
@@ -248,8 +251,8 @@ def effect_text(game, effect):
     for number, entry in enumerate(game.table_cards, 1):
         if (entry.get("face_up", True)
                 and getattr(entry["card"], "instance_id", None) == effect["target"]):
-            return f"{effect['label']} → table card {number} ({describe_card(game, entry['card'])})"
-    return f"{effect['label']} → target unavailable on the public table"
+            return f"{effect['label']} targets table card {number} ({describe_card(game, entry['card'])})"
+    return f"{effect['label']} (target unavailable on the public table)"
 
 
 def list_effects(game):

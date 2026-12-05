@@ -690,7 +690,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
 
     def finish_turn(self, next_player=None, skip_next=False):
         """End a turn and report whether it ended the round and cleared the table."""
-        if skip_next or type(skip_next) is not bool:
+        if self.reaction_turn is not None or skip_next or type(skip_next) is not bool:
             from .actionerrors import ActionValidationError
             available = self.session.end_turn_availability(next_player, skip_next=skip_next)
             if not available.allowed:

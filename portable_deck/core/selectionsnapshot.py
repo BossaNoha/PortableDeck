@@ -1,7 +1,7 @@
 """Opaque, transient collection markers for client selection synchronization."""
-import copy
 from dataclasses import dataclass
 from uuid import uuid4
+from .cardinstance import encode_cards
 
 
 @dataclass(frozen=True)
@@ -33,9 +33,10 @@ class _CollectionMarkers:
 
     @staticmethod
     def updated(previous, values):
+        values = encode_cards(values)
         if previous is not None and previous[0] == values:
             return previous
-        return copy.deepcopy(values), uuid4().hex
+        return values, uuid4().hex
 
 
 def build_selection_snapshot(game):

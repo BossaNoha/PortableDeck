@@ -1,7 +1,7 @@
 """Serialization helpers for saving and restoring game sessions."""
 import copy
 
-from .cardinstance import decode_cards, encode_cards
+from .cardinstance import assign_legacy_cards, pack_session_cards, unpack_session_cards
 from .deck import Deck
 from .player import Player
 
@@ -197,13 +197,13 @@ def export_session(game):
         "pending_pot_withdrawal": game.pending_pot_withdrawal,
         "undo_stack": game.undo_stack,
     }
-    return encode_cards(state)
+    return pack_session_cards(state)
 
 
 def restore_session(game_class, state):
-    state = decode_cards(state)
     """Restore independent game state without accessing session or deck files."""
-    state = copy.deepcopy(state)
+    legacy_cards = "card_instances" not in state
+    state = unpack_session_cards(state)
     game = game_class.__new__(game_class)
     from .secretroles import normalize_secret_role_setup, validate_secret_role_assignments
     game.secret_role_setup = normalize_secret_role_setup(state.get("secret_role_setup", {}), len(state["players"]))
@@ -606,5 +606,7 @@ def restore_session(game_class, state):
     game.card_states = state.get("card_states", {})
     game.reaction_turn = state.get("reaction_turn", None)
     game.reaction_queue = state.get("reaction_queue", [])
+    if legacy_cards:
+        assign_legacy_cards(game)
     game.ensure_initial_log()
     return game

@@ -11,14 +11,16 @@ class TurnHandoffController:
         self.pending = False
         self.completing = False
         self.reveal_only = False
+        self.reaction = False
         self._advance = None
 
     def request_reveal(self, player_name, *, reaction=False):
-        """Hide a committed new deal until its starter is ready; cancellation cannot reveal it."""
+        """Hide the next hand until the player accepts the committed handoff."""
         if self.pending:
             return ActionResult(False, message="Finish the pending handoff first.", code="handoff_pending")
         self.pending = True
         self.reveal_only = True
+        self.reaction = reaction
         self.awaiting_skip = False
         message = "Reaction handoff ready." if reaction else "New deal ready."
         hand = "hand" if reaction else "new hand"
@@ -72,6 +74,7 @@ class TurnHandoffController:
             if result.success:
                 self.pending = False
                 self.reveal_only = False
+                self.reaction = False
                 self._advance = None
             return result
         finally:
@@ -79,7 +82,9 @@ class TurnHandoffController:
 
     def cancel(self):
         if self.pending and self.reveal_only:
-            return ActionResult(False, message="The new deal is already committed. Use ready to reveal the starter's hand.", code="handoff_required")
+            message = ("The reaction handoff is already committed. Use ready to reveal the hand."
+                       if self.reaction else "The new deal is already committed. Use ready to reveal the starter's hand.")
+            return ActionResult(False, message=message, code="handoff_required")
         if not self.pending or self.completing:
             return ActionResult(False, message="No cancellable turn handoff is pending.", code="handoff_not_pending")
         self.pending = False
