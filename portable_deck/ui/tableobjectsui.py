@@ -3,7 +3,8 @@ import shlex
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 
-from ..tablecommands import COMMANDS, READ_ONLY, execute_table_command
+from ..app.turnhandoff import TurnHandoffController
+from ..tablecommands import COMMANDS, HANDOFF_COMMANDS, READ_ONLY, execute_table_command
 
 
 def add_table_menu(gui, menu):
@@ -39,4 +40,9 @@ def prompt(gui, command, usage):
     elif command in READ_ONLY:
         messagebox.showinfo(command, result.message, parent=gui.root)
     else:
+        if command in HANDOFF_COMMANDS and gui.confirm_next_turn:
+            if not hasattr(gui, "turn_flow"):
+                gui.turn_flow = TurnHandoffController(gui.session, enabled=True, confirm_skip=gui.confirm_skip)
+            gui.turn_flow.request_reveal(game.players[game.current_player_index].name, reaction=True)
+            gui.turn_handoff.show()
         gui.run_action(lambda: result)

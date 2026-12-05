@@ -13,15 +13,17 @@ class TurnHandoffController:
         self.reveal_only = False
         self._advance = None
 
-    def request_reveal(self, player_name):
+    def request_reveal(self, player_name, *, reaction=False):
         """Hide a committed new deal until its starter is ready; cancellation cannot reveal it."""
         if self.pending:
             return ActionResult(False, message="Finish the pending handoff first.", code="handoff_pending")
         self.pending = True
         self.reveal_only = True
         self.awaiting_skip = False
-        self._advance = lambda: ActionResult(True, message="New deal ready.", code="handoff_complete")
-        return ActionResult(True, message=f"Pass to {player_name}; use ready to reveal the new hand.", code="handoff_required")
+        message = "Reaction handoff ready." if reaction else "New deal ready."
+        hand = "hand" if reaction else "new hand"
+        self._advance = lambda: ActionResult(True, message=message, code="handoff_complete")
+        return ActionResult(True, message=f"Pass to {player_name}; use ready to reveal the {hand}.", code="handoff_required")
 
     def request(self, advance, *, next_player=None, skip_next=False):
         if self.pending:

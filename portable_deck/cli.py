@@ -25,7 +25,7 @@ HELP = "Commands: return-pile PLAYER PILE top|bottom CARD [CARD ...], return-tab
 from .secretcommands import COMMANDS, PRIVATE_GROUP_COMMANDS, SLOT_HELP, execute_secret_command
 
 
-from .tablecommands import COMMANDS as TABLE_COMMANDS, execute_table_command
+from .tablecommands import COMMANDS as TABLE_COMMANDS, HANDOFF_COMMANDS, execute_table_command
 
 
 class CLIClient:
@@ -130,7 +130,13 @@ class CLIClient:
                 if self.turn_flow.pending:
                     raise ValueError("Confirm the pending handoff first.")
                 result = execute_table_command(self.session, command, args)
+                handoff = None
+                if result.success and command in HANDOFF_COMMANDS and self.turn_flow.enabled:
+                    name = self.game.players[self.game.current_player_index].name
+                    handoff = self.turn_flow.request_reveal(name, reaction=True)
                 self.report_result(command, result)
+                if handoff:
+                    self.report_result(command, handoff)
                 return True
             if command in COMMANDS:
                 if self.turn_flow.pending:

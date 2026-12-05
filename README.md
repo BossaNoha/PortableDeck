@@ -2536,3 +2536,7 @@ identity and retain the source definition and faces.
 Use `card-control CARD PLAYER` to assign a face-up card to another controller
 and `return-control CARD` to return control to the recorded owner. Control
 is public and independent of the card's table position.
+
+Use `react-as PLAYER` to let another active player take temporary actions, then
+`return-reaction` to resume the suspended player's turn and counters. The
+configured hotseat handoff applies in both directions.

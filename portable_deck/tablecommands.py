@@ -5,7 +5,11 @@ from .core.session import ActionResult
 
 
 # Each entry supplies the usage, model operation and positional argument types.
+HANDOFF_COMMANDS = {"react-as", "return-reaction"}
+
 COMMANDS = {
+    "react-as": ("PLAYER", tableobjects.begin_reaction, (int,)),
+    "return-reaction": ("", tableobjects.end_reaction, ()),
     "card-control": ("CARD PLAYER", tableobjects.change_control, (int, int)),
     "return-control": ("CARD", tableobjects.return_control, (int,)),
     "create-token": ("NAME", tableobjects.create_token, (str,)),

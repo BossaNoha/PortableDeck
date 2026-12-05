@@ -203,3 +203,31 @@ def return_control(game, number):
     owner = card_state(game, entry["card"]).get("owner")
     require(owner is not None, "This card has no recorded owner.")
     return change_control(game, number, owner + 1)
+
+
+TURN_COUNTS = ("cards_drawn_this_turn", "discard_draws_this_turn", "cards_played_this_turn")
+
+
+def begin_reaction(game, seat):
+    require(game.reaction_turn is None, "A reaction is already in progress.")
+    require(not game.pending_point_request and not game.pending_pot_withdrawal,
+            "Complete pending confirmations first.")
+    reactor = seat - 1
+    require(reactor in game.active_player_indices() and reactor != game.current_player_index,
+            "Choose a different active player.")
+    game.reaction_turn = {"player": game.current_player_index,
+                          "counts": {key: getattr(game, key) for key in TURN_COUNTS}}
+    game.current_player_index = reactor
+    for key in TURN_COUNTS:
+        setattr(game, key, 0)
+    return f"{game.players[reactor].name} may react."
+
+
+def end_reaction(game):
+    saved = game.reaction_turn
+    require(saved is not None, "No reaction is in progress.")
+    game.current_player_index = saved["player"]
+    for key, value in saved["counts"].items():
+        setattr(game, key, value)
+    game.reaction_turn = None
+    return f"{game.players[game.current_player_index].name} resumes the turn."

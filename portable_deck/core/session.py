@@ -119,10 +119,16 @@ class SessionController:
         if g.pending_shared_offer is not None and action != "choose_shared_offer":
             return ActionResult(False, message="Finish the shared offer first.", code="shared_offer_pending")
         from .groupchoices import GROUP_ACTIONS, execute_group_action
+        if g.reaction_turn is not None and action in GROUP_ACTIONS:
+            return ActionResult(False, message="Return from the reaction first.", code="reaction_pending")
         if action in GROUP_ACTIONS:
             return execute_group_action(self, action, **parameters)
         if g.group_round is not None and action in {"new_deal", "return_player"}:
             return ActionResult(False, message="Close the group round first.", code="group_round_pending")
+        if g.reaction_turn is not None and action in {
+            "leave_session", "return_player", "new_deal", "start_shared_offer",
+        }:
+            return ActionResult(False, message="Return from the reaction first.", code="reaction_pending")
         card = parameters.get("card_index")
         position = parameters.get("target_position")
         context = ActionContext(hand_index=card, table_index=card, target_position=position,
@@ -375,6 +381,8 @@ class SessionController:
     def end_turn_availability(self, next_player=None, skip_next=False):
         """Describe whether this player can advance the turn right now."""
         from .actionavailability import ActionAvailability
+        if self.game.reaction_turn is not None:
+            return ActionAvailability(False, "Return from the reaction first.", "reaction_pending")
         if self.game.pending_shared_offer is not None:
             return ActionAvailability(False, "Finish the shared offer first.", "shared_offer_pending")
         if type(skip_next) is not bool:
