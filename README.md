@@ -2509,3 +2509,12 @@ for example `"Queen of Hearts": {"image": "queen.png", "back": "blue.png"}`.
 Use a Tk-supported image file or a data URL with base64-encoded PNG/GIF.
 File paths resolve from the application's working directory. Embedded images travel with saves.
 A distinct back is public information when the card is face down on the table.
+
+
+### Manual table objects
+
+Open **Options → Cards and reactions** or use the commands listed by CLI `help`.
+Card numbers are one-based in table order, including face-down slots.
+`inspect-card CARD` shows the card's public details.
+Use `add-face CARD NAME [IMAGE]` to define another face, then `set-face CARD NAME`
+to switch between names, including the original label. Quote text containing spaces.

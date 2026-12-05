@@ -1,0 +1,68 @@
+"""Manual operations on public table objects."""
+from .actionerrors import ActionValidationError
+from .cardinstance import CardDefinition, CardInstance
+
+
+def require(condition, message):
+    if not condition:
+        raise ActionValidationError("table_operation_unavailable", message)
+
+
+def table_entry(game, number):
+    require(game.enable_table and game._valid_table_card_index(number - 1),
+            "Choose a valid table card number.")
+    entry = game.table_cards[number - 1]
+    require(entry.get("face_up", True), "Choose a face-up table card.")
+    return entry
+
+
+def card_instance(entry):
+    card = entry["card"]
+    if not isinstance(card, CardInstance):
+        card = entry["card"] = CardInstance(CardDefinition(card))
+    return card
+
+
+def card_state(game, card):
+    return game.card_states.get(getattr(card, "instance_id", None), {})
+
+
+def inspect_card(game, number):
+    return describe_card(game, table_entry(game, number)["card"])
+
+
+def describe_card(game, card):
+    details = card_state(game, card)
+    return details.get("face", str(card))
+
+
+def face_art(game, card):
+    details = card_state(game, card)
+    if "face" in details:
+        return details["faces"].get(details["face"], "")
+    return card.definition.image if isinstance(card, CardInstance) else ""
+
+
+def add_face(game, number, name, image=""):
+    entry = table_entry(game, number)
+    require(bool(name.strip()) and name != str(entry["card"]), "Enter a distinct face name.")
+    card = card_instance(entry)
+    details = game.card_states.setdefault(card.instance_id, {})
+    faces = details.setdefault("faces", {})
+    require(name not in faces, "This face already exists.")
+    faces[name] = image
+    return f"Added face {name} to {card}."
+
+
+def set_face(game, number, name):
+    entry = table_entry(game, number)
+    card = entry["card"]
+    details = card_state(game, card)
+    require(name == str(card) or name in details.get("faces", {}), "Choose a defined face.")
+    require(isinstance(card, CardInstance), "Add an alternate face first.")
+    details = game.card_states.setdefault(card.instance_id, {})
+    if name == str(card):
+        details.pop("face", None)
+    else:
+        details["face"] = name
+    return f"{card} changed its active face to {name}."

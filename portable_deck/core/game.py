@@ -186,6 +186,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             raise ValueError("allow_secret_archive must be true or false")
         self.allow_secret_archive = allow_secret_archive
         self.secret_archive = []
+        self.card_states = {}
         self.group_round = None
         from .secretroles import normalize_secret_role_setup
         self.secret_role_setup = normalize_secret_role_setup(secret_role_setup, num_players)
@@ -532,6 +533,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
                 f"the deck has {available_cards} cards, but {required_cards} are required."
             )
 
+        self.card_states = {}
         self.secret_archive.clear()
         self.group_round = None
         self.cards_per_player = cards_per_player

@@ -1,6 +1,7 @@
 """Immutable card projections containing only identities visible to a player."""
 from dataclasses import dataclass
 from .cardinstance import CardInstance
+from .tableobjects import describe_card, face_art
 from .actionavailability import ActionContext, ActionAvailability, action_availability
 
 
@@ -83,10 +84,10 @@ def build_player_table_view(game, viewer):
         card = entry["card"]
         if not isinstance(card, CardInstance):
             return ""
-        return card.definition.image if entry.get("face_up", True) else card.definition.back
+        return face_art(game, card) if entry.get("face_up", True) else card.definition.back
 
     cards = tuple(TableCardView(
-        i, entry["card"] if entry.get("face_up", True) else None,
+        i, describe_card(game, entry["card"]) if entry.get("face_up", True) else None,
         entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), artwork(entry))
         for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
     positions = game.available_table_positions() if game.enable_table else set()

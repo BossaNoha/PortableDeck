@@ -9,6 +9,8 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "table_operation":
+        return f"{player}: {event['message']}"
     if action == "group_open":
         return f"Opened {event['mode']} for {event['count']} players."
     if action == "group_submit":
