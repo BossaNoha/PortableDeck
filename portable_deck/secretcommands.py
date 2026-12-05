@@ -1,5 +1,8 @@
 """Argument notation shared by the hotseat interfaces."""
+PRIVATE_GROUP_COMMANDS = {"submit-card", "submit-response", "vote"}
 GROUP_COMMANDS = {
+    "open-ballot": ("group_open", "Open a secret ballot", "number|player|yes-no summary|named"),
+    "vote": ("group_vote", "Cast a sealed vote", "CHOICE"),
     "open-anonymous": ("group_open", "Open anonymous submissions", ""),
     "open-responses": ("group_open", "Open anonymous multi-card responses", "SIZE"),
     "submit-response": ("group_submit", "Submit an ordered anonymous response", "CARD CARD [...]"),
@@ -36,6 +39,10 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
     if (len(args) < 2 if command == "submit-response" else len(args) != len(usage.split())):
         raise ValueError(f"Use {command} {usage}.")
     if command in GROUP_COMMANDS:
+        if command == "open-ballot":
+            return session.execute(action, mode="ballot", ballot_kind=args[0], disclosure=args[1])
+        if command == "vote":
+            return session.execute(action, choice=args[0])
         if command in {"submit-card", "submit-response"}:
             return session.execute(action, indices=tuple(int(value) - 1 for value in args))
         if command == "open-responses":

@@ -2468,3 +2468,11 @@ Use `open-responses SIZE` and `submit-response CARD CARD [...]` to submit the
 same number of cards per player in the specified order. `reveal-group` shuffles
 whole responses. `choose-response RESPONSE` publishes just the winning
 response's author. Identical responses retain separate numbers and authors.
+
+### Secret ballots (F11)
+
+Use `open-ballot number|player|yes-no summary|named` to choose the ballot
+type and disclosure. Each player locks one `vote CHOICE` before passing
+the turn. Player choices use seat numbers. Enter `vote` without arguments
+for the interactive no-echo prompt. `reveal-group` publishes totals or
+named votes, according to the policy selected when the ballot opened.

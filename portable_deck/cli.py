@@ -22,7 +22,7 @@ from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pi
 HELP = "Commands: return-pile PLAYER PILE top|bottom CARD [CARD ...], return-table top|bottom CARD [CARD ...], draw-random COUNT, draw-bottom COUNT, transfer-draw COUNT TARGET top|bottom, deal-pile COUNT PLAYER PILE, discard-draw COUNT shared|personal PILE, place-hidden COUNT, reveal-many COUNT, reveal-table, new-deal, exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, discard-pile-cards PLAYER PILE shared|personal DISCARD_PILE CARD [CARD ...] (pile card numbers bottom first), take-pile PLAYER PILE, take-pile-cards PLAYER PILE CARD [CARD ...] (pile card numbers bottom first), transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, transfer-pile-cards SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE CARD [CARD ...] (pile card numbers bottom first), show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, draw-to SIZE, deal-to SIZE [PLAYER TARGET ...], deal COUNT [PLAYER ...], deal-counts PLAYER COUNT [PLAYER COUNT ...], shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
-from .secretcommands import COMMANDS, GROUP_COMMANDS, SLOT_HELP, execute_secret_command
+from .secretcommands import COMMANDS, PRIVATE_GROUP_COMMANDS, SLOT_HELP, execute_secret_command
 
 
 class CLIClient:
@@ -127,9 +127,9 @@ class CLIClient:
                 if self.turn_flow.pending:
                     raise ValueError("Confirm the pending handoff first.")
                 choice = None
-                if command in {"submit-card", "submit-response"} and not args and sys.stdin.isatty():
+                if command in PRIVATE_GROUP_COMMANDS and not args and sys.stdin.isatty():
                     try:
-                        args = shlex.split(getpass.getpass("Private card numbers: "))
+                        args = shlex.split(getpass.getpass("Private choice: "))
                     except EOFError:
                         return True
                 if command == "disguise-swap":
