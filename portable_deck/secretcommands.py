@@ -1,7 +1,10 @@
 """Argument notation shared by the hotseat interfaces."""
-PRIVATE_GROUP_COMMANDS = {"submit-card", "submit-response", "select-cards", "vote"}
-VARIABLE_CARD_COMMANDS = {"submit-response": 2, "select-cards": 1}
+PRIVATE_GROUP_COMMANDS = {"submit-card", "submit-response", "select-cards", "select-phases", "vote"}
+VARIABLE_CARD_COMMANDS = {"submit-response": 2, "select-cards": 1, "select-phases": 2}
 GROUP_COMMANDS = {
+    "open-phases": ("group_open", "Open joint phase selection", "SIZE"),
+    "phase-cards": ("group_phase_cards", "View your private phase set", "PILE"),
+    "select-phases": ("group_select_phases", "Lock phases from your private set", "PILE CARD [CARD ...]"),
     "pass-hands": ("group_pass_hands", "Pass all remaining hands", "left|right"),
     "open-selection": ("group_open", "Open a joint table selection", "SIZE"),
     "select-cards": ("group_submit", "Lock cards for the joint table reveal", "CARD [CARD ...]"),
@@ -44,6 +47,13 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
     if (len(args) < minimum if minimum is not None else len(args) != len(usage.split())):
         raise ValueError(f"Use {command} {usage}.")
     if command in GROUP_COMMANDS:
+        if command == "open-phases":
+            return session.execute(action, mode="phase", size=int(args[0]))
+        if command == "phase-cards":
+            return session.execute(action, pile=int(args[0]) - 1)
+        if command == "select-phases":
+            return session.execute(action, pile=int(args[0]) - 1,
+                                   indices=tuple(int(value) - 1 for value in args[1:]))
         if command == "pass-hands":
             return session.execute(action, direction=args[0])
         if command == "open-ballot":

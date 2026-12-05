@@ -16,8 +16,9 @@ def format_game_event(event):
     if action == "group_reveal":
         return "Revealed group choices: " + "; ".join(
             f"{number}. {', '.join(cards)}" for number, cards in enumerate(event["choices"], 1))
-    if action == "group_table_reveal":
-        return "Revealed table choices: " + "; ".join(
+    if action in ("group_table_reveal", "group_phase_reveal"):
+        label = "Revealed phases" if action == "group_phase_reveal" else "Revealed table choices"
+        return f"{label}: " + "; ".join(
             f"{player}: {', '.join(cards)}" for player, cards in event["choices"])
     if action == "group_ballot":
         label = "Ballot totals" if event["disclosure"] == "summary" else "Revealed votes"

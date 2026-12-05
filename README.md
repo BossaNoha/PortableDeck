@@ -2491,3 +2491,12 @@ After closing the joint selection, use `pass-hands left` or `pass-hands right`.
 Left sends each remaining hand to the next active seat in ascending order.
 Right sends it the other way. Seats that have left are skipped. The move
 replaces all hands together and preserves card order and revealed markers.
+
+### Reusable phase sets (F14)
+
+Give each player a private personal pile with their phase cards. Use
+`open-phases SIZE`, then `phase-cards PILE` to view your set and
+`select-phases PILE CARD [CARD ...]` to lock choices by position from the
+bottom of that pile. `reveal-group` shows the selected phases together.
+The original cards stay in their owner's separate pile, ready for the next
+round. Resolve phase effects manually after the reveal.

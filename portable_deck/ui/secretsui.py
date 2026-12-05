@@ -3,22 +3,23 @@ import shlex
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 from ..secretcommands import (
-    COMMANDS, GROUP_COMMANDS, SLOT_HELP, execute_secret_command, secret_command_enabled,
+    COMMANDS, GROUP_COMMANDS, PRIVATE_GROUP_COMMANDS, SLOT_HELP, execute_secret_command, secret_command_enabled,
 )
 
 
 def add_secret_menu(gui, menu):
-    options = [(command, action, label, usage) for command, (action, label, usage) in COMMANDS.items()
-               if secret_command_enabled(gui.game, action)]
-    if not options:
-        return
-    submenu = tk.Menu(menu, tearoff=False)
-    menu.add_cascade(label="Secret actions", menu=submenu)
-    group = tk.Menu(menu, tearoff=False)
-    menu.add_cascade(label="Group choices", menu=group)
-    for command, _, label, usage in options:
-        target = group if command in GROUP_COMMANDS else submenu
-        target.add_command(label=label + "…", command=lambda c=command, l=label, u=usage: prompt(gui, c, l, u))
+    for title, commands in (
+        ("Secret actions", {name: entry for name, entry in COMMANDS.items() if name not in GROUP_COMMANDS}),
+        ("Group choices", GROUP_COMMANDS),
+    ):
+        options = [(name, label, usage) for name, (action, label, usage) in commands.items()
+                   if secret_command_enabled(gui.game, action)]
+        if not options:
+            continue
+        submenu = tk.Menu(menu, tearoff=False)
+        menu.add_cascade(label=title, menu=submenu)
+        for command, label, usage in options:
+            submenu.add_command(label=label + "...", command=lambda c=command, l=label, u=usage: prompt(gui, c, l, u))
 
 
 def prompt(gui, command, label, usage):
@@ -28,7 +29,8 @@ def prompt(gui, command, label, usage):
         return
     if usage:
         instruction = f"{usage}\n{SLOT_HELP}" if "SLOT" in usage else usage
-        answer = simpledialog.askstring(label, instruction, parent=gui.root)
+        options = {"show": "*"} if command in PRIVATE_GROUP_COMMANDS else {}
+        answer = simpledialog.askstring(label, instruction, parent=gui.root, **options)
     elif command in GROUP_COMMANDS:
         answer = "" if messagebox.askokcancel(label, f"{label}?", parent=gui.root) else None
     elif command == "secret-role":
@@ -56,6 +58,9 @@ def prompt(gui, command, label, usage):
         view = result.value
         notes = [f"{note['player']} — {note['indicator']}" for note in view["knowledge"]]
         messagebox.showinfo(label, "\n".join([view["role"], *notes]), parent=gui.root)
+    elif command == "phase-cards":
+        cards = "\n".join(f"{index}. {card}" for index, card in enumerate(result.value, 1))
+        messagebox.showinfo(label, cards or "This phase set is empty.", parent=gui.root)
     elif command == "peek-slot":
         messagebox.showinfo(label, result.value, parent=gui.root)
     else:

@@ -148,6 +148,12 @@ class CLIClient:
                         self.write(f"Private role: {result.value['role']}")
                         for note in result.value["knowledge"]:
                             self.write(f"{note['player']} — {note['indicator']}")
+                elif command == "phase-cards" and result.success:
+                    if self.structured:
+                        self.emit("private", viewer=self.game.current_player_index, phase_cards=result.value)
+                    else:
+                        for index, card in enumerate(result.value, 1):
+                            self.write(f"{index}. {card}")
                 elif command == "peek-slot" and result.success:
                     if self.structured:
                         self.emit("private", viewer=self.game.current_player_index, card=result.value)

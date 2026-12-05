@@ -91,8 +91,11 @@ class SessionController:
         A caller may use this to finish its presentation/log updates before saving.
         """
         if self.depth:
-            return operation(*args, **kwargs)
+            value = operation(*args, **kwargs)
+            self._record_transaction_undo &= record_undo
+            return value
         self.last_checkpoint_error = None
+        self._record_transaction_undo = record_undo
         before = self.game.capture_undo_state()
         self.depth += 1
         try:
@@ -102,7 +105,7 @@ class SessionController:
             raise
         finally:
             self.depth -= 1
-        if self.record_state(before, record_undo=record_undo):
+        if self.record_state(before, record_undo=self._record_transaction_undo):
             self.checkpoint()
         return value
 
