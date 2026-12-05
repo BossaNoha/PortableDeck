@@ -176,8 +176,10 @@ class SessionController:
         from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
         from .sharedoffer import start_shared_offer, choose_shared_offer
-        from .secrets import swap_hidden_slots
+        from .secrets import archive_card, mix_archive, swap_hidden_slots
         handlers = {
+            "archive_card": lambda: archive_card(g, card),
+            "mix_archive": lambda: mix_archive(g, context.draw_pile_id),
             "disguised_swap": lambda: swap_hidden_slots(g, parameters.get("first"), parameters.get("second"),
                                                            disguised=True, swap=parameters.get("swap")),
             "blind_swap": lambda: swap_hidden_slots(g, parameters.get("first"), parameters.get("second")),

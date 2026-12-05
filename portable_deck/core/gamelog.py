@@ -80,6 +80,8 @@ def format_game_event(event):
     if action == "discard":
         return f"{player} discarded {card} to {event.get('destination', 'the discard pile')}."
     messages = {
+        "archive_card": f"{player} set aside a card in the hidden archive.",
+        "mix_archive": f"{player} shuffled {event.get('count', 0)} archived cards into a draw pile.",
         "insert_private_draw": f"{player} privately placed a card into a draw pile.",
         "disguised_swap": f"{player} completed a private exchange.",
         "blind_swap": f"{player} performed a blind swap.",

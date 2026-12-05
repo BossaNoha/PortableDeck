@@ -24,6 +24,7 @@ class ActionAvailability:
 
 
 ACTIONS = frozenset((
+    "archive_card", "mix_archive",
     "insert_private_draw",
     "disguised_swap",
     "blind_swap",
@@ -56,6 +57,8 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "mix_archive": g.enable_special_actions and g.allow_secret_archive,
+        "archive_card": g.enable_special_actions and g.allow_secret_archive,
         "insert_private_draw": g.enable_special_actions and g.allow_insert_private_draw,
         "disguised_swap": g.enable_special_actions and g.allow_disguised_swap,
         "blind_swap": g.enable_special_actions and g.allow_blind_swap,
@@ -277,7 +280,7 @@ def _evaluate_availability(g, action, context):
         if rule["no_chips"] and g.enable_chip_accounts:
             details.append(f"Your chip account must be empty. Available: {g.chip_balance(g.current_player_index)}.")
         return ActionAvailability(False, ("All conditions required. " if rule["match"] == "all" else "At least one condition required. ") + " ".join(details), "leave_conditions_not_met")
-    hand_actions = {"move_hand_card", "play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
+    hand_actions = {"archive_card", "move_hand_card", "play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
     if (action in hand_actions or action in {"insert_draw_deck", "insert_private_draw", "insert_discard_pile"}) and context.hand_index is None:
         return ActionAvailability(False, "Select a card in your hand first.", "selection_required")
     if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"} and context.table_index is None:

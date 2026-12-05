@@ -166,6 +166,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_blind_swap=False,
         allow_disguised_swap=False,
         allow_insert_private_draw=False,
+        allow_secret_archive=False,
         allow_return_personal_cards=False,
     ):
         if type(allow_peek_hidden_slot) is not bool:
@@ -180,6 +181,10 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_insert_private_draw) is not bool:
             raise ValueError("allow_insert_private_draw must be true or false")
         self.allow_insert_private_draw = allow_insert_private_draw
+        if type(allow_secret_archive) is not bool:
+            raise ValueError("allow_secret_archive must be true or false")
+        self.allow_secret_archive = allow_secret_archive
+        self.secret_archive = []
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
         self.allow_choose_next_player = allow_choose_next_player
@@ -499,6 +504,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         return self._session_controller
 
     def start(self, cards_per_player=5, *, starting_player_override=None):
+        self.secret_archive.clear()
         if not isinstance(cards_per_player, int) or isinstance(cards_per_player, bool) or cards_per_player < 0:
             raise ValueError("cards_per_player must be a non-negative integer")
 

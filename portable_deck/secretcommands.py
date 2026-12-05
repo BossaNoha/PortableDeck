@@ -2,6 +2,8 @@
 from .core.actionavailability import action_availability
 
 COMMANDS = {
+    "archive": ("archive_card", "Set aside a hand card in the hidden archive", "CARD"),
+    "mix-archive": ("mix_archive", "Shuffle the archive into the chosen draw pile", ""),
     "insert-private": ("insert_private_draw", "Privately place a hand card in the chosen draw pile", "CARD DEPTH"),
     "disguise-swap": ("disguised_swap", "Make a private exchange", "SLOT SLOT"),
     "blind-swap": ("blind_swap", "Swap hidden slots", "SLOT SLOT"),
@@ -31,6 +33,10 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
                 raise ValueError("Choose swap or keep.")
             slots["swap"] = choice == "swap"
         return session.execute(action, **slots)
+    if command == "archive":
+        return session.execute(action, card_index=int(args[0]) - 1)
+    if command == "mix-archive":
+        return session.execute(action, draw_pile_id=draw_pile_id)
     if command == "insert-private":
         return session.execute(action, card_index=int(args[0]) - 1, position=args[1], draw_pile_id=draw_pile_id)
     viewer = session.game.current_player_index

@@ -50,3 +50,25 @@ def swap_hidden_slots(game, first, second, *, disguised=False, swap=True):
         left[left_index], right[right_index] = right[right_index], left[left_index]
     game.log_action(game.players[game.current_player_index].name, "disguised_swap" if disguised else "blind_swap")
     return True
+
+
+def archive_card(game, index):
+    player = game.players[game.current_player_index]
+    card = player.play_card(index + 1)
+    game.secret_archive.append(card)
+    game.log_action(player.name, "archive_card")
+    return True
+
+
+def mix_archive(game, draw_pile_id):
+    from random import shuffle
+    from .drawpiles import resolve_draw_pile
+    pile = resolve_draw_pile(game, draw_pile_id)
+    if not game.secret_archive:
+        raise ActionValidationError("empty_archive", "The hidden archive is empty.")
+    count = len(game.secret_archive)
+    pile.cards.extend(game.secret_archive)
+    shuffle(pile.cards)
+    game.secret_archive.clear()
+    game.log_action(game.players[game.current_player_index].name, "mix_archive", count=count)
+    return count

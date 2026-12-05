@@ -21,7 +21,11 @@ def prompt(gui, command, label, usage):
     viewer = game.current_player_index
     if getattr(getattr(gui, "turn_flow", None), "pending", False):
         return
-    answer = simpledialog.askstring(label, f"{usage}\n{SLOT_HELP}", parent=gui.root)
+    if usage:
+        instruction = f"{usage}\n{SLOT_HELP}" if "SLOT" in usage else usage
+        answer = simpledialog.askstring(label, instruction, parent=gui.root)
+    else:
+        answer = "" if messagebox.askokcancel(label, "Shuffle into the current draw source?", parent=gui.root) else None
     if answer is None or gui.game is not game or viewer != game.current_player_index:
         return
     try:

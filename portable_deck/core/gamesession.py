@@ -8,6 +8,8 @@ from .player import Player
 def export_session(game):
     """Return independent data containing the complete resumable game state."""
     state = {
+        "secret_archive": copy.deepcopy(game.secret_archive),
+        "allow_secret_archive": game.allow_secret_archive,
         "allow_insert_private_draw": game.allow_insert_private_draw,
         "allow_disguised_swap": game.allow_disguised_swap,
         "allow_blind_swap": game.allow_blind_swap,
@@ -194,6 +196,12 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    game.secret_archive = state.get("secret_archive", [])
+    if not isinstance(game.secret_archive, list) or any(not isinstance(card, str) for card in game.secret_archive):
+        raise ValueError("Invalid saved secret archive.")
+    game.allow_secret_archive = state.get("allow_secret_archive", False)
+    if type(game.allow_secret_archive) is not bool:
+        raise ValueError("Saved allow_secret_archive must be true or false")
     game.allow_insert_private_draw = state.get("allow_insert_private_draw", False)
     if type(game.allow_insert_private_draw) is not bool:
         raise ValueError("Saved allow_insert_private_draw must be true or false")
