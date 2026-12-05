@@ -8,6 +8,9 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "queue-effect": ("DESCRIPTION [CARD]", tableobjects.queue_effect, (str, int)),
+    "effects": ("", tableobjects.list_effects, ()),
+    "finish-effect": ("EFFECT resolve|cancel", tableobjects.finish_effect, (int, str)),
     "react-as": ("PLAYER", tableobjects.begin_reaction, (int,)),
     "return-reaction": ("", tableobjects.end_reaction, ()),
     "card-control": ("CARD PLAYER", tableobjects.change_control, (int, int)),
@@ -56,4 +59,5 @@ def execute_table_command(session, command, arguments):
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"inspect-card"}
+READ_ONLY = {"inspect-card", "effects"}
+

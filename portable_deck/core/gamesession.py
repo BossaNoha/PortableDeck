@@ -13,6 +13,7 @@ def export_session(game):
         "secret_role_assignments": game.secret_role_assignments,
         "card_states": copy.deepcopy(game.card_states),
         "reaction_turn": copy.deepcopy(game.reaction_turn),
+        "reaction_queue": copy.deepcopy(game.reaction_queue),
         "group_round": copy.deepcopy(game.group_round),
         "secret_archive": copy.deepcopy(game.secret_archive),
         "allow_secret_archive": game.allow_secret_archive,
@@ -604,5 +605,6 @@ def restore_session(game_class, state):
     validate_custom_table_sources(game)
     game.card_states = state.get("card_states", {})
     game.reaction_turn = state.get("reaction_turn", None)
+    game.reaction_queue = state.get("reaction_queue", [])
     game.ensure_initial_log()
     return game

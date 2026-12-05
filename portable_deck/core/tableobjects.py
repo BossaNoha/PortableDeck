@@ -231,3 +231,35 @@ def end_reaction(game):
         setattr(game, key, value)
     game.reaction_turn = None
     return f"{game.players[game.current_player_index].name} resumes the turn."
+
+
+def queue_effect(game, label, target=None):
+    require(bool(label.strip()), "Enter an effect description.")
+    card = card_instance(table_entry(game, target)) if target is not None else None
+    from uuid import uuid4
+    game.reaction_queue.append({"id": uuid4().hex, "label": label,
+                                "target": card.instance_id if card is not None else None})
+    return f"Queued effect: {label}."
+
+
+def effect_text(game, effect):
+    if effect["target"] is None:
+        return effect["label"]
+    for number, entry in enumerate(game.table_cards, 1):
+        if (entry.get("face_up", True)
+                and getattr(entry["card"], "instance_id", None) == effect["target"]):
+            return f"{effect['label']} → table card {number} ({describe_card(game, entry['card'])})"
+    return f"{effect['label']} → target unavailable on the public table"
+
+
+def list_effects(game):
+    return "\n".join(f"{index}. {effect_text(game, item)}"
+                      for index, item in enumerate(game.reaction_queue, 1)) or "No effects queued."
+
+
+def finish_effect(game, number, disposition):
+    require(disposition in {"resolve", "cancel"}, "Choose resolve or cancel.")
+    require(1 <= number <= len(game.reaction_queue), "Choose a queued effect number.")
+    effect = game.reaction_queue.pop(number - 1)
+    verb = "Resolved" if disposition == "resolve" else "Cancelled"
+    return f"{verb} effect: {effect_text(game, effect)}."

@@ -2540,3 +2540,8 @@ is public and independent of the card's table position.
 Use `react-as PLAYER` to let another active player take temporary actions, then
 `return-reaction` to resume the suspended player's turn and counters. The
 configured hotseat handoff applies in both directions.
+
+Use `queue-effect DESCRIPTION [CARD]` to record a paused effect and an optional
+public target. `effects` lists the queue. Resolve or cancel any entry in the agreed
+order with `finish-effect EFFECT resolve|cancel`. The table records the decision.
+Players carry out the effect with the normal actions.
