@@ -2521,3 +2521,6 @@ to switch between names, including the original label. Quote text containing spa
 
 Use `card-status CARD ready|exhausted` and `card-marker CARD NAME add|remove`
 to show public readiness and markers on a face-up table card.
+
+Use `card-counter CARD NAME VALUE` to set independently named card counters.
+Setting a counter to zero clears its display.

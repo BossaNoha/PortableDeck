@@ -6,6 +6,7 @@ from .core.session import ActionResult
 
 # Each entry supplies the usage, model operation and positional argument types.
 COMMANDS = {
+    "card-counter": ("CARD NAME VALUE", tableobjects.set_counter, (int, str, int)),
     "card-status": ("CARD ready|exhausted", tableobjects.set_status, (int, str)),
     "card-marker": ("CARD NAME add|remove", tableobjects.set_marker, (int, str, str)),
     "inspect-card": ("CARD", tableobjects.inspect_card, (int,)),

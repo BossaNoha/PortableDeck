@@ -36,7 +36,9 @@ def describe_card(game, card):
     label = details.get("face", str(card))
     status = details.get("status", "")
     markers = details.get("markers", [])
+    counters = details.get("counters", {})
     options = [value for value in (status, ", ".join(markers)) if value]
+    options.extend(f"{name}={amount}" for name, amount in counters.items())
     return f"{label} [{', '.join(options)}]" if options else label
 
 
@@ -88,3 +90,14 @@ def set_marker(game, number, name, mode):
     if mode == "remove" and name in markers:
         markers.remove(name)
     return f"{card}: {mode} marker {name}."
+
+
+def set_counter(game, number, name, amount):
+    require(bool(name.strip()), "Enter a counter name.")
+    card = card_instance(table_entry(game, number))
+    counters = game.card_states.setdefault(card.instance_id, {}).setdefault("counters", {})
+    if amount == 0:
+        counters.pop(name, None)
+    else:
+        counters[name] = amount
+    return f"{card}: counter {name} set to {amount}."
