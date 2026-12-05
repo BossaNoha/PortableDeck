@@ -176,7 +176,9 @@ class SessionController:
         from .drawsearch import _take_after_validation
         from .drawpeek import _reorder_after_validation
         from .sharedoffer import start_shared_offer, choose_shared_offer
+        from .secrets import swap_hidden_slots
         handlers = {
+            "blind_swap": lambda: swap_hidden_slots(g, parameters.get("first"), parameters.get("second")),
             "new_deal": lambda: _new_deal_after_validation(g),
             "take_searched_card": lambda: _take_after_validation(g, parameters.get("preview_token"), card, context.draw_pile_id),
             "bottom_draw_peek": lambda: _reorder_after_validation(g, parameters.get("preview_token"), parameters.get("order"), context.draw_pile_id, destination="bottom"),

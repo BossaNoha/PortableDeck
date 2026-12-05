@@ -8,6 +8,7 @@ from .player import Player
 def export_session(game):
     """Return independent data containing the complete resumable game state."""
     state = {
+        "allow_blind_swap": game.allow_blind_swap,
         "allow_peek_hidden_slot": game.allow_peek_hidden_slot,
         "enable_team_pile_access": game.enable_team_pile_access,
         "enable_dealer_pile_access": game.enable_dealer_pile_access,
@@ -191,6 +192,9 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    game.allow_blind_swap = state.get("allow_blind_swap", False)
+    if type(game.allow_blind_swap) is not bool:
+        raise ValueError("Saved allow_blind_swap must be true or false")
     game.allow_peek_hidden_slot = state.get("allow_peek_hidden_slot", False)
     if type(game.allow_peek_hidden_slot) is not bool:
         raise ValueError("Saved allow_peek_hidden_slot must be true or false")

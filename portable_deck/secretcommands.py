@@ -2,6 +2,7 @@
 from .core.actionavailability import action_availability
 
 COMMANDS = {
+    "blind-swap": ("blind_swap", "Swap hidden slots", "SLOT SLOT"),
     "peek-slot": ("peek_hidden_slot", "Peek at a hidden slot", "SLOT"),
 }
 SLOT_HELP = "Slot notation: t:CARD for table, p:PLAYER:PILE:CARD for personal piles (bottom first). Numbers start at 1."
@@ -21,6 +22,8 @@ def execute_secret_command(session, command, args, draw_pile_id="main"):
     action, _, usage = COMMANDS[command]
     if len(args) != len(usage.split()):
         raise ValueError(f"Use {command} {usage}.")
+    if command == "blind-swap":
+        return session.execute(action, first=parse_slot(args[0]), second=parse_slot(args[1]))
     viewer = session.game.current_player_index
     return session.execute(action, slot=parse_slot(args[0]), viewer=viewer)
 

@@ -443,6 +443,7 @@ def run_cli(game, source, output, structured=False, confirm_next_turn=False, con
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Development hotseat client; no automatic saves.")
     parser.add_argument("--peek-hidden-slot", action="store_true")
+    parser.add_argument("--blind-swap", action="store_true")
     parser.add_argument("--load", help="Load a session without modifying its save file")
     parser.add_argument("--json", action="store_true", help="Emit command-stream output as JSON Lines")
     parser.add_argument("--deck", default=str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"))
@@ -703,7 +704,7 @@ def main(argv=None):
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "allow_take_personal_cards": args.take_personal_cards,
                 "personal_pile_count": max([2 if args.transfer_personal_piles or args.transfer_personal_cards else 1] + [entry["pile"] + 1 for entry in initial_personal]),
-                "enable_special_actions": args.peek_hidden_slot or args.return_personal_cards or args.return_table_cards or args.draw_random_cards or args.draw_from_bottom or args.transfer_draw_cards or args.deal_draw_to_personal_pile or args.discard_draw_cards or args.place_draw_face_down or args.reveal_multiple_cards or args.reveal_to_table or args.individual_deal_counts or args.choose_deal_recipients or args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
+                "enable_special_actions": args.blind_swap or args.peek_hidden_slot or args.return_personal_cards or args.return_table_cards or args.draw_random_cards or args.draw_from_bottom or args.transfer_draw_cards or args.deal_draw_to_personal_pile or args.discard_draw_cards or args.place_draw_face_down or args.reveal_multiple_cards or args.reveal_to_table or args.individual_deal_counts or args.choose_deal_recipients or args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,
                 "allow_search_draw_pile": args.search_draw_pile,
@@ -726,6 +727,7 @@ def main(argv=None):
                 "allow_draw_random_cards": args.draw_random_cards,
                 "allow_return_table_cards": args.return_table_cards,
                 "allow_peek_hidden_slot": args.peek_hidden_slot,
+                "allow_blind_swap": args.blind_swap,
                 "allow_return_personal_cards": args.return_personal_cards,
                 "allow_deal_to_hand_size": args.deal_to_hand_size or args.individual_deal_targets,
                 "allow_individual_deal_targets": args.individual_deal_targets,

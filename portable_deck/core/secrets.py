@@ -2,7 +2,7 @@
 from .actionerrors import ActionValidationError
 
 
-def hidden_slot(game, slot, viewer):
+def hidden_slot(game, slot):
     """Return backing storage and index for a slot hidden from every player."""
     if not isinstance(slot, (list, tuple)) or not slot:
         raise ActionValidationError("invalid_slot", "Choose a hidden slot.")
@@ -26,7 +26,24 @@ def hidden_slot(game, slot, viewer):
 def peek_hidden_slot(game, slot, viewer):
     if type(viewer) is not int or viewer != game.current_player_index:
         raise ActionValidationError("access_denied", "Only the active viewer can open a private preview.")
-    cards, index = hidden_slot(game, slot, viewer)
+    cards, index = hidden_slot(game, slot)
     if slot[0] == "pile" and viewer != slot[1]:
         raise ActionValidationError("access_denied", "Only the reserve owner can preview that slot.")
     return cards[index]
+
+
+def swap_hidden_slots(game, first, second):
+    left, left_index = hidden_slot(game, first)
+    right, right_index = hidden_slot(game, second)
+    if left is right and left_index == right_index:
+        raise ActionValidationError("same_slot", "Choose two distinct hidden slots.")
+    for slot in (first, second):
+        if slot[0] == "pile":
+            owner, pile, index = slot[1:]
+            game.require_personal_slot_access(owner, pile, (index,))
+            rule = game.personal_pile_settings[owner][pile]
+            if rule["ordered"] and rule["order_by"] == "size":
+                raise ActionValidationError("ordering_conflict", "Blind swaps require slots without size ordering.")
+    left[left_index], right[right_index] = right[right_index], left[left_index]
+    game.log_action(game.players[game.current_player_index].name, "blind_swap")
+    return True

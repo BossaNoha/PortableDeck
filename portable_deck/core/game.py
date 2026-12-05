@@ -163,11 +163,15 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_draw_random_cards=False,
         allow_return_table_cards=False,
         allow_peek_hidden_slot=False,
+        allow_blind_swap=False,
         allow_return_personal_cards=False,
     ):
         if type(allow_peek_hidden_slot) is not bool:
             raise ValueError("allow_peek_hidden_slot must be true or false")
         self.allow_peek_hidden_slot = allow_peek_hidden_slot
+        if type(allow_blind_swap) is not bool:
+            raise ValueError("allow_blind_swap must be true or false")
+        self.allow_blind_swap = allow_blind_swap
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
         self.allow_choose_next_player = allow_choose_next_player
