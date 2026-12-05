@@ -392,6 +392,53 @@ the behavior they verify.
 To run a single module, use its dotted name, for example
 `python -m unittest tests.draw.test_drawsources`.
 
+
+## Secret information and hidden moves
+
+In Game Settings, enable personal piles to give a player named zones such as
+Reserve or Code. Each zone has its own manipulation access and visibility.
+Visibility can be public, private to the owner, hidden from everyone, or limited
+to the top card. **Viewer and slot rules** optionally names the viewing seats
+and overrides visibility or restricts manipulation for individual slots, indexed
+from the bottom of the pile. Keep a reserve hidden and grant manipulation to
+everyone when the game calls for blind swaps between players.
+
+In **Special actions**, turn on the hidden actions you need. During play they
+appear under **Options → Secret actions**. The private previews close when
+dismissed. Use table slots (`t:1` for the first table entry in the CLI view)
+or personal pile slots (`p:2:1:1` for player 2, pile 1, bottom card).
+The active player can peek at a face-down table slot or their own hidden
+reserve. Both slots must be hidden to everyone for a swap. Private insertion
+and archive shuffling use the selected draw source. For insertion, positive
+depth counts from the top and negative depth counts from the bottom. Depth
+1 means the new top card and depth -1 means the new bottom card.
+
+| CLI option | Command |
+| --- | --- |
+| `--personal-zone PLAYER PILE JSON` | `show` includes the named zones and their visible slots |
+| `--peek-hidden-slot` | `peek-slot SLOT` |
+| `--blind-swap` | `blind-swap SLOT SLOT` |
+| `--disguised-swap` | `disguise-swap SLOT SLOT` prompts privately in a terminal. Scripts supply `swap` or `keep` as a third argument. |
+| `--insert-private-draw` | `insert-private CARD DEPTH` |
+| `--secret-archive` | `archive CARD` and `mix-archive` |
+| `--secret-role-setup JSON` | `secret-role` |
+
+For example, a personal zone can use
+`{"name":"Code","access":"none","viewers":[1]}` to show the code only to
+seat 2. CLI player, pile and card numbers start at 1. Seat indices inside
+the JSON viewer list start at 0.
+
+Use **Configure secret role deal** or `--secret-role-setup` to define a random
+role deal and conditional knowledge, for example
+`{"roles":{"Scout":1,"Guard":1},"rules":[{"viewer":"Scout","target":"Guard","indicator":"Ally","min":1,"max":1}]}`.
+The role counts add up to the number of seats. A knowledge rule applies when
+the number of other players with the target role is within its optional bounds.
+The active player opens their own role and indicators through the private view.
+
+Use the private screens and CLI output with only the active player looking.
+CLI private replies are marked `private` in JSON mode. Treat CLI transcripts
+and saved games containing private state as private.
+
 ## Development CLI
 
 New games from application settings can be created without Tkinter using

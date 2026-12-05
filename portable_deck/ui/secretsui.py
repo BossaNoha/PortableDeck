@@ -28,7 +28,8 @@ def prompt(gui, command, label, usage):
         answer = "" if messagebox.askokcancel(label, "Open your private role view?", parent=gui.root) else None
     else:
         answer = "" if messagebox.askokcancel(label, "Shuffle into the current draw source?", parent=gui.root) else None
-    if answer is None or gui.game is not game or viewer != game.current_player_index:
+    if (answer is None or gui.game is not game or viewer != game.current_player_index
+            or getattr(getattr(gui, "turn_flow", None), "pending", False)):
         return
     try:
         args = shlex.split(answer)

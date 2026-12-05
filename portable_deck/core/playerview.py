@@ -105,6 +105,7 @@ class PersonalPileView:
     accessible: bool
     play: ActionAvailability
     take: ActionAvailability
+    name: str = ""
 
 
 @dataclass(frozen=True)
@@ -136,7 +137,8 @@ def build_player_personal_piles_view(game, viewer, hand_index=None):
                     owner, game.players[owner].name, index, rule["access"], rule["ordered"],
                     rule["order_by"], rule["new_card"], rule["size_order"], game.visible_personal_cards(owner, index, viewer),
                     game.can_access_personal_pile(owner, index, viewer=viewer),
-                    available("play_personal_pile"), available("take_personal_pile")))
+                    available("play_personal_pile"), available("take_personal_pile"),
+                    game.personal_pile_name(owner, index) if "name" in rule else ""))
     return PlayerPersonalPilesView(viewer, enabled, tuple(piles))
 
 

@@ -18,7 +18,7 @@ def hidden_slot(game, slot):
         if owner < len(game.players) and pile < len(game.personal_piles[owner]):
             cards = game.personal_piles[owner][pile]
             if index < len(cards) and not any(game.personal_card_visible(owner, pile, index, other)
-                                              for other in game.active_player_indices()):
+                                              for other in range(len(game.players))):
                 return cards, index
     raise ActionValidationError("invalid_slot", "Choose an occupied hidden slot.")
 

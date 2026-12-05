@@ -1,5 +1,7 @@
 """Per-player, per-pile access and ordering preferences."""
+import json
 import tkinter as tk
+from tkinter import messagebox, simpledialog
 from tkinter import ttk
 from ..ui.contentscrollarea import ContentScrollArea
 
@@ -80,7 +82,7 @@ class PersonalPileSettings:
 
     def row_value(self, row):
         ordering = row["ordering"].get()
-        return {**row["extra"], "access": row["access"].get(), "visibility": row["visibility"].get(), "ordered": ordering != "Not ordered",
+        return {**row["extra"], "name": row["name"].get(), "access": row["access"].get(), "visibility": row["visibility"].get(), "ordered": ordering != "Not ordered",
                 "order_by": "size" if ordering == "Ordered by size" else "time",
                 "new_card": row["new_card"].get(), "size_order": row["size_order"].get()}
 
@@ -137,7 +139,8 @@ class PersonalPileSettings:
                 value = self.cache.get((owner, pile), default)
                 frame = tk.LabelFrame(self.pile_contents, text=f"{self.player_name(owner)} — Pile {pile + 1}", padx=6, pady=4)
                 frame.pack(fill="x", pady=3)
-                row = {"extra": {key: value[key] for key in ("slots",) if key in value},
+                row = {"extra": {key: value[key] for key in ("slots", "viewers") if key in value},
+                       "name": tk.StringVar(value=value.get("name", "")),
                        "access": tk.StringVar(value=value.get("access", "owner")),
                        "visibility": tk.StringVar(value=value.get("visibility", "public")),
                        "ordering": tk.StringVar(value=("Ordered by size" if value.get("order_by") == "size"
@@ -171,6 +174,12 @@ class PersonalPileSettings:
                 tk.Label(visibility_group, text="Visibility:").pack(side="left")
                 tk.OptionMenu(visibility_group, row["visibility"], *PILE_VISIBILITY).pack(side="left")
                 row["visibility_group"] = visibility_group
+                identity_group = tk.Frame(frame)
+                tk.Label(identity_group, text="Zone name:").pack(side="left")
+                tk.Entry(identity_group, textvariable=row["name"], width=14).pack(side="left")
+                tk.Button(identity_group, text="Viewer and slot rules…",
+                          command=lambda r=row: self.configure_slot_rules(r)).pack(side="left", padx=4)
+                row["identity_group"] = identity_group
                 ordering_group = tk.Frame(frame)
                 ordering_group.grid(row=0, column=1, sticky="w", padx=(12, 0))
                 tk.Label(ordering_group, text="Ordering:").pack(side="left")
@@ -190,12 +199,28 @@ class PersonalPileSettings:
         self.update_states()
         self.parent.after_idle(self.fit_window)
 
+    def configure_slot_rules(self, row):
+        value = simpledialog.askstring("Viewer and slot permissions",
+            'Optional JSON keys: viewers (zero-based seats) and slots (bottom first).\n'
+            '{"viewers":[1],"slots":[{"visibility":"hidden","access":"owner"}]}',
+            initialvalue=json.dumps(row["extra"]), parent=self.parent)
+        if value is None:
+            return
+        try:
+            rules = json.loads(value)
+            if not isinstance(rules, dict) or set(rules) - {"viewers", "slots"}:
+                raise ValueError("Use a JSON object with optional viewers and slots keys.")
+        except ValueError as error:
+            messagebox.showwarning("Invalid zone rules", str(error), parent=self.parent)
+            return
+        row["extra"] = rules
+
     def arrange_controls(self, row):
         frame = row["frame"]
         if not frame.winfo_exists():
             return
         available = max(1, frame.winfo_width() - 16)
-        groups = [row["access_group"], row["visibility_group"], row["ordering_group"]]
+        groups = [row["identity_group"], row["access_group"], row["visibility_group"], row["ordering_group"]]
         if row["ordering"].get() == "Ordered by time":
             groups.append(row["position"])
         else:
@@ -223,7 +248,7 @@ class PersonalPileSettings:
         active = roles.enabled_var.get() if roles else self.settings.get("enable_roles_teams", False)
         teams = active and (roles.teams_var.get() if roles else self.settings.get("enable_teams", False))
         dealer = active and (roles.dealer_var.get() if roles else self.settings.get("enable_dealer", False))
-        choices = [("owner", "Owner only"), ("everyone", "Everyone"), ("everyone_but_owner", "Everyone but owner")]
+        choices = [("none", "Nobody"), ("owner", "Owner only"), ("everyone", "Everyone"), ("everyone_but_owner", "Everyone but owner")]
         if teams:
             choices.extend((("team", "Team"), ("team_but_member", "Team but member")))
         if dealer:
@@ -233,7 +258,7 @@ class PersonalPileSettings:
         return choices
 
     def refresh_access_label(self, row):
-        labels = {"owner": "Owner only", "everyone": "Everyone", "team": "Team",
+        labels = {"none": "Nobody", "owner": "Owner only", "everyone": "Everyone", "team": "Team",
                   "team_dealer": "Team + Dealer", "dealer_only": "Dealer only", "owner_dealer": "Owner + Dealer", "everyone_but_owner": "Everyone but owner",
                   "team_but_member": "Team but member"}
         row["access_display"].set(labels.get(row["access"].get(), "Owner only"))

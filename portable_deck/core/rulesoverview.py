@@ -163,7 +163,7 @@ def build_rules_overview(game):
     if g.allow_recycle_discard_to_deck:
         discard.append(RuleEntry("recycle", "Recycle discard when draw deck is empty"))
     add("discard", "Discard pile", g.enable_discard_pile, discard)
-    access_labels = {"owner": "Owner only", "team": "Team", "everyone": "Everyone",
+    access_labels = {"none": "Nobody", "owner": "Owner only", "team": "Team", "everyone": "Everyone",
         "team_dealer": "Team + Dealer", "dealer_only": "Dealer only", "owner_dealer": "Owner + Dealer",
         "everyone_but_owner": "Everyone but owner", "team_but_member": "Team but member"}
     personal = flags((("enable_team_pile_access", "Team access enabled"), ("enable_dealer_pile_access", "Dealer access enabled")))
@@ -183,8 +183,12 @@ def build_rules_overview(game):
         for index, rule in enumerate(g.personal_pile_settings[owner]):
             order = ("Not ordered" if not rule["ordered"] else
                 f"By size: {rule['size_order']}" if rule["order_by"] == "size" else f"By time: new card at {rule['new_card']}")
-            personal.append(RuleEntry(f"pile_{owner}_{index}", f"{player.name} / Pile {index + 1}",
-                access_labels.get(rule["access"], rule["access"]) + "; " + order))
+            access = access_labels.get(rule["access"], rule["access"])
+            visibility = rule.get("visibility", "public")
+            if "viewers" in rule:
+                visibility += ", selected viewers"
+            personal.append(RuleEntry(f"pile_{owner}_{index}", f"{player.name} / {g.personal_pile_name(owner, index)}",
+                f"{access}; {order}; Visibility: {visibility}"))
     add("personal_piles", "Personal piles on table", g.enable_table and g.enable_personal_piles, personal)
     teams = []
     for team in g.teams:
@@ -194,7 +198,15 @@ def build_rules_overview(game):
     add("roles_teams", "Roles/teams", g.enable_roles_teams and (g.enable_teams or g.enable_dealer), teams)
     add("interactions", "Player interactions", g.enable_interactions,
         [RuleEntry(key, label) for key, label in INTERACTIONS.items() if g.interaction_allowed(key)])
-    special = []
+    add("secret_roles", "Secret roles", bool(g.secret_role_setup),
+        [RuleEntry("private_role_knowledge", "Random private roles and role-specific knowledge")])
+    special = flags((
+        ("allow_peek_hidden_slot", "Privately peek at a hidden slot"),
+        ("allow_blind_swap", "Swap hidden slots blindly"),
+        ("allow_disguised_swap", "Make a private exchange"),
+        ("allow_insert_private_draw", "Privately insert a hand card into a draw pile"),
+        ("allow_secret_archive", "Archive cards privately and shuffle them into a draw pile"),
+    ))
     if g.allow_new_deal:
         special.append(RuleEntry("new_deal", "New deal retaining match scores, chips and history"))
     if g.allow_bottom_draw_peek and g.allow_peek_draw_pile:

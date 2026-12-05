@@ -12,7 +12,7 @@ class TransferPile:
 
 
 def accessible_pile_options(game):
-    return tuple(TransferPile(owner, index, f"{player.name} — Pile {index + 1}", len(cards))
+    return tuple(TransferPile(owner, index, f"{player.name} — {game.personal_pile_name(owner, index)}", len(cards))
                     for owner, player in enumerate(game.players)
                     for index, cards in enumerate(game.personal_piles[owner])
                     if game.can_access_personal_pile(owner, index))
@@ -73,7 +73,7 @@ def _accessible_source(game, owner, pile_index):
 def _selected_personal_indices(game, owner, pile, indices, expected_source):
     source = game.visible_personal_cards(owner, pile, game.current_player_index)
     indices = _selected_source_indices(source, indices, expected_source)
-    game.require_personal_slot_access(owner, pile, indices)
+    game.require_personal_slot_access(owner, pile, range(indices[0], len(source)))
     return indices
 
 
@@ -171,7 +171,7 @@ def _transfer_after_validation(game, source_owner, source_pile, target_owner, ta
         if merged != ordered:
             raise ActionValidationError("ordering_conflict", "This transfer would break the destination's size order.")
     count = len(moved)
-    game.require_personal_slot_access(target_owner, target_pile, range(len(target), len(merged)))
+    game.require_personal_insert_access(target_owner, target_pile, count)
     target[:] = merged
     for index in reversed(indices):
         del source[index]

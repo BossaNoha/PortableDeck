@@ -1,5 +1,6 @@
 """Small development hotseat client: python -m portable_deck.cli."""
 import argparse
+import getpass
 import json
 import shlex
 import sys
@@ -129,9 +130,11 @@ class CLIClient:
                 if command == "disguise-swap":
                     if len(args) == 3:
                         choice = args.pop()
-                    elif len(args) == 2:
-                        import getpass
-                        choice = getpass.getpass("Private choice (swap/keep): ").strip().lower()
+                    elif len(args) == 2 and sys.stdin.isatty():
+                        try:
+                            choice = getpass.getpass("Private choice (swap/keep): ").strip().lower()
+                        except EOFError:
+                            return True
                 result = execute_secret_command(self.session, command, args, self.draw_pile_id, choice=choice)
                 if command == "secret-role" and result.success:
                     if self.structured:
@@ -462,6 +465,8 @@ def main(argv=None):
     parser.add_argument("--insert-private-draw", action="store_true")
     parser.add_argument("--secret-archive", action="store_true")
     parser.add_argument("--secret-role-setup", default="{}", metavar="JSON")
+    parser.add_argument("--personal-zone", nargs=3, action="append", default=[], metavar=("PLAYER", "PILE", "JSON"),
+                        help="Configure an independently named personal pile with its own access and visibility.")
     parser.add_argument("--load", help="Load a session without modifying its save file")
     parser.add_argument("--json", action="store_true", help="Emit command-stream output as JSON Lines")
     parser.add_argument("--deck", default=str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"))
@@ -641,6 +646,14 @@ def main(argv=None):
             initial_layout = parse_initial_table_layout("\n".join(" ".join(slot) for slot in args.initial_table_slot))
             initial_discards = [{"pile": CLIClient.positive(pile) - 1, "count": int(count), "source": source}
                                 for pile, count, source in args.initial_discard_pile]
+            zone_settings = [[] for _ in range(args.players)]
+            for owner_text, pile_text, config in args.personal_zone:
+                owner, pile = CLIClient.positive(owner_text) - 1, CLIClient.positive(pile_text) - 1
+                if owner >= args.players or pile >= 20:
+                    raise ValueError("Choose an existing player and a personal zone from 1 to 20.")
+                group = zone_settings[owner]
+                group.extend({} for _ in range(len(group), pile + 1))
+                group[pile] = json.loads(config)
             initial_personal = [{"owner": CLIClient.positive(owner) - 1,
                                  "pile": CLIClient.positive(pile) - 1,
                                  "count": int(count), "source": source}
@@ -707,7 +720,7 @@ def main(argv=None):
                 "allow_take_from_table": args.take_multiple_cards,
                 "allow_transfer_personal_piles": args.transfer_personal_piles,
                 "allow_transfer_personal_cards": args.transfer_personal_cards,
-                "enable_personal_piles": args.return_personal_cards or args.deal_draw_to_personal_pile or args.discard_personal_cards or args.take_personal_cards or bool(initial_personal) or args.transfer_personal_cards or args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
+                "enable_personal_piles": bool(args.personal_zone) or args.return_personal_cards or args.deal_draw_to_personal_pile or args.discard_personal_cards or args.take_personal_cards or bool(initial_personal) or args.transfer_personal_cards or args.transfer_personal_piles or args.take_whole_personal_pile or args.discard_whole_personal_pile,
                 "enable_initial_personal_piles": bool(initial_personal),
                 "initial_personal_piles": initial_personal,
                 "enable_initial_table_cards": args.initial_table_cards is not None or bool(initial_layout) or bool(args.initial_table_source),
@@ -721,7 +734,10 @@ def main(argv=None):
                 "allow_discard_personal_cards": args.discard_personal_cards,
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "allow_take_personal_cards": args.take_personal_cards,
-                "personal_pile_count": max([2 if args.transfer_personal_piles or args.transfer_personal_cards else 1] + [entry["pile"] + 1 for entry in initial_personal]),
+                "personal_pile_count": max([2 if args.transfer_personal_piles or args.transfer_personal_cards else 1]
+                                           + [entry["pile"] + 1 for entry in initial_personal]
+                                           + [len(group) for group in zone_settings]),
+                "personal_pile_settings": zone_settings,
                 "enable_special_actions": args.secret_archive or args.insert_private_draw or args.disguised_swap or args.blind_swap or args.peek_hidden_slot or args.return_personal_cards or args.return_table_cards or args.draw_random_cards or args.draw_from_bottom or args.transfer_draw_cards or args.deal_draw_to_personal_pile or args.discard_draw_cards or args.place_draw_face_down or args.reveal_multiple_cards or args.reveal_to_table or args.individual_deal_counts or args.choose_deal_recipients or args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,

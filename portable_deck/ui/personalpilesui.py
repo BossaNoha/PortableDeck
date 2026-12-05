@@ -26,7 +26,7 @@ class PersonalPilesUI:
             return
         for entry in view.piles:
             owner, pile, cards = entry.owner, entry.pile_index, entry.cards
-            frame = tk.LabelFrame(self.contents, text=f"{entry.owner_name} — Pile {pile + 1} ({entry.access})")
+            frame = tk.LabelFrame(self.contents, text=f"{entry.owner_name} — {entry.name or f'Pile {pile + 1}'} ({entry.access})")
             frame.pack(fill="x", pady=3)
             if cards:
                 listing = tk.Listbox(frame, height=min(4, len(cards)), exportselection=False)

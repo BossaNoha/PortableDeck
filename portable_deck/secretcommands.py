@@ -1,6 +1,4 @@
 """Argument notation shared by the hotseat interfaces."""
-from .core.actionavailability import action_availability
-
 COMMANDS = {
     "secret-role": ("read_secret_role", "Read your initial role and knowledge", ""),
     "archive": ("archive_card", "Set aside a hand card in the hidden archive", "CARD"),
@@ -47,4 +45,8 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
 
 
 def secret_command_enabled(game, action):
-    return action_availability(game, action).code != "action_disabled"
+    if action == "read_secret_role":
+        return bool(game.secret_role_setup)
+    if action in {"archive_card", "mix_archive"}:
+        action = "secret_archive"
+    return game.enable_special_actions and getattr(game, f"allow_{action}")

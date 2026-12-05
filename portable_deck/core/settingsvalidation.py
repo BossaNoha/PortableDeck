@@ -124,7 +124,7 @@ def validate_settings_and_game(values):
     for group in settings["personal_pile_settings"]:
         for rule in group:
             for key, default, allowed in (
-                ("access", "owner", {"everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"}),
+                ("access", "owner", {"none", "everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"}),
                 ("visibility", "public", {"public", "private", "hidden", "top"}),
                 ("order_by", "time", {"time", "size"}), ("new_card", "top", {"top", "bottom"}),
                 ("size_order", "up", {"up", "down"})):

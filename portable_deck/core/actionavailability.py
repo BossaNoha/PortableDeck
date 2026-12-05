@@ -243,6 +243,13 @@ def _evaluate_availability(g, action, context):
                 return ActionAvailability(False, "You cannot access this personal pile.", "access_denied")
             if action == "take_personal_pile" and not g.personal_piles[owner][pile]:
                 return ActionAvailability(False, "This personal pile is empty.", "empty_pile")
+            try:
+                if action == "take_personal_pile":
+                    g.require_personal_slot_access(owner, pile, (len(g.personal_piles[owner][pile]) - 1,))
+                else:
+                    g.require_personal_insert_access(owner, pile)
+            except ActionValidationError as error:
+                return ActionAvailability(False, str(error), error.code)
     if action in {"request_point", "reduce_score", "change_score"} and g.pending_point_request:
         return ActionAvailability(False, "Wait for the other players to confirm the previous score change.", "score_approval_pending")
     if action in {"play_chips", "take_pot", "take_partial_pot", "split_pot"} and g.pending_pot_withdrawal:

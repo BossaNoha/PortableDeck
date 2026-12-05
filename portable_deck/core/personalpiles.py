@@ -14,7 +14,12 @@ def pile_visibility(config):
 class PersonalPileActions:
     def personal_card_visible(self, owner, pile, index, viewer):
         rule = self.personal_pile_settings[owner][pile]
-        visibility = self.personal_slot_rule(owner, pile, index).get("visibility", rule.get("visibility", "public"))
+        slot = self.personal_slot_rule(owner, pile, index)
+        visibility = slot.get("visibility", rule.get("visibility", "public"))
+        viewers = slot.get("viewers", rule.get("viewers"))
+        if viewers is not None:
+            return (viewer in viewers and viewer not in self.left_players and visibility != "hidden"
+                    and (visibility != "top" or index == len(self.personal_piles[owner][pile]) - 1))
         return (visibility == "public"
                 or visibility == "private" and viewer == owner and viewer not in self.left_players
                 or visibility == "top" and index == len(self.personal_piles[owner][pile]) - 1)
@@ -25,7 +30,25 @@ class PersonalPileActions:
 
     def public_personal_card(self, owner, pile, card):
         rule = self.personal_pile_settings[owner][pile]
-        return card if rule.get("visibility", "public") == "public" and not rule.get("slots") else None
+        return card if (rule.get("visibility", "public") == "public" and not rule.get("slots")
+                        and "viewers" not in rule) else None
+
+    def personal_pile_name(self, owner, pile):
+        return self.personal_pile_settings[owner][pile].get("name") or f"Pile {pile + 1}"
+
+    def require_personal_insert_access(self, owner, pile, count=1):
+        rule = self.personal_pile_settings[owner][pile]
+        size = len(self.personal_piles[owner][pile])
+        start = 0 if rule["ordered"] and (rule["order_by"] == "size" or rule["new_card"] == "bottom") else size
+        self.require_personal_slot_access(owner, pile, range(start, size + count))
+
+    def validate_pile_viewers(self, config):
+        if "viewers" in config:
+            viewers = config["viewers"]
+            if not isinstance(viewers, list) or any(type(i) is not int or not 0 <= i < len(self.players) for i in viewers):
+                raise ValueError("Personal pile viewers must be valid zero-based seat indices.")
+            return sorted(set(viewers))
+        return None
 
     def personal_slot_rule(self, owner, pile, index):
         slots = self.personal_pile_settings[owner][pile].get("slots", ())
@@ -117,21 +140,32 @@ class PersonalPileActions:
                 rule = {"access": config.get("access", "owner"), "ordered": bool(config.get("ordered", False)),
                         "order_by": config.get("order_by", "time"), "new_card": config.get("new_card", "top"),
                         "size_order": config.get("size_order", "up")}
-                if rule["access"] not in {"everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"} or rule["order_by"] not in {"time", "size"} or rule["new_card"] not in {"top", "bottom"} or rule["size_order"] not in {"up", "down"}:
+                if rule["access"] not in {"none", "everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"} or rule["order_by"] not in {"time", "size"} or rule["new_card"] not in {"top", "bottom"} or rule["size_order"] not in {"up", "down"}:
                     raise ValueError("Invalid personal pile settings.")
                 visibility = pile_visibility(config)
                 if "visibility" in config:
                     rule["visibility"] = visibility
+                if "name" in config:
+                    if not isinstance(config["name"], str):
+                        raise ValueError("A personal pile name must be text.")
+                    if config["name"].strip():
+                        rule["name"] = config["name"].strip()
+                viewers = self.validate_pile_viewers(config)
+                if viewers is not None:
+                    rule["viewers"] = viewers
                 if "slots" in config:
                     slots = config["slots"]
                     if not isinstance(slots, list) or any(
-                            not isinstance(slot, dict) or set(slot) - {"access", "visibility"}
+                            not isinstance(slot, dict) or set(slot) - {"access", "visibility", "viewers"}
                             or slot.get("access", "inherit") not in ("inherit", "owner", "none")
                             for slot in slots):
                         raise ValueError("Invalid personal pile slot permissions.")
-                    for slot in slots:
-                        pile_visibility(slot)
                     rule["slots"] = [dict(slot) for slot in slots]
+                    for slot in rule["slots"]:
+                        pile_visibility(slot)
+                        viewers = self.validate_pile_viewers(slot)
+                        if viewers is not None:
+                            slot["viewers"] = viewers
                 group.append(rule)
             self.personal_pile_settings.append(group)
         self.personal_piles = [[[] for _ in range(amount)] for amount in self.personal_pile_counts]
@@ -146,6 +180,8 @@ class PersonalPileActions:
         if not 0 <= pile < self.personal_pile_counts[owner]:
             return False
         access = self.personal_pile_settings[owner][pile]["access"]
+        if access == "none":
+            return False
         if access == "everyone_but_owner":
             return viewer != owner
         if access == "team_but_member":
@@ -182,7 +218,7 @@ class PersonalPileActions:
             return None
         from .turnplaylimit import require_turn_plays
         require_turn_plays(self)
-        self.require_personal_slot_access(owner, pile, (len(self.personal_piles[owner][pile]),))
+        self.require_personal_insert_access(owner, pile)
         card = self.players[self.current_player_index].play_card(hand_index)
         if card is None:
             return None
