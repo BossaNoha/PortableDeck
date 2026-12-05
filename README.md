@@ -2528,3 +2528,7 @@ Setting a counter to zero clears its display.
 Use `attach-card CHILD HOST` for face-up cards or `attach-token HOST NAME` for a named token.
 Attachments travel with the host. `detach HOST ATTACHMENT` uses the number shown on
 the host and returns a detached card to an open table slot.
+
+Use `create-token NAME` and `copy-card CARD` to put a new object directly on the
+table. Use `remove-object CARD` to remove a generated object. Copies get their own
+identity and retain the source definition and faces.

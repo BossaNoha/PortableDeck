@@ -39,6 +39,8 @@ def describe_card(game, card):
     counters = details.get("counters", {})
     options = [value for value in (status, ", ".join(markers)) if value]
     options.extend(f"{name}={amount}" for name, amount in counters.items())
+    if "generated" in details:
+        options.append(details["generated"])
     attachments = details.get("attachments", [])
     options.extend(f"{index}: {item}" for index, item in enumerate(attachments, 1))
     return f"{label} [{', '.join(options)}]" if options else label
@@ -138,3 +140,35 @@ def detach(game, host_number, attachment_number):
         put_on_table(game, child)
     attachments.pop(attachment_number - 1)
     return f"Detached {child} from {host}."
+
+
+def create_token(game, name):
+    require(bool(name.strip()), "Enter a token name.")
+    token = CardInstance(CardDefinition(name))
+    put_on_table(game, token)
+    game.card_states[token.instance_id] = {"generated": "token"}
+    return f"Created token {name}."
+
+
+def copy_card(game, number):
+    source = card_instance(table_entry(game, number))
+    clone = CardInstance(source.definition)
+    details = card_state(game, source)
+    put_on_table(game, clone)
+    copied = {"generated": "copy"}
+    if "faces" in details:
+        copied["faces"] = details["faces"].copy()
+    if "face" in details:
+        copied["face"] = details["face"]
+    game.card_states[clone.instance_id] = copied
+    return f"Created a copy of {source}."
+
+
+def remove_object(game, number):
+    card = table_entry(game, number)["card"]
+    details = card_state(game, card)
+    require("generated" in details, "Choose a generated token or copy.")
+    require(not details.get("attachments"), "Detach the object's attachments first.")
+    game.table_cards.pop(number - 1)
+    del game.card_states[card.instance_id]
+    return f"Removed {details['generated']} {card}."

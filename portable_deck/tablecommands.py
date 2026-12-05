@@ -6,6 +6,9 @@ from .core.session import ActionResult
 
 # Each entry supplies the usage, model operation and positional argument types.
 COMMANDS = {
+    "create-token": ("NAME", tableobjects.create_token, (str,)),
+    "copy-card": ("CARD", tableobjects.copy_card, (int,)),
+    "remove-object": ("CARD", tableobjects.remove_object, (int,)),
     "attach-card": ("CHILD HOST", tableobjects.attach_card, (int, int)),
     "attach-token": ("HOST NAME", tableobjects.attach_marker, (int, str)),
     "detach": ("HOST ATTACHMENT", tableobjects.detach, (int, int)),
