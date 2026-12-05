@@ -8,6 +8,8 @@ from .player import Player
 def export_session(game):
     """Return independent data containing the complete resumable game state."""
     state = {
+        "secret_role_setup": game.secret_role_setup,
+        "secret_role_assignments": game.secret_role_assignments,
         "secret_archive": copy.deepcopy(game.secret_archive),
         "allow_secret_archive": game.allow_secret_archive,
         "allow_insert_private_draw": game.allow_insert_private_draw,
@@ -196,6 +198,10 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    from .secretroles import normalize_secret_role_setup, validate_secret_role_assignments
+    game.secret_role_setup = normalize_secret_role_setup(state.get("secret_role_setup", {}), len(state["players"]))
+    game.secret_role_assignments = state.get("secret_role_assignments", [])
+    validate_secret_role_assignments(game.secret_role_setup, game.secret_role_assignments)
     game.secret_archive = state.get("secret_archive", [])
     if not isinstance(game.secret_archive, list) or any(not isinstance(card, str) for card in game.secret_archive):
         raise ValueError("Invalid saved secret archive.")

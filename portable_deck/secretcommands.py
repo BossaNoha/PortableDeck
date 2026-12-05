@@ -2,6 +2,7 @@
 from .core.actionavailability import action_availability
 
 COMMANDS = {
+    "secret-role": ("read_secret_role", "Read your initial role and knowledge", ""),
     "archive": ("archive_card", "Set aside a hand card in the hidden archive", "CARD"),
     "mix-archive": ("mix_archive", "Shuffle the archive into the chosen draw pile", ""),
     "insert-private": ("insert_private_draw", "Privately place a hand card in the chosen draw pile", "CARD DEPTH"),
@@ -40,6 +41,8 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
     if command == "insert-private":
         return session.execute(action, card_index=int(args[0]) - 1, position=args[1], draw_pile_id=draw_pile_id)
     viewer = session.game.current_player_index
+    if command == "secret-role":
+        return session.execute(action, viewer=viewer)
     return session.execute(action, slot=parse_slot(args[0]), viewer=viewer)
 
 

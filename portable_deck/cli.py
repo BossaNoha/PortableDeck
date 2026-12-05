@@ -133,7 +133,14 @@ class CLIClient:
                         import getpass
                         choice = getpass.getpass("Private choice (swap/keep): ").strip().lower()
                 result = execute_secret_command(self.session, command, args, self.draw_pile_id, choice=choice)
-                if command == "peek-slot" and result.success:
+                if command == "secret-role" and result.success:
+                    if self.structured:
+                        self.emit("private", viewer=self.game.current_player_index, **result.value)
+                    else:
+                        self.write(f"Private role: {result.value['role']}")
+                        for note in result.value["knowledge"]:
+                            self.write(f"{note['player']} — {note['indicator']}")
+                elif command == "peek-slot" and result.success:
                     if self.structured:
                         self.emit("private", viewer=self.game.current_player_index, card=result.value)
                     else:
@@ -454,6 +461,7 @@ def main(argv=None):
     parser.add_argument("--disguised-swap", action="store_true")
     parser.add_argument("--insert-private-draw", action="store_true")
     parser.add_argument("--secret-archive", action="store_true")
+    parser.add_argument("--secret-role-setup", default="{}", metavar="JSON")
     parser.add_argument("--load", help="Load a session without modifying its save file")
     parser.add_argument("--json", action="store_true", help="Emit command-stream output as JSON Lines")
     parser.add_argument("--deck", default=str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"))
@@ -741,6 +749,7 @@ def main(argv=None):
                 "allow_disguised_swap": args.disguised_swap,
                 "allow_insert_private_draw": args.insert_private_draw,
                 "allow_secret_archive": args.secret_archive,
+                "secret_role_setup": json.loads(args.secret_role_setup),
                 "allow_return_personal_cards": args.return_personal_cards,
                 "allow_deal_to_hand_size": args.deal_to_hand_size or args.individual_deal_targets,
                 "allow_individual_deal_targets": args.individual_deal_targets,

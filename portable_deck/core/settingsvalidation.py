@@ -221,6 +221,11 @@ def validate_settings_and_game(values):
         validate_starter_extra_cards(settings["starting_player_extra_cards"])
     except ValueError as error:
         invalid(str(error), "starting_player_extra_cards")
+    from .secretroles import normalize_secret_role_setup
+    try:
+        settings["secret_role_setup"] = normalize_secret_role_setup(settings["secret_role_setup"], count)
+    except ValueError as error:
+        invalid(str(error), "secret_role_setup")
     args = {key: value for key, value in settings.items() if key in params}
     args.update(deck_path=resolve_deck_path(settings["deck_path"]),
                 player_names=settings["player_names"] if settings["use_custom_player_names"] else None,

@@ -24,6 +24,8 @@ def prompt(gui, command, label, usage):
     if usage:
         instruction = f"{usage}\n{SLOT_HELP}" if "SLOT" in usage else usage
         answer = simpledialog.askstring(label, instruction, parent=gui.root)
+    elif command == "secret-role":
+        answer = "" if messagebox.askokcancel(label, "Open your private role view?", parent=gui.root) else None
     else:
         answer = "" if messagebox.askokcancel(label, "Shuffle into the current draw source?", parent=gui.root) else None
     if answer is None or gui.game is not game or viewer != game.current_player_index:
@@ -42,6 +44,10 @@ def prompt(gui, command, label, usage):
         return
     if not result.success:
         messagebox.showwarning(label, result.message, parent=gui.root)
+    elif command == "secret-role":
+        view = result.value
+        notes = [f"{note['player']} — {note['indicator']}" for note in view["knowledge"]]
+        messagebox.showinfo(label, "\n".join([view["role"], *notes]), parent=gui.root)
     elif command == "peek-slot":
         messagebox.showinfo(label, result.value, parent=gui.root)
     else:

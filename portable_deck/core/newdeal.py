@@ -39,7 +39,7 @@ def _new_deal_after_validation(game):
     game.log_draws_for_turn()
     state = game.capture_undo_state()
     dealt = fresh.capture_undo_state()
-    for field in ("players", "remaining_deck", "draw_piles", "personal_piles", "secret_archive", "table_cards",
+    for field in ("players", "remaining_deck", "draw_piles", "personal_piles", "secret_archive", "secret_role_assignments", "table_cards",
                   "discard_pile", "discard_piles", "personal_discard_piles", "current_player_index",
                   "round_start_player_index", "cards_drawn_this_turn", "discard_draws_this_turn", "cards_played_this_turn"):
         state[field] = copy.deepcopy(dealt[field])

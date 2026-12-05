@@ -143,6 +143,13 @@ class SessionController:
             available = action_availability(g, action, context)
             if not available.allowed:
                 return ActionResult(False, message=available.reason, code=available.code or "action_unavailable")
+        if action == "read_secret_role":
+            from .secretroles import read_secret_role
+            try:
+                view = read_secret_role(g, parameters.get("viewer"))
+            except ActionValidationError as error:
+                return ActionResult(False, message=str(error), code=error.code)
+            return ActionResult(True, value=view, message="Private role knowledge ready.")
         if action == "peek_hidden_slot":
             from .secrets import peek_hidden_slot
             try:

@@ -167,6 +167,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_disguised_swap=False,
         allow_insert_private_draw=False,
         allow_secret_archive=False,
+        secret_role_setup=None,
         allow_return_personal_cards=False,
     ):
         if type(allow_peek_hidden_slot) is not bool:
@@ -185,6 +186,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             raise ValueError("allow_secret_archive must be true or false")
         self.allow_secret_archive = allow_secret_archive
         self.secret_archive = []
+        from .secretroles import normalize_secret_role_setup
+        self.secret_role_setup = normalize_secret_role_setup(secret_role_setup, num_players)
+        self.secret_role_assignments = []
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
         self.allow_choose_next_player = allow_choose_next_player
@@ -504,7 +508,6 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         return self._session_controller
 
     def start(self, cards_per_player=5, *, starting_player_override=None):
-        self.secret_archive.clear()
         if not isinstance(cards_per_player, int) or isinstance(cards_per_player, bool) or cards_per_player < 0:
             raise ValueError("cards_per_player must be a non-negative integer")
 
@@ -528,6 +531,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
                 f"the deck has {available_cards} cards, but {required_cards} are required."
             )
 
+        self.secret_archive.clear()
         self.cards_per_player = cards_per_player
         self.deck.shuffle()
         from .drawpilesetup import populate_draw_piles
@@ -554,6 +558,8 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         self.current_player_index = (starting_player if starting_player is not None
                                      else select_starting_player(self, starting_player_override))
         self.round_start_player_index = self.current_player_index
+        from .secretroles import deal_secret_roles
+        deal_secret_roles(self)
         self.ensure_initial_log()
 
     def restart(self, keep_scores=False):

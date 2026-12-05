@@ -24,6 +24,7 @@ class ActionAvailability:
 
 
 ACTIONS = frozenset((
+    "read_secret_role",
     "archive_card", "mix_archive",
     "insert_private_draw",
     "disguised_swap",
@@ -57,6 +58,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "read_secret_role": bool(g.secret_role_setup),
         "mix_archive": g.enable_special_actions and g.allow_secret_archive,
         "archive_card": g.enable_special_actions and g.allow_secret_archive,
         "insert_private_draw": g.enable_special_actions and g.allow_insert_private_draw,

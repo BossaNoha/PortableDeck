@@ -55,6 +55,7 @@ DEFAULT_SETTINGS = {
     "allow_blind_swap": False,
     "allow_disguised_swap": False,
     "allow_insert_private_draw": False,
+    "secret_role_setup": {},
     "allow_secret_archive": False,
     "allow_return_personal_cards": False,
     "allow_deal_to_hand_size": False,
