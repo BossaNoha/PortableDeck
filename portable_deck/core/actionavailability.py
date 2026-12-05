@@ -24,6 +24,7 @@ class ActionAvailability:
 
 
 ACTIONS = frozenset((
+    "disguised_swap",
     "blind_swap",
     "peek_hidden_slot",
     "discard_table_cards", "take_table_cards", "discard_cards", "play_cards", "reverse_turn_order", "draw_card", "discard_card", "play_card", "play_face_down", "play_personal_pile", "take_personal_pile", "swap_table_card",
@@ -54,6 +55,7 @@ def action_availability(game, action, context=None):
 
 def _evaluate_availability(g, action, context):
     enabled = {
+        "disguised_swap": g.enable_special_actions and g.allow_disguised_swap,
         "blind_swap": g.enable_special_actions and g.allow_blind_swap,
         "peek_hidden_slot": g.enable_special_actions and g.allow_peek_hidden_slot,
         "return_personal_cards": g.enable_special_actions and g.allow_return_personal_cards and g.enable_table and g.enable_personal_piles,

@@ -26,7 +26,13 @@ def prompt(gui, command, label, usage):
         return
     try:
         args = shlex.split(answer)
-        result = execute_secret_command(gui.session, command, args, getattr(gui, "draw_pile_id", "main"))
+        choice = None
+        if command == "disguise-swap":
+            decision = messagebox.askyesnocancel(label, "Privately swap the selected slots?", parent=gui.root)
+            if decision is None or gui.game is not game or viewer != game.current_player_index:
+                return
+            choice = "swap" if decision else "keep"
+        result = execute_secret_command(gui.session, command, args, getattr(gui, "draw_pile_id", "main"), choice=choice)
     except ValueError as error:
         messagebox.showwarning(label, str(error), parent=gui.root)
         return

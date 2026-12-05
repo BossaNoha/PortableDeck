@@ -178,6 +178,8 @@ class SessionController:
         from .sharedoffer import start_shared_offer, choose_shared_offer
         from .secrets import swap_hidden_slots
         handlers = {
+            "disguised_swap": lambda: swap_hidden_slots(g, parameters.get("first"), parameters.get("second"),
+                                                           disguised=True, swap=parameters.get("swap")),
             "blind_swap": lambda: swap_hidden_slots(g, parameters.get("first"), parameters.get("second")),
             "new_deal": lambda: _new_deal_after_validation(g),
             "take_searched_card": lambda: _take_after_validation(g, parameters.get("preview_token"), card, context.draw_pile_id),

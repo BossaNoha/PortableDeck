@@ -2,6 +2,7 @@
 from .core.actionavailability import action_availability
 
 COMMANDS = {
+    "disguise-swap": ("disguised_swap", "Make a private exchange", "SLOT SLOT"),
     "blind-swap": ("blind_swap", "Swap hidden slots", "SLOT SLOT"),
     "peek-slot": ("peek_hidden_slot", "Peek at a hidden slot", "SLOT"),
 }
@@ -18,12 +19,17 @@ def parse_slot(value):
     return ("table" if kind == "t" else "pile", *indices)
 
 
-def execute_secret_command(session, command, args, draw_pile_id="main"):
+def execute_secret_command(session, command, args, draw_pile_id="main", *, choice=None):
     action, _, usage = COMMANDS[command]
     if len(args) != len(usage.split()):
         raise ValueError(f"Use {command} {usage}.")
-    if command == "blind-swap":
-        return session.execute(action, first=parse_slot(args[0]), second=parse_slot(args[1]))
+    if command in {"blind-swap", "disguise-swap"}:
+        slots = {"first": parse_slot(args[0]), "second": parse_slot(args[1])}
+        if command == "disguise-swap":
+            if choice not in {"swap", "keep"}:
+                raise ValueError("Choose swap or keep.")
+            slots["swap"] = choice == "swap"
+        return session.execute(action, **slots)
     viewer = session.game.current_player_index
     return session.execute(action, slot=parse_slot(args[0]), viewer=viewer)
 

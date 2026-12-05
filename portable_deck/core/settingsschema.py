@@ -53,6 +53,7 @@ DEFAULT_SETTINGS = {
     "allow_return_table_cards": False,
     "allow_peek_hidden_slot": False,
     "allow_blind_swap": False,
+    "allow_disguised_swap": False,
     "allow_return_personal_cards": False,
     "allow_deal_to_hand_size": False,
     "allow_individual_deal_targets": False,

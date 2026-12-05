@@ -32,7 +32,9 @@ def peek_hidden_slot(game, slot, viewer):
     return cards[index]
 
 
-def swap_hidden_slots(game, first, second):
+def swap_hidden_slots(game, first, second, *, disguised=False, swap=True):
+    if type(swap) is not bool:
+        raise ActionValidationError("invalid_choice", "Choose whether to swap.")
     left, left_index = hidden_slot(game, first)
     right, right_index = hidden_slot(game, second)
     if left is right and left_index == right_index:
@@ -44,6 +46,7 @@ def swap_hidden_slots(game, first, second):
             rule = game.personal_pile_settings[owner][pile]
             if rule["ordered"] and rule["order_by"] == "size":
                 raise ActionValidationError("ordering_conflict", "Blind swaps require slots without size ordering.")
-    left[left_index], right[right_index] = right[right_index], left[left_index]
-    game.log_action(game.players[game.current_player_index].name, "blind_swap")
+    if swap:
+        left[left_index], right[right_index] = right[right_index], left[left_index]
+    game.log_action(game.players[game.current_player_index].name, "disguised_swap" if disguised else "blind_swap")
     return True
