@@ -47,7 +47,7 @@ def transfer_personal_cards(game, source_owner, source_pile, target_owner, targe
 class TransferSourceView:
     owner: int
     pile_index: int
-    cards: tuple[str, ...]
+    cards: tuple[str | None, ...]
 
 
 def transfer_source_view(game, owner, pile_index, action="transfer_personal_cards"):
@@ -57,7 +57,8 @@ def transfer_source_view(game, owner, pile_index, action="transfer_personal_card
     available = action_availability(game, action)
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
-    return TransferSourceView(owner, pile_index, tuple(_accessible_source(game, owner, pile_index)))
+    _accessible_source(game, owner, pile_index)
+    return TransferSourceView(owner, pile_index, game.visible_personal_cards(owner, pile_index, game.current_player_index))
 
 
 def _accessible_source(game, owner, pile_index):
@@ -67,6 +68,13 @@ def _accessible_source(game, owner, pile_index):
     if not game.can_access_personal_pile(owner, pile_index):
         raise ActionValidationError("access_denied", "You need access to the source pile.")
     return game.personal_piles[owner][pile_index]
+
+
+def _selected_personal_indices(game, owner, pile, indices, expected_source):
+    source = game.visible_personal_cards(owner, pile, game.current_player_index)
+    indices = _selected_source_indices(source, indices, expected_source)
+    game.require_personal_slot_access(owner, pile, indices)
+    return indices
 
 
 def _selected_source_indices(source, indices, expected_source):
@@ -92,7 +100,7 @@ def _take_after_validation(game, owner, pile_index, indices, expected_source=Non
     source = _accessible_source(game, owner, pile_index)
     if not source:
         raise ActionValidationError("empty_pile", "The source pile is empty.")
-    indices = _selected_source_indices(source, indices, expected_source)
+    indices = _selected_personal_indices(game, owner, pile_index, indices, expected_source)
     cards = [source[index] for index in indices]
     for index in reversed(indices):
         del source[index]
@@ -118,7 +126,7 @@ def _discard_after_validation(game, owner, pile_index, indices, discard_pile_ind
     source = _accessible_source(game, owner, pile_index)
     if not source:
         raise ActionValidationError("empty_pile", "The source pile is empty.")
-    indices = _selected_source_indices(source, indices, expected_source)
+    indices = _selected_personal_indices(game, owner, pile_index, indices, expected_source)
     target = discard_destination(game, discard_pile_index, personal)
     if target is None:
         raise ActionValidationError("invalid_pile", "Choose a valid discard destination.")
@@ -150,9 +158,10 @@ def _transfer_after_validation(game, source_owner, source_pile, target_owner, ta
     if not source:
         raise ActionValidationError("empty_pile", "The source pile is empty.")
     if selected:
-        indices = _selected_source_indices(source, indices, expected_source)
+        indices = _selected_personal_indices(game, source_owner, source_pile, indices, expected_source)
     else:
         indices = list(range(len(source)))
+        game.require_personal_slot_access(source_owner, source_pile, indices)
     moved = [source[index] for index in indices]
     rule = game.personal_pile_settings[target_owner][target_pile]
     merged = (moved + target if rule["ordered"] and rule["order_by"] == "time"
@@ -162,6 +171,7 @@ def _transfer_after_validation(game, source_owner, source_pile, target_owner, ta
         if merged != ordered:
             raise ActionValidationError("ordering_conflict", "This transfer would break the destination's size order.")
     count = len(moved)
+    game.require_personal_slot_access(target_owner, target_pile, range(len(target), len(merged)))
     target[:] = merged
     for index in reversed(indices):
         del source[index]

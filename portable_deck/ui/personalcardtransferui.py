@@ -109,7 +109,7 @@ class PersonalCardTransferUI:
             messagebox.showwarning("Cannot select pile", str(error), parent=self.window)
             return
         for index, card in enumerate(reversed(self.view.cards)):
-            self.cards.insert("end", card + (" (top)" if index == 0 else ""))
+            self.cards.insert("end", (card or "Face down") + (" (top)" if index == 0 else ""))
         if self.to_hand or self.to_discard or self.to_draw:
             return
         target_index = self.target_choice.current()

@@ -1,7 +1,45 @@
 """Personal table piles, access checks and card ordering."""
 
 
+PILE_VISIBILITY = ("public", "private", "hidden", "top")
+
+
+def pile_visibility(config):
+    value = config.get("visibility", "public")
+    if value not in PILE_VISIBILITY:
+        raise ValueError("Invalid personal pile visibility.")
+    return value
+
+
 class PersonalPileActions:
+    def personal_card_visible(self, owner, pile, index, viewer):
+        rule = self.personal_pile_settings[owner][pile]
+        visibility = self.personal_slot_rule(owner, pile, index).get("visibility", rule.get("visibility", "public"))
+        return (visibility == "public"
+                or visibility == "private" and viewer == owner and viewer not in self.left_players
+                or visibility == "top" and index == len(self.personal_piles[owner][pile]) - 1)
+
+    def visible_personal_cards(self, owner, pile, viewer):
+        return tuple(card if self.personal_card_visible(owner, pile, index, viewer) else None
+                     for index, card in enumerate(self.personal_piles[owner][pile]))
+
+    def public_personal_card(self, owner, pile, card):
+        rule = self.personal_pile_settings[owner][pile]
+        return card if rule.get("visibility", "public") == "public" and not rule.get("slots") else None
+
+    def personal_slot_rule(self, owner, pile, index):
+        slots = self.personal_pile_settings[owner][pile].get("slots", ())
+        return slots[index] if index < len(slots) else {}
+
+    def require_personal_slot_access(self, owner, pile, indices, viewer=None):
+        from .actionerrors import ActionValidationError
+        viewer = self.current_player_index if viewer is None else viewer
+        if not self.can_access_personal_pile(owner, pile, viewer) or any(
+                self.personal_slot_rule(owner, pile, index).get("access") == "none"
+                or self.personal_slot_rule(owner, pile, index).get("access") == "owner" and viewer != owner
+                for index in indices):
+            raise ActionValidationError("access_denied", "You need permission to manipulate these slots.")
+
     def discard_whole_personal_pile(self, owner, pile, discard_pile_index=0, personal=False):
         from .actionavailability import action_availability
         from .actionerrors import ActionValidationError
@@ -20,6 +58,7 @@ class PersonalPileActions:
         target = discard_destination(self, discard_pile_index, personal)
         if target is None:
             raise ActionValidationError("invalid_pile", "Choose a valid discard destination.")
+        self.require_personal_slot_access(owner, pile, range(len(source)))
         count = len(source)
         target.extend(source)
         source.clear()
@@ -43,6 +82,7 @@ class PersonalPileActions:
         cards = self.personal_piles[owner][pile]
         if not cards:
             raise ActionValidationError("empty_pile", "The source pile is empty.")
+        self.require_personal_slot_access(owner, pile, range(len(cards)))
         count = len(cards)
         self.players[self.current_player_index].hand.extend(cards)
         cards.clear()
@@ -79,6 +119,19 @@ class PersonalPileActions:
                         "size_order": config.get("size_order", "up")}
                 if rule["access"] not in {"everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"} or rule["order_by"] not in {"time", "size"} or rule["new_card"] not in {"top", "bottom"} or rule["size_order"] not in {"up", "down"}:
                     raise ValueError("Invalid personal pile settings.")
+                visibility = pile_visibility(config)
+                if "visibility" in config:
+                    rule["visibility"] = visibility
+                if "slots" in config:
+                    slots = config["slots"]
+                    if not isinstance(slots, list) or any(
+                            not isinstance(slot, dict) or set(slot) - {"access", "visibility"}
+                            or slot.get("access", "inherit") not in ("inherit", "owner", "none")
+                            for slot in slots):
+                        raise ValueError("Invalid personal pile slot permissions.")
+                    for slot in slots:
+                        pile_visibility(slot)
+                    rule["slots"] = [dict(slot) for slot in slots]
                 group.append(rule)
             self.personal_pile_settings.append(group)
         self.personal_piles = [[[] for _ in range(amount)] for amount in self.personal_pile_counts]
@@ -129,12 +182,13 @@ class PersonalPileActions:
             return None
         from .turnplaylimit import require_turn_plays
         require_turn_plays(self)
+        self.require_personal_slot_access(owner, pile, (len(self.personal_piles[owner][pile]),))
         card = self.players[self.current_player_index].play_card(hand_index)
         if card is None:
             return None
         self.cards_played_this_turn += 1
         self._insert_personal_pile_card(owner, pile, card)
-        self.log_action(self.players[self.current_player_index].name, "play_to_personal_pile", card, owner=self.players[owner].name, pile=pile)
+        self.log_action(self.players[self.current_player_index].name, "play_to_personal_pile", self.public_personal_card(owner, pile, card), owner=self.players[owner].name, pile=pile)
         return card
 
     def _insert_personal_pile_card(self, owner, pile, card):
@@ -150,7 +204,8 @@ class PersonalPileActions:
     def take_from_personal_pile(self, owner, pile):
         if not self.can_access_personal_pile(owner, pile) or not self.personal_piles[owner][pile]:
             return None
+        self.require_personal_slot_access(owner, pile, (len(self.personal_piles[owner][pile]) - 1,))
         card = self.personal_piles[owner][pile].pop()
         self.players[self.current_player_index].draw_card(card)
-        self.log_action(self.players[self.current_player_index].name, "take_from_personal_pile", card)
+        self.log_action(self.players[self.current_player_index].name, "take_from_personal_pile", self.public_personal_card(owner, pile, card))
         return card

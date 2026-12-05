@@ -2,7 +2,7 @@
 from .actionerrors import ActionValidationError
 from .actionavailability import ActionContext, action_availability
 from .drawpiles import resolve_draw_pile
-from .piletransfer import _accessible_source, _selected_source_indices
+from .piletransfer import _accessible_source, _selected_personal_indices
 
 
 def return_personal_cards(game, owner, pile_index, indices, destination_end="top", draw_pile_id="main", expected_source=None):
@@ -10,7 +10,7 @@ def return_personal_cards(game, owner, pile_index, indices, destination_end="top
     if not available.allowed:
         raise ActionValidationError(available.code, available.reason)
     source = _accessible_source(game, owner, pile_index)
-    indices = _selected_source_indices(source, indices, expected_source)
+    indices = _selected_personal_indices(game, owner, pile_index, indices, expected_source)
     if destination_end not in ("top", "bottom"):
         raise ActionValidationError("invalid_target", "Choose top or bottom for the destination.")
     target = resolve_draw_pile(game, draw_pile_id)

@@ -125,6 +125,7 @@ def validate_settings_and_game(values):
         for rule in group:
             for key, default, allowed in (
                 ("access", "owner", {"everyone", "team", "owner", "team_dealer", "dealer_only", "owner_dealer", "everyone_but_owner", "team_but_member"}),
+                ("visibility", "public", {"public", "private", "hidden", "top"}),
                 ("order_by", "time", {"time", "size"}), ("new_card", "top", {"top", "bottom"}),
                 ("size_order", "up", {"up", "down"})):
                 if not isinstance(rule.get(key, default), str) or rule.get(key, default) not in allowed:

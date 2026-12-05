@@ -101,7 +101,7 @@ class PersonalPileView:
     order_by: str
     new_card: str
     size_order: str
-    cards: tuple[str, ...]
+    cards: tuple[str | None, ...]
     accessible: bool
     play: ActionAvailability
     take: ActionAvailability
@@ -115,7 +115,7 @@ class PlayerPersonalPilesView:
 
 
 def build_player_personal_piles_view(game, viewer, hand_index=None):
-    """Expose public pile cards in model order (top last), separately from access.
+    """Project pile slots in model order (top last), separately from access.
 
     Play availability refers to the supplied zero-based hand selection. Actions
     are available only for the current player; access itself is viewer-specific.
@@ -134,7 +134,7 @@ def build_player_personal_piles_view(game, viewer, hand_index=None):
                     return action_availability(game, action, context)
                 piles.append(PersonalPileView(
                     owner, game.players[owner].name, index, rule["access"], rule["ordered"],
-                    rule["order_by"], rule["new_card"], rule["size_order"], tuple(cards),
+                    rule["order_by"], rule["new_card"], rule["size_order"], game.visible_personal_cards(owner, index, viewer),
                     game.can_access_personal_pile(owner, index, viewer=viewer),
                     available("play_personal_pile"), available("take_personal_pile")))
     return PlayerPersonalPilesView(viewer, enabled, tuple(piles))

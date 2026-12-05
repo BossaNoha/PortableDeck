@@ -25,12 +25,14 @@ def deal_draw_to_personal_pile(game, count, owner, pile_index, draw_pile_id="mai
     pile = resolve_draw_pile(game, draw_pile_id)
     if count > len(pile.cards):
         raise ActionValidationError("insufficient_cards", "The source has too few cards for the entire distribution.")
+    size = len(game.personal_piles[owner][pile_index])
+    game.require_personal_slot_access(owner, pile_index, range(size, size + count))
     player = game.players[game.current_player_index].name
     for _ in range(count):
         card = (game.deck if draw_pile_id == "main" else pile).draw_card()
         if card is None:
             raise ActionValidationError("action_rejected", "The cards could not be dealt.")
         game._insert_personal_pile_card(owner, pile_index, card)
-        game.log_action(player, "deal_draw_to_personal_pile", card, draw_pile_id=draw_pile_id,
+        game.log_action(player, "deal_draw_to_personal_pile", game.public_personal_card(owner, pile_index, card), draw_pile_id=draw_pile_id,
                         owner=game.players[owner].name, pile=pile_index + 1)
     return count

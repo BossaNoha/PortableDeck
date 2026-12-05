@@ -80,7 +80,7 @@ class PersonalPileSettings:
 
     def row_value(self, row):
         ordering = row["ordering"].get()
-        return {"access": row["access"].get(), "ordered": ordering != "Not ordered",
+        return {**row["extra"], "access": row["access"].get(), "visibility": row["visibility"].get(), "ordered": ordering != "Not ordered",
                 "order_by": "size" if ordering == "Ordered by size" else "time",
                 "new_card": row["new_card"].get(), "size_order": row["size_order"].get()}
 
@@ -137,7 +137,9 @@ class PersonalPileSettings:
                 value = self.cache.get((owner, pile), default)
                 frame = tk.LabelFrame(self.pile_contents, text=f"{self.player_name(owner)} — Pile {pile + 1}", padx=6, pady=4)
                 frame.pack(fill="x", pady=3)
-                row = {"access": tk.StringVar(value=value.get("access", "owner")),
+                row = {"extra": {key: value[key] for key in ("slots",) if key in value},
+                       "access": tk.StringVar(value=value.get("access", "owner")),
+                       "visibility": tk.StringVar(value=value.get("visibility", "public")),
                        "ordering": tk.StringVar(value=("Ordered by size" if value.get("order_by") == "size"
                                                        else "Ordered by time") if value.get("ordered", False) else "Not ordered"),
                        "size_order": tk.StringVar(value=value.get("size_order", "up")),
@@ -164,6 +166,11 @@ class PersonalPileSettings:
                 access.configure(textvariable=display)
                 row.update(access_menu=access, access_display=display)
                 row["access"].trace_add("write", lambda *_, r=row: self.refresh_access_label(r))
+                from ..core.personalpiles import PILE_VISIBILITY
+                visibility_group = tk.Frame(frame)
+                tk.Label(visibility_group, text="Visibility:").pack(side="left")
+                tk.OptionMenu(visibility_group, row["visibility"], *PILE_VISIBILITY).pack(side="left")
+                row["visibility_group"] = visibility_group
                 ordering_group = tk.Frame(frame)
                 ordering_group.grid(row=0, column=1, sticky="w", padx=(12, 0))
                 tk.Label(ordering_group, text="Ordering:").pack(side="left")
@@ -188,7 +195,7 @@ class PersonalPileSettings:
         if not frame.winfo_exists():
             return
         available = max(1, frame.winfo_width() - 16)
-        groups = [row["access_group"], row["ordering_group"]]
+        groups = [row["access_group"], row["visibility_group"], row["ordering_group"]]
         if row["ordering"].get() == "Ordered by time":
             groups.append(row["position"])
         else:

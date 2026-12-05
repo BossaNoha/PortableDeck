@@ -32,7 +32,7 @@ class PersonalPilesUI:
                 listing = tk.Listbox(frame, height=min(4, len(cards)), exportselection=False)
                 listing.pack(side="left", fill="both", expand=True)
                 for index, card in enumerate(reversed(cards)):
-                    listing.insert("end", f"{card}{' (top)' if index == 0 else ''}")
+                    listing.insert("end", f"{card or 'Face down'}{' (top)' if index == 0 else ''}")
                 bar = tk.Scrollbar(frame, command=listing.yview)
                 bar.pack(side="left", fill="y")
                 listing.configure(yscrollcommand=bar.set)
