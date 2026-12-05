@@ -24,6 +24,8 @@ def format_game_event(event):
         return f"{label}: " + "; ".join(f"{key}: {value}" for key, value in event["results"])
     if action == "group_winner":
         return f"Winning response {event['response']} was submitted by {event['author']}."
+    if action == "group_pass_hands":
+        return f"All active players passed their remaining hands {event['direction']}."
     if action == "group_close":
         return "Closed the group round."
     if action == "discard_personal_cards":

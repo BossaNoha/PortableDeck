@@ -2484,3 +2484,10 @@ With the table enabled, use `open-selection SIZE` and `select-cards CARD
 selections. `reveal-group` places all selections face up on the table at
 once, attributed to their players and in their lanes when enabled.
 `close-group` ends the selection round. The played cards stay on the table.
+
+### Pass remaining hands (F13)
+
+After closing the joint selection, use `pass-hands left` or `pass-hands right`.
+Left sends each remaining hand to the next active seat in ascending order.
+Right sends it the other way. Seats that have left are skipped. The move
+replaces all hands together and preserves card order and revealed markers.

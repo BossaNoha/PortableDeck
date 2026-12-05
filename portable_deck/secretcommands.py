@@ -2,6 +2,7 @@
 PRIVATE_GROUP_COMMANDS = {"submit-card", "submit-response", "select-cards", "vote"}
 VARIABLE_CARD_COMMANDS = {"submit-response": 2, "select-cards": 1}
 GROUP_COMMANDS = {
+    "pass-hands": ("group_pass_hands", "Pass all remaining hands", "left|right"),
     "open-selection": ("group_open", "Open a joint table selection", "SIZE"),
     "select-cards": ("group_submit", "Lock cards for the joint table reveal", "CARD [CARD ...]"),
     "open-ballot": ("group_open", "Open a secret ballot", "number|player|yes-no summary|named"),
@@ -43,6 +44,8 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
     if (len(args) < minimum if minimum is not None else len(args) != len(usage.split())):
         raise ValueError(f"Use {command} {usage}.")
     if command in GROUP_COMMANDS:
+        if command == "pass-hands":
+            return session.execute(action, direction=args[0])
         if command == "open-ballot":
             return session.execute(action, mode="ballot", ballot_kind=args[0], disclosure=args[1])
         if command == "vote":

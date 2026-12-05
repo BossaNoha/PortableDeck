@@ -185,6 +185,22 @@ def close_round(game, draw_pile_id="main"):
     game.log_action("", "group_close")
 
 
+def pass_hands(game, direction):
+    require(direction in ("left", "right"), "invalid_direction", "Choose left or right.")
+    require(game.group_round is None, "group_round_pending", "Close the group round before passing hands.")
+    require(game.pending_card_exchange is None, "exchange_pending", "Finish the pending exchange first.")
+    players = game.active_player_indices()
+    require(len(players) >= 2, "not_enough_players", "At least two active players are needed.")
+    offset = 1 if direction == "left" else -1
+    hands = [(game.players[owner].hand, game.players[owner].revealed_indices) for owner in players]
+    for index, (hand, revealed_indices) in enumerate(hands):
+        recipient = players[(index + offset) % len(players)]
+        player = game.players[recipient]
+        player.hand, player.revealed_indices = hand, revealed_indices
+        invalidate_hand_snapshot(game, recipient)
+    game.log_action("", "group_pass_hands", direction=direction)
+
+
 def restore_round(state, player_count):
     if state is None:
         return None
@@ -228,6 +244,7 @@ GROUP_ACTIONS = {
     "group_open": open_round,
     "group_submit": submit_cards,
     "group_vote": submit_vote,
+    "group_pass_hands": pass_hands,
     "group_reveal": reveal_round,
     "group_close": close_round,
     "group_winner": choose_winner,
