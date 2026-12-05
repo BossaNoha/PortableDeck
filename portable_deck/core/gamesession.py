@@ -8,6 +8,7 @@ from .player import Player
 def export_session(game):
     """Return independent data containing the complete resumable game state."""
     state = {
+        "allow_peek_hidden_slot": game.allow_peek_hidden_slot,
         "enable_team_pile_access": game.enable_team_pile_access,
         "enable_dealer_pile_access": game.enable_dealer_pile_access,
         "enable_flipping": game.enable_flipping, "allow_flip_hand": game.allow_flip_hand,
@@ -190,6 +191,9 @@ def restore_session(game_class, state):
     """Restore independent game state without accessing session or deck files."""
     state = copy.deepcopy(state)
     game = game_class.__new__(game_class)
+    game.allow_peek_hidden_slot = state.get("allow_peek_hidden_slot", False)
+    if type(game.allow_peek_hidden_slot) is not bool:
+        raise ValueError("Saved allow_peek_hidden_slot must be true or false")
     from .turnplaylimit import validate_turn_play_limit
     game.enable_turn_play_limit = state.get("enable_turn_play_limit", False)
     game.turn_play_limit = state.get("turn_play_limit", 1)

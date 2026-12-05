@@ -1,0 +1,38 @@
+"""Private hotseat controls for hidden cards."""
+import shlex
+import tkinter as tk
+from tkinter import messagebox, simpledialog
+from ..secretcommands import COMMANDS, SLOT_HELP, execute_secret_command, secret_command_enabled
+
+
+def add_secret_menu(gui, menu):
+    options = [(command, action, label, usage) for command, (action, label, usage) in COMMANDS.items()
+               if secret_command_enabled(gui.game, action)]
+    if not options:
+        return
+    submenu = tk.Menu(menu, tearoff=False)
+    menu.add_cascade(label="Secret actions", menu=submenu)
+    for command, _, label, usage in options:
+        submenu.add_command(label=label + "…", command=lambda c=command, l=label, u=usage: prompt(gui, c, l, u))
+
+
+def prompt(gui, command, label, usage):
+    game = gui.game
+    viewer = game.current_player_index
+    if getattr(getattr(gui, "turn_flow", None), "pending", False):
+        return
+    answer = simpledialog.askstring(label, f"{usage}\n{SLOT_HELP}", parent=gui.root)
+    if answer is None or gui.game is not game or viewer != game.current_player_index:
+        return
+    try:
+        args = shlex.split(answer)
+        result = execute_secret_command(gui.session, command, args, getattr(gui, "draw_pile_id", "main"))
+    except ValueError as error:
+        messagebox.showwarning(label, str(error), parent=gui.root)
+        return
+    if not result.success:
+        messagebox.showwarning(label, result.message, parent=gui.root)
+    elif command == "peek-slot":
+        messagebox.showinfo(label, result.value, parent=gui.root)
+    else:
+        gui.run_action(lambda: result)

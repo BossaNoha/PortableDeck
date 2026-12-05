@@ -29,6 +29,8 @@ class GameGUIBuilder:
         self.options_menu = tk.Menu(self.options_button, tearoff=False)
         self.options_menu.add_command(label="Save", command=self.save)
         self.options_menu.add_command(label="Save as", command=self.save_as)
+        from .secretsui import add_secret_menu
+        add_secret_menu(self, self.options_menu)
         self.options_menu.add_separator()
         self.options_menu.add_command(label="Restart Game", command=self.restart)
         self.options_menu.add_separator()

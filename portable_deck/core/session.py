@@ -143,6 +143,13 @@ class SessionController:
             available = action_availability(g, action, context)
             if not available.allowed:
                 return ActionResult(False, message=available.reason, code=available.code or "action_unavailable")
+        if action == "peek_hidden_slot":
+            from .secrets import peek_hidden_slot
+            try:
+                card = peek_hidden_slot(g, parameters.get("slot"), parameters.get("viewer"))
+            except ActionValidationError as error:
+                return ActionResult(False, message=str(error), code=error.code)
+            return ActionResult(True, value=card, message="Private slot preview ready.")
         if action == "search_draw_pile":
             from .drawsearch import _search_after_validation
             try:

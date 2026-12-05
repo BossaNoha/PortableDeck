@@ -21,6 +21,9 @@ from .core.drawpiles import uses_draw_source, draw_pile_options, resolve_draw_pi
 HELP = "Commands: return-pile PLAYER PILE top|bottom CARD [CARD ...], return-table top|bottom CARD [CARD ...], draw-random COUNT, draw-bottom COUNT, transfer-draw COUNT TARGET top|bottom, deal-pile COUNT PLAYER PILE, discard-draw COUNT shared|personal PILE, place-hidden COUNT, reveal-many COUNT, reveal-table, new-deal, exchange, exchange-offer PLAYER CARD [CARD ...], exchange-return CARD [CARD ...], exchange-accept, exchange-cancel, sources, source ID, offer, choose-offer CARD, discard-pile PLAYER PILE shared|personal DISCARD_PILE, discard-pile-cards PLAYER PILE shared|personal DISCARD_PILE CARD [CARD ...] (pile card numbers bottom first), take-pile PLAYER PILE, take-pile-cards PLAYER PILE CARD [CARD ...] (pile card numbers bottom first), transfer-pile SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE, transfer-pile-cards SOURCE_PLAYER SOURCE_PILE TARGET_PLAYER TARGET_PILE CARD [CARD ...] (pile card numbers bottom first), show, draw, recycle, insert-draw CARD POSITION, draw-many COUNT, draw-to SIZE, deal-to SIZE [PLAYER TARGET ...], deal COUNT [PLAYER ...], deal-counts PLAYER COUNT [PLAYER COUNT ...], shuffle, play CARD, play-many CARD CARD [...], discard-many shared|personal PILE CARD CARD [...], discard-table-many shared|personal PILE CARD CARD [...], give-many PLAYER CARD CARD [...], take-many CARD CARD [...], end [PLAYER], skip, reverse, confirm-skip, ready, cancel, undo, pending, approve, reject, point, bet AMOUNT, pot PLAYER, pay-pot PLAYER AMOUNT, split-pot PLAYER AMOUNT PLAYER AMOUNT [...], score DELTA, move-hand CARD POSITION, search-deck [QUERY], take-search CARD, peek COUNT, reorder-peek POSITION POSITION [...], bottom-peek [POSITION ...], help, quit. Card/player numbers start at 1."
 
 
+from .secretcommands import COMMANDS, SLOT_HELP, execute_secret_command
+
+
 class CLIClient:
     def __init__(self, game, output, structured=False, confirm_next_turn=False, confirm_skip=False):
         self.game = game
@@ -119,6 +122,18 @@ class CLIClient:
             if not parts:
                 return True
             command, args = parts[0].lower(), parts[1:]
+            if command in COMMANDS:
+                if self.turn_flow.pending:
+                    raise ValueError("Confirm the pending handoff first.")
+                result = execute_secret_command(self.session, command, args, self.draw_pile_id)
+                if command == "peek-slot" and result.success:
+                    if self.structured:
+                        self.emit("private", viewer=self.game.current_player_index, card=result.value)
+                    else:
+                        self.write(f"Private preview: {result.value}")
+                else:
+                    self.report_result(command, result)
+                return True
             if command == "deal-to" and (not args or len(args) % 2 != 1):
                 raise ValueError("Use deal-to SIZE [PLAYER TARGET ...].")
             arity = {"draw-random": 1, "draw-bottom": 1, "transfer-draw": 3, "deal-pile": 3, "discard-draw": 3, "place-hidden": 1, "reveal-many": 1, "reveal-table": 0, "recycle": 0, "insert-draw": 2, "sources": 0, "source": 1, "offer": 0, "choose-offer": 1,  "discard-pile": 4, "take-pile": 2, "transfer-pile": 4, "draw-many": 1, "draw-to": 1, "shuffle": 0, "confirm-skip": 0, "skip": 0, "reverse": 0, "show": 0, "draw": 0, "play": 1, "end": 0, "undo": 0,
@@ -179,6 +194,8 @@ class CLIClient:
                 return False
             if command == "help":
                 self.write(HELP)
+                self.write("; ".join(f"{name} {usage}" for name, (_, _, usage) in COMMANDS.items()))
+                self.write(SLOT_HELP)
                 return True
             if self.game.pending_shared_offer is not None and command not in {"show", "offer", "choose-offer", "undo"}:
                 self.report_result(command, ActionResult(False, message="Finish the shared offer first.", code="shared_offer_pending"))
@@ -425,6 +442,7 @@ def run_cli(game, source, output, structured=False, confirm_next_turn=False, con
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Development hotseat client; no automatic saves.")
+    parser.add_argument("--peek-hidden-slot", action="store_true")
     parser.add_argument("--load", help="Load a session without modifying its save file")
     parser.add_argument("--json", action="store_true", help="Emit command-stream output as JSON Lines")
     parser.add_argument("--deck", default=str(Path(__file__).resolve().parents[1] / "decks/demodeck.json"))
@@ -685,7 +703,7 @@ def main(argv=None):
                 "allow_take_whole_personal_pile": args.take_whole_personal_pile,
                 "allow_take_personal_cards": args.take_personal_cards,
                 "personal_pile_count": max([2 if args.transfer_personal_piles or args.transfer_personal_cards else 1] + [entry["pile"] + 1 for entry in initial_personal]),
-                "enable_special_actions": args.return_personal_cards or args.return_table_cards or args.draw_random_cards or args.draw_from_bottom or args.transfer_draw_cards or args.deal_draw_to_personal_pile or args.discard_draw_cards or args.place_draw_face_down or args.reveal_multiple_cards or args.reveal_to_table or args.individual_deal_counts or args.choose_deal_recipients or args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
+                "enable_special_actions": args.peek_hidden_slot or args.return_personal_cards or args.return_table_cards or args.draw_random_cards or args.draw_from_bottom or args.transfer_draw_cards or args.deal_draw_to_personal_pile or args.discard_draw_cards or args.place_draw_face_down or args.reveal_multiple_cards or args.reveal_to_table or args.individual_deal_counts or args.choose_deal_recipients or args.individual_deal_targets or args.deal_to_hand_size or args.draw_to_hand_size or args.new_deal or args.shuffle_draw_deck or args.draw_multiple_cards or args.deal_cards or args.shared_offer or args.insert_draw_deck or args.search_draw_pile or args.peek_draw_pile or args.reorder_draw_peek or args.bottom_draw_peek,
                 "allow_insert_draw_deck": args.insert_draw_deck,
                 "allow_shared_offer": args.shared_offer,
                 "allow_search_draw_pile": args.search_draw_pile,
@@ -707,6 +725,7 @@ def main(argv=None):
                 "allow_draw_from_bottom": args.draw_from_bottom,
                 "allow_draw_random_cards": args.draw_random_cards,
                 "allow_return_table_cards": args.return_table_cards,
+                "allow_peek_hidden_slot": args.peek_hidden_slot,
                 "allow_return_personal_cards": args.return_personal_cards,
                 "allow_deal_to_hand_size": args.deal_to_hand_size or args.individual_deal_targets,
                 "allow_individual_deal_targets": args.individual_deal_targets,
