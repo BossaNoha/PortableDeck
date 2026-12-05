@@ -9,6 +9,15 @@ def format_game_event(event):
     card = event.get("card", "a card")
     target = event.get("target", "another player")
     amount = event.get("amount", 0)
+    if action == "group_open":
+        return f"Opened {event['mode']} for {event['count']} players."
+    if action == "group_submit":
+        return f"Sealed choices received: {event['count']}."
+    if action == "group_reveal":
+        return "Revealed group choices: " + "; ".join(
+            f"{number}. {', '.join(cards)}" for number, cards in enumerate(event["choices"], 1))
+    if action == "group_close":
+        return "Closed the group round."
     if action == "discard_personal_cards":
         return f"{player} discarded {event['count']} selected cards from {event['source']} pile {event['source_pile']} to {event['destination']}."
     if action == "take_personal_cards":

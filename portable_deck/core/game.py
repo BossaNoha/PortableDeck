@@ -186,6 +186,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             raise ValueError("allow_secret_archive must be true or false")
         self.allow_secret_archive = allow_secret_archive
         self.secret_archive = []
+        self.group_round = None
         from .secretroles import normalize_secret_role_setup
         self.secret_role_setup = normalize_secret_role_setup(secret_role_setup, num_players)
         self.secret_role_assignments = []
@@ -532,6 +533,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             )
 
         self.secret_archive.clear()
+        self.group_round = None
         self.cards_per_player = cards_per_player
         self.deck.shuffle()
         from .drawpilesetup import populate_draw_piles

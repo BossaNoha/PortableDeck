@@ -10,6 +10,7 @@ def export_session(game):
     state = {
         "secret_role_setup": game.secret_role_setup,
         "secret_role_assignments": game.secret_role_assignments,
+        "group_round": copy.deepcopy(game.group_round),
         "secret_archive": copy.deepcopy(game.secret_archive),
         "allow_secret_archive": game.allow_secret_archive,
         "allow_insert_private_draw": game.allow_insert_private_draw,
@@ -202,6 +203,8 @@ def restore_session(game_class, state):
     game.secret_role_setup = normalize_secret_role_setup(state.get("secret_role_setup", {}), len(state["players"]))
     game.secret_role_assignments = state.get("secret_role_assignments", [])
     validate_secret_role_assignments(game.secret_role_setup, game.secret_role_assignments)
+    from .groupchoices import restore_round
+    game.group_round = restore_round(state.get("group_round"), len(state["players"]))
     game.secret_archive = state.get("secret_archive", [])
     if not isinstance(game.secret_archive, list) or any(not isinstance(card, str) for card in game.secret_archive):
         raise ValueError("Invalid saved secret archive.")

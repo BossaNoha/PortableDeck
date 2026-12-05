@@ -1,5 +1,12 @@
 """Argument notation shared by the hotseat interfaces."""
+GROUP_COMMANDS = {
+    "open-anonymous": ("group_open", "Open anonymous submissions", ""),
+    "submit-card": ("group_submit", "Submit one anonymous card", "CARD"),
+    "reveal-group": ("group_reveal", "Reveal group choices", ""),
+    "close-group": ("group_close", "Close the group round", ""),
+}
 COMMANDS = {
+    **GROUP_COMMANDS,
     "secret-role": ("read_secret_role", "Read your initial role and knowledge", ""),
     "archive": ("archive_card", "Set aside a hand card in the hidden archive", "CARD"),
     "mix-archive": ("mix_archive", "Shuffle the archive into the chosen draw pile", ""),
@@ -25,6 +32,12 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
     action, _, usage = COMMANDS[command]
     if len(args) != len(usage.split()):
         raise ValueError(f"Use {command} {usage}.")
+    if command in GROUP_COMMANDS:
+        if command == "submit-card":
+            return session.execute(action, indices=(int(args[0]) - 1,))
+        if command == "close-group":
+            return session.execute(action, draw_pile_id=draw_pile_id)
+        return session.execute(action)
     if command in {"blind-swap", "disguise-swap"}:
         slots = {"first": parse_slot(args[0]), "second": parse_slot(args[1])}
         if command == "disguise-swap":
@@ -45,6 +58,8 @@ def execute_secret_command(session, command, args, draw_pile_id="main", *, choic
 
 
 def secret_command_enabled(game, action):
+    if any(action == entry[0] for entry in GROUP_COMMANDS.values()):
+        return True
     if action == "read_secret_role":
         return bool(game.secret_role_setup)
     if action in {"archive_card", "mix_archive"}:

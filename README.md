@@ -2450,3 +2450,14 @@ CLI: **--return-personal-cards** also enables personal piles. Select the draw
 destination with **source ID** if needed, then use
 **return-pile PLAYER PILE top|bottom CARD [CARD ...]**. Player/pile numbers start
 at one; card numbers follow the existing bottom-first source-pile indices.
+
+### Anonymous submissions (F09)
+
+Open **Options → Group choices → Open anonymous submissions** or enter
+`open-anonymous`. Each active player submits one unrevealed card from their
+owner-only hand using `submit-card CARD` and passes the turn as usual.
+In an interactive terminal, enter `submit-card` alone for a no-echo prompt.
+`reveal-group` waits for all eligible submissions and logs the shuffled cards
+without authors. `close-group` shuffles the used cards into the selected shared
+draw source. Unfinished rounds resume from session saves. Undo is unavailable
+during the round, and group actions clear earlier Undo history.

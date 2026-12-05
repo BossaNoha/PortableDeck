@@ -59,12 +59,15 @@ class SessionController:
         finally:
             g.undo_stack, g.enable_undo = stack, enabled
 
-    def record_state(self, before):
+    def record_state(self, before, *, record_undo=True):
         after = self.game.capture_undo_state()
         changed = before != after
         gameplay_changed = any(before[key] != after[key] for key in before if key != "score_alerts_seen")
-        if gameplay_changed and self.game.enable_undo:
-            self.game.undo_stack.append(before)
+        if gameplay_changed:
+            if not record_undo:
+                self.game.undo_stack.clear()
+            elif self.game.enable_undo:
+                self.game.undo_stack.append(before)
         return changed
 
     def acknowledge_score_notifications(self, notifications):
@@ -82,7 +85,7 @@ class SessionController:
             self.checkpoint()
         return ActionResult(True, changed=changed, checkpoint_error=self.last_checkpoint_error)
 
-    def run(self, operation, *args, **kwargs):
+    def run(self, operation, *args, record_undo=True, **kwargs):
         """Group nested model actions into one Undo step and one checkpoint.
 
         A caller may use this to finish its presentation/log updates before saving.
@@ -99,7 +102,7 @@ class SessionController:
             raise
         finally:
             self.depth -= 1
-        if self.record_state(before):
+        if self.record_state(before, record_undo=record_undo):
             self.checkpoint()
         return value
 
@@ -110,6 +113,11 @@ class SessionController:
         g = self.game
         if g.pending_shared_offer is not None and action != "choose_shared_offer":
             return ActionResult(False, message="Finish the shared offer first.", code="shared_offer_pending")
+        from .groupchoices import GROUP_ACTIONS, execute_group_action
+        if action in GROUP_ACTIONS:
+            return execute_group_action(self, action, **parameters)
+        if g.group_round is not None and action == "new_deal":
+            return ActionResult(False, message="Close the group round first.", code="group_round_pending")
         card = parameters.get("card_index")
         position = parameters.get("target_position")
         context = ActionContext(hand_index=card, table_index=card, target_position=position,
@@ -404,6 +412,8 @@ class SessionController:
     def undo_availability(self):
         """Describe Undo without exposing mutable history to clients."""
         from .actionavailability import ActionAvailability
+        if self.game.group_round is not None:
+            return ActionAvailability(False, "Undo is unavailable during a group round.", "group_round_pending")
         if not self.game.enable_undo:
             return ActionAvailability(False, "Undo is disabled by the game rules.", "action_disabled")
         if not self.game.undo_stack:

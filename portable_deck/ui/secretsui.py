@@ -2,7 +2,9 @@
 import shlex
 import tkinter as tk
 from tkinter import messagebox, simpledialog
-from ..secretcommands import COMMANDS, SLOT_HELP, execute_secret_command, secret_command_enabled
+from ..secretcommands import (
+    COMMANDS, GROUP_COMMANDS, SLOT_HELP, execute_secret_command, secret_command_enabled,
+)
 
 
 def add_secret_menu(gui, menu):
@@ -12,8 +14,11 @@ def add_secret_menu(gui, menu):
         return
     submenu = tk.Menu(menu, tearoff=False)
     menu.add_cascade(label="Secret actions", menu=submenu)
+    group = tk.Menu(menu, tearoff=False)
+    menu.add_cascade(label="Group choices", menu=group)
     for command, _, label, usage in options:
-        submenu.add_command(label=label + "…", command=lambda c=command, l=label, u=usage: prompt(gui, c, l, u))
+        target = group if command in GROUP_COMMANDS else submenu
+        target.add_command(label=label + "…", command=lambda c=command, l=label, u=usage: prompt(gui, c, l, u))
 
 
 def prompt(gui, command, label, usage):
@@ -24,6 +29,8 @@ def prompt(gui, command, label, usage):
     if usage:
         instruction = f"{usage}\n{SLOT_HELP}" if "SLOT" in usage else usage
         answer = simpledialog.askstring(label, instruction, parent=gui.root)
+    elif command in GROUP_COMMANDS:
+        answer = "" if messagebox.askokcancel(label, f"{label}?", parent=gui.root) else None
     elif command == "secret-role":
         answer = "" if messagebox.askokcancel(label, "Open your private role view?", parent=gui.root) else None
     else:
