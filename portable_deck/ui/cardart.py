@@ -14,4 +14,4 @@ def set_card_art(button, source):
         return
     scale = max(1, (max(image.width(), image.height()) + 95) // 96)
     button.card_image = image.subsample(scale, scale) if scale > 1 else image
-    button.configure(image=button.card_image, compound="center", text="", width=112, height=100)
+    button.configure(image=button.card_image, compound="top", width=112, height=100)

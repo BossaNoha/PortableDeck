@@ -2518,3 +2518,6 @@ Card numbers are one-based in table order, including face-down slots.
 `inspect-card CARD` shows the card's public details.
 Use `add-face CARD NAME [IMAGE]` to define another face, then `set-face CARD NAME`
 to switch between names, including the original label. Quote text containing spaces.
+
+Use `card-status CARD ready|exhausted` and `card-marker CARD NAME add|remove`
+to show public readiness and markers on a face-up table card.

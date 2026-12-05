@@ -33,7 +33,11 @@ def inspect_card(game, number):
 
 def describe_card(game, card):
     details = card_state(game, card)
-    return details.get("face", str(card))
+    label = details.get("face", str(card))
+    status = details.get("status", "")
+    markers = details.get("markers", [])
+    options = [value for value in (status, ", ".join(markers)) if value]
+    return f"{label} [{', '.join(options)}]" if options else label
 
 
 def face_art(game, card):
@@ -66,3 +70,21 @@ def set_face(game, number, name):
     else:
         details["face"] = name
     return f"{card} changed its active face to {name}."
+
+
+def set_status(game, number, status):
+    require(status in {"ready", "exhausted"}, "Choose ready or exhausted.")
+    card = card_instance(table_entry(game, number))
+    game.card_states.setdefault(card.instance_id, {})["status"] = status
+    return f"{card} is {status}."
+
+
+def set_marker(game, number, name, mode):
+    require(bool(name.strip()) and mode in {"add", "remove"}, "Name a marker and choose add or remove.")
+    card = card_instance(table_entry(game, number))
+    markers = game.card_states.setdefault(card.instance_id, {}).setdefault("markers", [])
+    if mode == "add" and name not in markers:
+        markers.append(name)
+    if mode == "remove" and name in markers:
+        markers.remove(name)
+    return f"{card}: {mode} marker {name}."
