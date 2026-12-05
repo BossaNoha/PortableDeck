@@ -26,6 +26,7 @@ saves/
 
 # Local project roadmap
 /roadmap.txt
+/game_features_todo.txt
 
 # Temporary save files
 *.json.tmp
