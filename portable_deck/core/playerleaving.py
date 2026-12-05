@@ -73,7 +73,7 @@ class PlayerLeaving:
 
     def can_leave_session(self, player=None):
         player = self.current_player_index if player is None else player
-        if not self.enable_player_leaving or player not in self.active_player_indices():
+        if self.group_round is not None or not self.enable_player_leaving or player not in self.active_player_indices():
             return False
         if self.pending_point_request is not None or self.pending_pot_withdrawal is not None:
             return False

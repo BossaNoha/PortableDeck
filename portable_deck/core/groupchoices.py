@@ -6,6 +6,7 @@ from random import SystemRandom
 from .actionerrors import ActionValidationError
 from .drawpiles import resolve_draw_pile
 from .selectionsnapshot import invalidate_hand_snapshot
+from .turnplaylimit import require_turn_plays
 
 
 def require(condition, code, message):
@@ -19,20 +20,27 @@ BALLOT_KINDS = ("number", "player", "yes-no")
 def open_round(game, size=1, mode="anonymous", ballot_kind=None, disclosure=None):
     require(game.group_round is None, "group_round_pending", "Close the current group round first.")
     require(type(size) is int and size >= 1, "invalid_group_size", "Choose a positive response size.")
-    require(mode in ("anonymous", "ballot"), "invalid_group_mode", "Choose a supported round type.")
+    require(mode in ("anonymous", "ballot", "table"), "invalid_group_mode", "Choose a supported round type.")
     if mode == "ballot":
         require(ballot_kind in BALLOT_KINDS and disclosure in ("summary", "named"),
                 "invalid_ballot", "Choose number, player or yes-no, followed by summary or named.")
     players = game.active_player_indices()
     require(len(players) >= 2, "not_enough_players", "At least two active players are needed.")
-    if mode == "anonymous":
+    if mode in ("anonymous", "table"):
         require(all(game.can_view_hand(owner, owner)
                     and not any(game.can_view_hand(viewer, owner) for viewer in players if viewer != owner)
                     for owner in players), "non_private_hand", "Submissions require owner-only hands.")
+    if mode in ("anonymous", "table"):
+        require(all(len(game.players[owner].hand) >= size for owner in players),
+                "insufficient_cards", "Each participant needs enough cards to open the round.")
+    if mode == "table":
+        require(game.enable_table, "table_disabled", "Enable the table for joint card selection.")
+        plan_table_reveal(game, [(owner, [None] * size) for owner in players])
     game.group_round = {"mode": mode, "players": players, "size": size,
                         "entries": [], "revealed": False, "winner": None,
                         "ballot_kind": ballot_kind, "disclosure": disclosure}
-    label = "anonymous submissions" if mode == "anonymous" else f"a {ballot_kind} ballot ({disclosure})"
+    label = {"anonymous": "anonymous submissions", "table": "joint card selection",
+             "ballot": f"a {ballot_kind} ballot ({disclosure})"}[mode]
     game.log_action("", "group_open", mode=label, count=len(players))
 
 
@@ -57,7 +65,7 @@ def record_submission(game, state, entry):
 
 def submit_cards(game, indices):
     state = require_round(game)
-    require(state["mode"] == "anonymous", "wrong_group_mode", "Open an anonymous response round first.")
+    require(state["mode"] in ("anonymous", "table"), "wrong_group_mode", "Open a card selection round first.")
     author = submitting_player(game, state)
     player = game.players[author]
     require(isinstance(indices, (list, tuple)) and len(indices) == state["size"]
@@ -65,7 +73,10 @@ def submit_cards(game, indices):
             and len(set(indices)) == len(indices),
             "invalid_submission", f"Choose {state['size']} distinct cards from your hand.")
     require(not player.revealed_indices.intersection(indices), "public_card",
-            "Only unrevealed cards can be submitted anonymously.")
+            "Only unrevealed cards can be selected.")
+    if state["mode"] == "table":
+        require_turn_plays(game, len(indices))
+        game.cards_played_this_turn += len(indices)
     cards = [player.hand[index] for index in indices]
     for index in sorted(indices, reverse=True):
         player.play_card(index + 1)
@@ -109,6 +120,33 @@ def reveal_ballot(game, state):
     game.log_action("", "group_ballot", results=results, disclosure=state["disclosure"])
 
 
+def plan_table_reveal(game, submissions):
+    planner = copy.copy(game)
+    planner.table_cards = list(game.table_cards)
+    planned = []
+    for owner, cards in submissions:
+        planner.current_player_index = owner
+        for card in cards:
+            position = planner.default_table_position()
+            require(position is not None and position in planner.available_table_positions(),
+                    "table_full", "Free enough table slots to reveal all selected cards.")
+            entry = {"player": game.players[owner].name, "card": card,
+                     "position": list(position), "face_up": True}
+            planned.append(entry)
+            planner.table_cards.append(entry)
+    return planned
+
+
+def reveal_table_choices(game, state):
+    entries = sorted(state["entries"], key=lambda entry: entry["author"])
+    planned = plan_table_reveal(game, [(entry["author"], entry["cards"]) for entry in entries])
+    game.table_cards.extend(planned)
+    game.log_action("", "group_table_reveal",
+                    choices=[(game.players[entry["author"]].name, entry["cards"].copy()) for entry in entries])
+    for entry in entries:
+        del entry["cards"]
+
+
 def reveal_round(game):
     state = require_round(game)
     authors = {entry["author"] for entry in state["entries"]}
@@ -117,6 +155,8 @@ def reveal_round(game):
     state["revealed"] = True
     if state["mode"] == "ballot":
         reveal_ballot(game, state)
+    elif state["mode"] == "table":
+        reveal_table_choices(game, state)
     else:
         SystemRandom().shuffle(state["entries"])
         game.log_action("", "group_reveal", choices=[entry["cards"].copy() for entry in state["entries"]])
@@ -153,7 +193,7 @@ def restore_round(state, player_count):
     state = copy.deepcopy(state)
     if isinstance(state, dict) and state.get("mode") == "anonymous submissions":
         state["mode"] = "anonymous"
-    if (not isinstance(state, dict) or state.get("mode") not in ("anonymous", "ballot")
+    if (not isinstance(state, dict) or state.get("mode") not in ("anonymous", "ballot", "table")
             or type(state.get("size")) is not int or state["size"] < 1
             or type(state.get("revealed")) is not bool
             or not isinstance(state.get("players"), list) or not all(map(player, state["players"]))
@@ -168,7 +208,7 @@ def restore_round(state, player_count):
         if (kind not in ("yes-no", "number", "player") or state.get("disclosure") not in ("summary", "named")
                 or any(not valid_vote(entry.get("choice"), kind, state["players"]) for entry in state["entries"])):
             raise ValueError("Invalid saved ballot.")
-    elif any(not isinstance(entry.get("cards"), list) or len(entry["cards"]) != state["size"]
+    elif not (state["mode"] == "table" and state["revealed"]) and any(not isinstance(entry.get("cards"), list) or len(entry["cards"]) != state["size"]
              or not all(isinstance(card, str) for card in entry["cards"]) for entry in state["entries"]):
         raise ValueError("Invalid saved response.")
     winner = state.get("winner")

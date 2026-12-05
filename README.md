@@ -2476,3 +2476,11 @@ type and disclosure. Each player locks one `vote CHOICE` before passing
 the turn. Player choices use seat numbers. Enter `vote` without arguments
 for the interactive no-echo prompt. `reveal-group` publishes totals or
 named votes, according to the policy selected when the ballot opened.
+
+### Joint card selection (F12)
+
+With the table enabled, use `open-selection SIZE` and `select-cards CARD
+[CARD ...]` to lock each player's cards privately. Pass the turn between
+selections. `reveal-group` places all selections face up on the table at
+once, attributed to their players and in their lanes when enabled.
+`close-group` ends the selection round. The played cards stay on the table.

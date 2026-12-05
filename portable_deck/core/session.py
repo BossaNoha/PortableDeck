@@ -116,7 +116,7 @@ class SessionController:
         from .groupchoices import GROUP_ACTIONS, execute_group_action
         if action in GROUP_ACTIONS:
             return execute_group_action(self, action, **parameters)
-        if g.group_round is not None and action == "new_deal":
+        if g.group_round is not None and action in {"new_deal", "return_player"}:
             return ActionResult(False, message="Close the group round first.", code="group_round_pending")
         card = parameters.get("card_index")
         position = parameters.get("target_position")
