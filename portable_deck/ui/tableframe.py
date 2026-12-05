@@ -1,4 +1,5 @@
 import tkinter as tk
+from .cardart import set_card_art
 import tkinter.font as tkfont
 from ..core.playerview import build_player_table_view
 from ..core.selectionsnapshot import build_selection_snapshot
@@ -146,6 +147,7 @@ class TableFrame(tk.LabelFrame):
                         width=18,
                         command=lambda card_index=index: self.select_card(card_index),
                     )
+                    set_card_art(button, entry.artwork)
                     self.card_buttons.append(button)
                     button._table_card_index = index
                     button.bind("<Button-3>", lambda event, card_index=index: self.open_card_menu(event, card_index))
@@ -201,6 +203,7 @@ class TableFrame(tk.LabelFrame):
                     width=18,
                     command=lambda card_index=index: self.select_card(card_index),
                 )
+                set_card_art(button, entry.artwork)
                 self.card_buttons.append(button)
                 button._table_card_index = index
                 button.bind("<Button-3>", lambda event, card_index=index: self.open_card_menu(event, card_index))
@@ -235,6 +238,7 @@ class TableFrame(tk.LabelFrame):
             width=18,
             command=lambda card_index=index: self.select_card(card_index),
         )
+        set_card_art(button, entry.artwork)
         button.pack(side="left", padx=4, pady=3)
         self.card_buttons.append(button)
         button._table_card_index = index

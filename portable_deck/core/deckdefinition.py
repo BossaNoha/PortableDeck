@@ -28,6 +28,15 @@ def validate_definition(data):
         count += len(group)
     if count == 0:
         raise ValueError("Deck contains no cards.")
+    artwork = data.get("artwork", {})
+    labels = {f"{value} of {name}" for name, group in zip(types, groups) for value in group}
+    if not isinstance(artwork, dict) or any(
+        label not in labels or not isinstance(entry, dict)
+        or set(entry) - {"image", "back"}
+        or any(not isinstance(value, str) or not value.strip() for value in entry.values())
+        for label, entry in artwork.items()
+    ):
+        raise ValueError("Artwork must map card labels to image and back strings.")
     return count
 
 
@@ -35,6 +44,8 @@ def validate_definition(data):
 class DeckDefinition:
     types: tuple[str, ...]
     cards: tuple[tuple[str | int | float, ...], ...]
+
+    artwork: tuple[tuple[str, str, str], ...] = ()
 
     def __post_init__(self):
         if (not isinstance(self.types, tuple) or not isinstance(self.cards, tuple)
@@ -45,11 +56,17 @@ class DeckDefinition:
     @classmethod
     def from_data(cls, data):
         validate_definition(data)
-        return cls(tuple(data["types"]), tuple(tuple(group) for group in data["cards"]))
+        return cls(tuple(data["types"]), tuple(tuple(group) for group in data["cards"]),
+                   tuple((label, entry.get("image", ""), entry.get("back", ""))
+                         for label, entry in data.get("artwork", {}).items()))
 
     def to_data(self):
         """Return an independent representation in the existing deck JSON format."""
-        return {"types": list(self.types), "cards": [list(group) for group in self.cards]}
+        data = {"types": list(self.types), "cards": [list(group) for group in self.cards]}
+        if self.artwork:
+            data["artwork"] = {label: {key: value for key, value in (("image", image), ("back", back)) if value}
+                               for label, image, back in self.artwork}
+        return data
 
     def expanded_cards(self):
         return tuple(f"{value} of {name}" for name, group in zip(self.types, self.cards) for value in group)

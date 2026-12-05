@@ -144,6 +144,7 @@ def export_session(game):
         "enable_linked_recycling": game.enable_linked_recycling,
         "draw_pile_recycling": game.draw_pile_recycling,
         "draw_pile_setup": game.draw_pile_setup,
+        "deck_artwork": game.deck.definition.to_data().get("artwork", {}),
         "deck_types": game.deck.types,
         "deck_cards": game.deck.cards,
         "remaining_deck": game.deck.flat_deck,
@@ -293,6 +294,7 @@ def restore_session(game_class, state):
     game.enable_table = state.get("enable_table", True)
     game.enable_discard_pile = state.get("enable_discard_pile", True)
     original_deck = {"types": state.get("deck_types"), "cards": state.get("deck_cards")}
+    original_deck["artwork"] = state.get("deck_artwork", {})
     game.deck = Deck.from_definition(original_deck, path=state.get("deck_path"))
     game.deck.flat_deck = state["remaining_deck"]
     game.players = []

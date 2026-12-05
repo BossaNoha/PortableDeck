@@ -1,5 +1,6 @@
 """Immutable card projections containing only identities visible to a player."""
 from dataclasses import dataclass
+from .cardinstance import CardInstance
 from .actionavailability import ActionContext, ActionAvailability, action_availability
 
 
@@ -58,6 +59,7 @@ class TableCardView:
     player: str
     position: tuple[int, int]
     face_up: bool
+    artwork: str = ""
 
 
 @dataclass(frozen=True)
@@ -77,9 +79,15 @@ def build_player_table_view(game, viewer):
     A disabled table exposes no cards or targets.
     """
     _validate_viewer(game, viewer)
+    def artwork(entry):
+        card = entry["card"]
+        if not isinstance(card, CardInstance):
+            return ""
+        return card.definition.image if entry.get("face_up", True) else card.definition.back
+
     cards = tuple(TableCardView(
         i, entry["card"] if entry.get("face_up", True) else None,
-        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)))
+        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), artwork(entry))
         for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
     positions = game.available_table_positions() if game.enable_table else set()
     if (game.enable_table and not game.allow_positioned_play

@@ -2500,3 +2500,12 @@ Give each player a private personal pile with their phase cards. Use
 bottom of that pile. `reveal-group` shows the selected phases together.
 The original cards stay in their owner's separate pile, ready for the next
 round. Resolve phase effects manually after the reveal.
+
+
+### Card artwork
+
+A deck JSON can include an optional `artwork` object keyed by the expanded card label,
+for example `"Queen of Hearts": {"image": "queen.png", "back": "blue.png"}`.
+Use a Tk-supported image file or a data URL with base64-encoded PNG/GIF.
+File paths resolve from the application's working directory. Embedded images travel with saves.
+A distinct back is public information when the card is face down on the table.

@@ -1,6 +1,8 @@
 """Responsive player hand with at most four visible rows."""
 import math
 import tkinter as tk
+from .cardart import set_card_art
+from ..core.cardinstance import CardInstance
 from ..core.playerview import build_player_hands_view
 from ..core.selectionsnapshot import build_selection_snapshot
 
@@ -50,6 +52,8 @@ class HandFrame(tk.LabelFrame):
             text = (slot.card + " (revealed)" if slot.revealed else slot.card) if slot.card is not None else f"Hidden card {i + 1}"
             button = tk.Button(self.cards_frame, text=text,
                                width=18, wraplength=120, command=lambda index=i: self.select_card(index))
+            if isinstance(slot.card, CardInstance):
+                set_card_art(button, slot.card.definition.image)
             button.bind("<MouseWheel>", self.scroll)
             button.bind("<Button-3>", lambda event, index=i: self.open_card_menu(event, index))
             if i == self.selected_index:

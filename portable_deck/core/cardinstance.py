@@ -6,6 +6,8 @@ from uuid import uuid4
 @dataclass(frozen=True)
 class CardDefinition:
     label: str
+    image: str = ''
+    back: str = ''
 
 
 class CardInstance(str):
@@ -19,14 +21,17 @@ class CardInstance(str):
         return type(self), (self.definition, self.instance_id)
 
 
-def instantiate(labels):
+def instantiate(labels, artwork=()):
+    artwork = {label: (image, back) for label, image, back in artwork}
     definitions = {}
-    return [CardInstance(definitions.setdefault(label, CardDefinition(label))) for label in labels]
+    return [CardInstance(definitions.setdefault(label, CardDefinition(label, *artwork.get(label, ('', '')))))
+            for label in labels]
 
 
 def encode_cards(value):
     if isinstance(value, CardInstance):
-        return {"$card": value.instance_id, "label": str(value)}
+        return {"$card": value.instance_id, "label": str(value),
+                "image": value.definition.image, "back": value.definition.back}
     if isinstance(value, dict):
         return {key: encode_cards(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -36,11 +41,14 @@ def encode_cards(value):
 
 def decode_cards(value):
     if isinstance(value, dict):
-        if set(value) == {"$card", "label"}:
+        if "$card" in value:
             card_id, label = value["$card"], value["label"]
             if not isinstance(card_id, str) or not card_id or not isinstance(label, str) or not label:
                 raise ValueError("Invalid saved card instance.")
-            return CardInstance(CardDefinition(label), card_id)
+            image, back = value.get("image", ""), value.get("back", "")
+            if not isinstance(image, str) or not isinstance(back, str):
+                raise ValueError("Invalid saved artwork.")
+            return CardInstance(CardDefinition(label, image, back), card_id)
         return {key: decode_cards(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return type(value)(decode_cards(item) for item in value)

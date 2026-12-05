@@ -13,7 +13,7 @@ class Deck:
         deck = cls.__new__(cls)
         deck.path = path
         deck.definition = definition
-        deck.draw_pile = DrawPile(instantiate(definition.expanded_cards()))
+        deck.draw_pile = DrawPile(instantiate(definition.expanded_cards(), definition.artwork))
         return deck
 
     def __init__(self, path):
@@ -54,7 +54,7 @@ class Deck:
     validate_data = staticmethod(validate_definition)
 
     def flatten(self):
-        self.draw_pile.cards = instantiate(self.definition.expanded_cards())
+        self.draw_pile.cards = instantiate(self.definition.expanded_cards(), self.definition.artwork)
 
     def shuffle(self):
         self.draw_pile.shuffle()
