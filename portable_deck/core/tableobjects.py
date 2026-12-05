@@ -39,6 +39,8 @@ def describe_card(game, card):
     counters = details.get("counters", {})
     options = [value for value in (status, ", ".join(markers)) if value]
     options.extend(f"{name}={amount}" for name, amount in counters.items())
+    attachments = details.get("attachments", [])
+    options.extend(f"{index}: {item}" for index, item in enumerate(attachments, 1))
     return f"{label} [{', '.join(options)}]" if options else label
 
 
@@ -101,3 +103,38 @@ def set_counter(game, number, name, amount):
     else:
         counters[name] = amount
     return f"{card}: counter {name} set to {amount}."
+
+
+def put_on_table(game, card):
+    require(game.enable_table, "The table is disabled.")
+    position = game.default_table_position()
+    require(position is not None and tuple(position) in game.available_table_positions(), "There is no space on the table.")
+    game.table_cards.append({"player": game.players[game.current_player_index].name,
+                             "card": card, "position": list(position), "face_up": True})
+
+
+def attach_card(game, child_number, host_number):
+    require(child_number != host_number, "Choose different cards.")
+    child = card_instance(table_entry(game, child_number))
+    host = card_instance(table_entry(game, host_number))
+    game.table_cards.pop(child_number - 1)
+    game.card_states.setdefault(host.instance_id, {}).setdefault("attachments", []).append(child)
+    return f"Attached {child} to {host}."
+
+
+def attach_marker(game, host_number, name):
+    require(bool(name.strip()), "Enter a token name.")
+    host = card_instance(table_entry(game, host_number))
+    game.card_states.setdefault(host.instance_id, {}).setdefault("attachments", []).append(name)
+    return f"Attached token {name} to {host}."
+
+
+def detach(game, host_number, attachment_number):
+    host = table_entry(game, host_number)["card"]
+    attachments = card_state(game, host).get("attachments", [])
+    require(1 <= attachment_number <= len(attachments), "Choose an existing attachment number.")
+    child = attachments[attachment_number - 1]
+    if isinstance(child, CardInstance):
+        put_on_table(game, child)
+    attachments.pop(attachment_number - 1)
+    return f"Detached {child} from {host}."
