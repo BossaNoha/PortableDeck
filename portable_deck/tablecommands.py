@@ -1,5 +1,5 @@
 """Shared command vocabulary for the table and reaction controls."""
-from .core import tableobjects
+from .core import tablegeometry, tableobjects
 from .core.actionerrors import ActionValidationError
 from .core.session import ActionResult
 
@@ -8,6 +8,7 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "rotate-card": ("CARD DEGREES", tablegeometry.rotate_card, (int, int)),
     "react-as": ("PLAYER", tableobjects.begin_reaction, (int,)),
     "return-reaction": ("", tableobjects.end_reaction, ()),
     "card-control": ("CARD PLAYER", tableobjects.change_control, (int, int)),

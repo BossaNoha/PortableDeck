@@ -1,5 +1,6 @@
 import tkinter as tk
 import tkinter.font as tkfont
+from .tablegeometryui import GeometryBoard
 from ..core.playerview import build_player_table_view
 from ..core.selectionsnapshot import build_selection_snapshot
 
@@ -77,6 +78,8 @@ class TableFrame(tk.LabelFrame):
         self.zoom_label.configure(text=f"{self.zoom_percent}%")
         self.zoom_out_button.configure(state="disabled" if self.zoom_percent == 50 else "normal")
         self.zoom_in_button.configure(state="disabled" if self.zoom_percent == 200 else "normal")
+        if getattr(self, "geometry_board", None) is not None:
+            self.update_table(self.table_view)
         self.capture_view()
 
     def scroll_table(self, event):
@@ -112,9 +115,14 @@ class TableFrame(tk.LabelFrame):
             view = build_player_table_view(self.game, self.game.current_player_index)
         for widget in self.contents.winfo_children():
             widget.destroy()
+        self.geometry_board = None
         self.card_buttons = []
         self.table_view = view
         if not self.table_view.enabled:
+            return
+        if any(card.rotation for card in view.cards):
+            self.geometry_board = GeometryBoard(self, self.contents, view)
+            self.after_idle(self._expand_window_for_table)
             return
         if self.table_view.player_lanes:
             self._draw_player_lanes()

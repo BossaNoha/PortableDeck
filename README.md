@@ -2518,3 +2518,11 @@ is public and independent of the card's table position.
 Use `react-as PLAYER` to let another active player take temporary actions, then
 `return-reaction` to resume the suspended player's turn and counters. The
 configured hotseat handoff applies in both directions.
+
+### Table geometry (F25)
+
+Use the same commands in the CLI and under **Cards and reactions** in the GUI.
+Card numbers refer to the current table. `rotate-card CARD DEGREES` sets an
+absolute clockwise orientation of 0, 90, 180 or 270 degrees. Rotation follows
+the card instance and is independent of its face. `inspect-card CARD` reports
+its orientation.

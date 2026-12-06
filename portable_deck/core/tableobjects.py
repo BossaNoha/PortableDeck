@@ -8,11 +8,11 @@ def require(condition, message):
         raise ActionValidationError("table_operation_unavailable", message)
 
 
-def table_entry(game, number):
+def table_entry(game, number, *, visible=True):
     require(game.enable_table and game._valid_table_card_index(number - 1),
             "Choose a valid table card number.")
     entry = game.table_cards[number - 1]
-    require(entry.get("face_up", True), "Choose a face-up table card.")
+    require(not visible or entry.get("face_up", True), "Choose a face-up table card.")
     return entry
 
 
@@ -28,9 +28,12 @@ def card_state(game, card):
 
 
 def inspect_card(game, number):
-    entry = table_entry(game, number)
+    from .tablegeometry import rotation
+
+    entry = table_entry(game, number, visible=False)
     row, column = entry["position"]
-    return f"{describe_card(game, entry['card'])} (row {row + 1}, column {column + 1})"
+    label = describe_card(game, entry["card"]) if entry.get("face_up", True) else "Face down"
+    return f"{label} (row {row + 1}, column {column + 1}, rotation {rotation(game, entry)} degrees)"
 
 
 def describe_card(game, card):
