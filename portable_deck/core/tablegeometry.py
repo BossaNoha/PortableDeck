@@ -143,7 +143,7 @@ def card_layout(game):
         splay = entry.get("splay")
         if splay:
             groups.setdefault(splay["group"], []).append(index)
-        box = card_bounds(entry["position"], rotation(game, entry), entry.get("offset", (0, 0)))
+        box = card_bounds(entry.get("position", (0, index)), rotation(game, entry), entry.get("offset", (0, 0)))
         layout[index] = (box, (entry.get("layer", 0), index, 0))
     for group in groups.values():
         members = sorted(group, key=lambda index: entries[index]["splay"]["order"])

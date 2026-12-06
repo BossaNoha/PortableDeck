@@ -1,5 +1,5 @@
 """Shared command vocabulary for the table and reaction controls."""
-from .core import tablegeometry, tableobjects
+from .core import spatialrelations, tablegeometry, tableobjects
 from .core.actionerrors import ActionValidationError
 from .core.session import ActionResult
 
@@ -8,6 +8,9 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "relate": ("SOURCE TARGET KIND [VALUE]", spatialrelations.relate, (int, int, str, str)),
+    "remove-relation": ("SOURCE TARGET KIND", spatialrelations.remove_relation, (int, int, str)),
+    "spatial-relations": ("[CARD]", spatialrelations.describe_relations, (int,)),
     "visible-parts": ("CARD", tablegeometry.visible_parts, (int,)),
     "unsplay-pile": ("CARD", tablegeometry.unsplay_pile, (int,)),
     "splay-pile": ("DIRECTION CARDS", tablegeometry.splay_pile, (str, str)),
@@ -56,5 +59,5 @@ def execute_table_command(session, command, arguments):
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"inspect-card", "visible-parts"}
+READ_ONLY = {"inspect-card", "visible-parts", "spatial-relations"}
 
