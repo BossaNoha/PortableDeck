@@ -3,6 +3,7 @@ import shlex
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 
+from ..app.campaigns import COMMANDS as CAMPAIGN_COMMANDS, execute_campaign
 from ..app.turnhandoff import TurnHandoffController
 from ..tablecommands import COMMANDS, HANDOFF_COMMANDS, READ_ONLY, execute_table_command
 
@@ -23,6 +24,12 @@ def add_table_menu(gui, menu):
         target.add_command(label=command,
                             command=lambda name=command, args=usage: prompt(gui, name, args))
 
+    campaigns = tk.Menu(menu, tearoff=False)
+    menu.add_cascade(label="Campaigns", menu=campaigns)
+    for command, usage in CAMPAIGN_COMMANDS.items():
+        campaigns.add_command(label=command,
+                              command=lambda name=command, args=usage: prompt(gui, name, args))
+
 
 def prompt(gui, command, usage):
     game = gui.game
@@ -42,6 +49,11 @@ def prompt(gui, command, usage):
         args = shlex.split(answer)
     except ValueError as error:
         messagebox.showwarning(command, str(error), parent=gui.root)
+        return
+    if command in CAMPAIGN_COMMANDS:
+        result = execute_campaign(game, command, args)
+        show = messagebox.showinfo if result.success else messagebox.showwarning
+        show(command, result.message, parent=gui.root)
         return
     result = execute_table_command(gui.session, command, args)
     if not result.success:

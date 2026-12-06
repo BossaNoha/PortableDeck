@@ -2577,3 +2577,25 @@ unlimited capacity. Use `resource-transfer energy stock 1 3` to move three
 units to player 1, `resource-change energy 1 -2` to spend two units, and
 `resources` to see balances and caps. The same operations are under
 **Options → Named resources**. Successful changes are logged, saved and undoable.
+
+### Campaigns
+
+Campaign files keep their own progress and journal across separate sessions. In
+Tk the commands are under **Options → Campaigns**. In the CLI, try:
+
+```text
+campaign-create journey.campaign.json "The Journey"
+campaign-xp journey.campaign.json Ada 3
+campaign-story journey.campaign.json gate_open true
+campaign-story journey.campaign.json next_location '"Old Mill"'
+campaign-deck journey.campaign.json introduction
+campaign-deck journey.campaign.json finale decks/alternate.json
+campaign-show journey.campaign.json
+campaign-export journey.campaign.json finale finale.json
+```
+
+With no deck path, `campaign-deck` stores the current game's original card
+definition. Supply a deck file to store a revised set for any scenario. To play
+an exported set, start the CLI with `--deck finale.json` or import the file
+through the Tk Deck Library and select it for a new game. Campaign changes
+are written immediately and tracked in the campaign's own journal.

@@ -13,7 +13,7 @@ from pathlib import Path
 # Explicit scope: the app package also contains Tk clients, which are permitted
 # to depend on services. New extracted services should be added here.
 SERVICES = frozenset((
-    "checkpoints", "configurationinfo", "deckcatalog", "deckcheck", "deckfiles",
+    "campaigns", "checkpoints", "configurationinfo", "deckcatalog", "deckcheck", "deckfiles",
     "deckstorage", "discardstorage", "namedsaves", "newgame", "sessioncatalog",
     "sessionfiles", "sessionstorage", "sessionview", "settings",
     "settingsapplication", "settingspresets",

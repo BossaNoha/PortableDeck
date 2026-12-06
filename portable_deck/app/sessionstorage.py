@@ -15,7 +15,7 @@ def save_session(game, path, *, client_state=None):
     write_json(path, state)
 
 
-def write_json(path, state):
+def write_json(path, state, *, overwrite=True):
     path = os.fspath(path)
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
@@ -23,7 +23,13 @@ def write_json(path, state):
     try:
         with open(temporary_path, "x", encoding="utf-8") as session_file:
             json.dump(state, session_file, indent=2)
-        os.replace(temporary_path, path)
+        if overwrite:
+            os.replace(temporary_path, path)
+        elif os.name == "nt":
+            os.rename(temporary_path, path)
+        else:
+            os.link(temporary_path, path)
+            os.unlink(temporary_path)
     except Exception:
         if os.path.exists(temporary_path):
             os.remove(temporary_path)

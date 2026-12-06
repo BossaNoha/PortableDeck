@@ -25,6 +25,7 @@ HELP = "Commands: return-pile PLAYER PILE top|bottom CARD [CARD ...], return-tab
 from .secretcommands import COMMANDS, PRIVATE_GROUP_COMMANDS, SLOT_HELP, execute_secret_command
 
 
+from .app.campaigns import COMMANDS as CAMPAIGN_COMMANDS, execute_campaign
 from .tablecommands import COMMANDS as TABLE_COMMANDS, HANDOFF_COMMANDS, execute_table_command
 
 
@@ -126,6 +127,11 @@ class CLIClient:
             if not parts:
                 return True
             command, args = parts[0].lower(), parts[1:]
+            if command in CAMPAIGN_COMMANDS:
+                if self.turn_flow.pending:
+                    raise ValueError("Confirm the pending handoff first.")
+                self.report_result(command, execute_campaign(self.game, command, args))
+                return True
             if command in TABLE_COMMANDS:
                 if self.turn_flow.pending:
                     raise ValueError("Confirm the pending handoff first.")
@@ -243,6 +249,8 @@ class CLIClient:
             if command == "help":
                 for name, (usage, _operation, _types) in TABLE_COMMANDS.items():
                     self.write(f"{name} {usage}".rstrip())
+                for name, usage in CAMPAIGN_COMMANDS.items():
+                    self.write(f"{name} {usage}")
                 self.write(HELP)
                 self.write("; ".join(f"{name} {usage}" for name, (_, _, usage) in COMMANDS.items()))
                 self.write(SLOT_HELP)
