@@ -1,7 +1,7 @@
 """Draw the shared table at card scale when geometry is in use."""
 import tkinter as tk
 
-from ..core.tablegeometry import card_bounds
+from ..core.tablegeometry import card_bounds, part_bounds
 
 
 class GeometryBoard:
@@ -43,9 +43,30 @@ class GeometryBoard:
         outline = "#2977ac" if card.index == self.table.selected_index else "#42484f"
         self.canvas.create_rectangle(*self.point(x1, y1), *self.point(x2, y2),
                                      fill=fill, outline=outline, width=2, tags=tag)
-        self.canvas.create_text(*self.point((x1 + x2) / 2, (y1 + y2) / 2),
-                                text=f"#{card.index + 1}\n{card.card if card.face_up else 'Face down'}",
-                                width=round(90 * self.scale), font=self.table.card_font,
-                                angle=-card.rotation, tags=tag)
+        self.draw_label(*self.point(x1, y1), *self.point(x2, y2),
+                        f"#{card.index + 1} {card.card if card.face_up else 'Face down'}", tag, card.rotation)
+        for name, part in card.parts:
+            self.draw_part(card, box, tag, name, part)
         self.canvas.tag_bind(tag, "<Button-1>", lambda event: self.table.select_card(card.index))
         self.canvas.tag_bind(tag, "<Button-3>", lambda event: self.table.open_card_menu(event, card.index))
+
+
+    def draw_part(self, card, box, tag, name, part):
+        left, top, right, bottom = part_bounds(box, card.rotation, part)
+        x1, y1 = self.point(left, top)
+        x2, y2 = self.point(right, bottom)
+        self.canvas.create_rectangle(x1, y1, x2, y2, fill="#e1ead5", outline="#58654f", tags=tag)
+        self.draw_label(x1, y1, x2, y2, name, tag, card.rotation)
+
+    def draw_label(self, x1, y1, x2, y2, text, tag, angle=0):
+        font = self.table.card_font
+        width, height = x2 - x1, y2 - y1
+        if angle % 180:
+            width, height = height, width
+        if height < font.metrics("linespace") + 2:
+            return
+        while text and font.measure(text) > width - 4:
+            text = text[:-1]
+        if text:
+            self.canvas.create_text((x1 + x2) / 2, (y1 + y2) / 2, text=text,
+                                    angle=-angle, font=font, tags=tag)

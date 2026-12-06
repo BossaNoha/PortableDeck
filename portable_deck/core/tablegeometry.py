@@ -32,3 +32,33 @@ def place_card(game, number, x, y, layer):
     entry["offset"] = [x, y]
     entry["layer"] = layer
     return f"Placed table card {number} at offset ({x}, {y}), layer {layer}."
+
+
+def set_part(game, number, name, x, y, width, height):
+    require(bool(name.strip()) and len(name) <= 40, "Use a part name of 1 to 40 characters.")
+    require(0 <= x < x + width <= 100 and 0 <= y < y + height <= 100,
+            "The part must have positive area and fit within the 0 to 100 card coordinates.")
+    entry = table_entry(game, number)
+    entry.setdefault("parts", {})[name] = [x, y, width, height]
+    return f"Defined part {name} on table card {number}."
+
+
+def remove_part(game, number, name):
+    entry = table_entry(game, number)
+    require(name in entry.get("parts", {}), "Choose a defined part.")
+    del entry["parts"][name]
+    return f"Removed part {name} from table card {number}."
+
+
+def part_bounds(box, angle, part):
+    """Transform card-local percentages into a rectangle on the table."""
+    x, y, width, height = part
+    if angle == 90:
+        x, y, width, height = 100 - y - height, x, height, width
+    elif angle == 180:
+        x, y = 100 - x - width, 100 - y - height
+    elif angle == 270:
+        x, y, width, height = y, 100 - x - width, height, width
+    left, top, right, bottom = box
+    dx, dy = (right - left) / 100, (bottom - top) / 100
+    return left + x * dx, top + y * dy, left + (x + width) * dx, top + (y + height) * dy

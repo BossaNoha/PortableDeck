@@ -2532,3 +2532,9 @@ card's grid slot and its drawing order. Positive X goes right, positive Y
 goes down. Grid centers are 160 units apart and an upright card is 100 × 140
 units. Higher layers cover lower layers. Within a layer, later cards cover
 earlier ones. Use `place-card CARD 0 0 0` to reset the offset and layer.
+
+**F27.** `card-part CARD NAME X Y WIDTH HEIGHT` creates or replaces a
+named rectangle in the card's unrotated coordinate system. Coordinates
+are percentages measured right and down from the top-left corner. Define
+multiple rectangles on one card for blocks, paths or printed symbols.
+`remove-part CARD NAME` deletes one. Quote names containing spaces.
