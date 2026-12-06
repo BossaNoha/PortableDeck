@@ -21,6 +21,24 @@ class CardDrag:
         widget.bind("<B1-Motion>", self.motion)
         widget.bind("<ButtonRelease-1>", self.release)
 
+    def bind_table_surface(self, widget, identify, select):
+        def press(event):
+            index = identify()
+            if index is not None:
+                self.press(event, "table", index)
+
+        def release(event):
+            index = self.pending[1] if self.pending is not None else None
+            if self.release(event) == "break":
+                return "break"
+            if index is not None and index == identify():
+                select(index)
+            return None
+
+        widget.bind("<ButtonPress-1>", press)
+        widget.bind("<B1-Motion>", self.motion)
+        widget.bind("<ButtonRelease-1>", release)
+
     def press(self, event, source, index):
         self.pending = (source, index, event.x_root, event.y_root)
         self.dragging = False
@@ -101,7 +119,7 @@ class CardDrag:
         if not dragging:
             return
         # Reset Tk's pressed-button state before rebuilding any card widgets.
-        if event.widget.winfo_exists():
+        if isinstance(event.widget, tk.Button) and event.widget.winfo_exists():
             event.widget.configure(relief="raised")
         if pending is not None and target is not None:
             self.drop(pending[0], pending[1], position)

@@ -34,11 +34,12 @@ def inspect_card(game, number):
     row, column = entry["position"]
     label = describe_card(game, entry["card"]) if entry.get("face_up", True) else "Face down"
     x, y = entry.get("offset", (0, 0))
-    parts = entry.get("parts", {}) if entry.get("face_up", True) else {}
+    state = card_state(game, entry["card"]) if entry.get("face_up", True) else {}
+    parts = state.get("parts", {})
     details = "; ".join(f"{name} {tuple(bounds)}" for name, bounds in parts.items())
     suffix = f"; parts: {details}" if details else ""
-    if entry.get("face_up", True) and entry.get("active_area", "all") != "all":
-        suffix += f"; active: {entry['active_area']}"
+    if state.get("active_area", "all") != "all":
+        suffix += f"; active: {state['active_area']}"
     return (f"{label} (row {row + 1}, column {column + 1}, rotation {rotation(game, entry)} degrees, "
             f"offset {x}, {y}, layer {entry.get('layer', 0)}){suffix}")
 

@@ -22,6 +22,7 @@ class GeometryBoard:
         for index, (card, box) in enumerate(cards):
             covers = [bounds for _, bounds in cards[index + 1:]]
             self.draw_card(card, box, covers)
+        self.canvas.bind("<ButtonRelease-1>", self.select_at_pointer)
         slots = tk.Frame(parent)
         slots.pack(anchor="w")
         for index, (row, column) in enumerate(view.available_positions):
@@ -32,6 +33,17 @@ class GeometryBoard:
             if position == table.selected_position:
                 button.configure(bg="lightgreen")
             button.grid(row=index // 4, column=index % 4, sticky="ew")
+
+    def selected_card_at_pointer(self):
+        for tag in self.canvas.gettags("current"):
+            if tag.startswith("card_"):
+                return int(tag[5:])
+        return None
+
+    def select_at_pointer(self, _event):
+        index = self.selected_card_at_pointer()
+        if index is not None:
+            self.table.select_card(index)
 
     def point(self, x, y):
         left, top = self.origin
@@ -56,7 +68,6 @@ class GeometryBoard:
                 self.canvas.create_rectangle(*self.point(left, top), *self.point(right, bottom),
                                              fill="#414b54", stipple="gray50", width=0,
                                              tags=(tag, "inactive_region"))
-        self.canvas.tag_bind(tag, "<Button-1>", lambda event: self.table.select_card(card.index))
         self.canvas.tag_bind(tag, "<Button-3>", lambda event: self.table.open_card_menu(event, card.index))
 
 

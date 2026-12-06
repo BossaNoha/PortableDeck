@@ -41,16 +41,22 @@ def set_part(game, number, name, x, y, width, height):
     require(0 <= x < x + width <= 100 and 0 <= y < y + height <= 100,
             "The part must have positive area and fit within the 0 to 100 card coordinates.")
     entry = table_entry(game, number)
-    entry.setdefault("parts", {})[name] = [x, y, width, height]
+    geometry_state(game, entry).setdefault("parts", {})[name] = [x, y, width, height]
     return f"Defined part {name} on table card {number}."
+
+
+def geometry_state(game, entry):
+    card = card_instance(entry)
+    return game.card_states.setdefault(card.instance_id, {})
 
 
 def remove_part(game, number, name):
     entry = table_entry(game, number)
-    require(name in entry.get("parts", {}), "Choose a defined part.")
-    del entry["parts"][name]
-    if entry.get("active_area") == f"part:{name}":
-        entry.pop("active_area")
+    state = card_state(game, entry["card"])
+    require(name in state.get("parts", {}), "Choose a defined part.")
+    del state["parts"][name]
+    if state.get("active_area") == f"part:{name}":
+        state.pop("active_area")
     return f"Removed part {name} from table card {number}."
 
 
@@ -76,19 +82,19 @@ HALVES = {
 }
 
 
-def active_region(entry):
-    area = entry.get("active_area", "all")
+def active_region(state):
+    area = state.get("active_area", "all")
     if area.startswith("part:"):
-        return entry.get("parts", {}).get(area[5:])
+        return state.get("parts", {}).get(area[5:])
     return HALVES.get(area)
 
 
 def set_active_area(game, number, area):
     entry = table_entry(game, number)
     require(area == "all" or area in HALVES or
-            (area.startswith("part:") and area[5:] in entry.get("parts", {})),
+            (area.startswith("part:") and area[5:] in card_state(game, entry["card"]).get("parts", {})),
             "Choose all, top, bottom, left, right or part:NAME.")
-    entry["active_area"] = area
+    geometry_state(game, entry)["active_area"] = area
     return f"Set active area of table card {number} to {area}."
 
 
@@ -176,10 +182,11 @@ def visible_parts(game, number):
     box, order = layout[number - 1]
     covers = [bounds for bounds, layer in layout.values() if layer > order]
     angle = rotation(game, entry)
-    active = active_region(entry)
+    state = card_state(game, entry["card"])
+    active = active_region(state)
     active_box = part_bounds(box, angle, active) if active else box
     names = []
-    for name, part in entry.get("parts", {}).items():
+    for name, part in state.get("parts", {}).items():
         bounds = intersect(part_bounds(box, angle, part), active_box)
         if bounds and exposed_regions(bounds, covers):
             names.append(name)

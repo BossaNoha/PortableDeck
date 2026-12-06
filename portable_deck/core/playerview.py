@@ -1,7 +1,7 @@
 """Immutable card projections containing only identities visible to a player."""
 from dataclasses import dataclass
 from .tablegeometry import active_region, card_layout, rotation
-from .tableobjects import describe_card
+from .tableobjects import card_state, describe_card
 from .actionavailability import ActionContext, ActionAvailability, action_availability
 
 
@@ -88,15 +88,17 @@ def build_player_table_view(game, viewer):
     """
     _validate_viewer(game, viewer)
     layout = card_layout(game) if game.enable_table else {}
-    cards = tuple(TableCardView(
-        i, describe_card(game, entry["card"]) if entry.get("face_up", True) else None,
-        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), rotation(game, entry),
-        tuple(entry.get("offset", (0, 0))), entry.get("layer", 0),
-        tuple((name, tuple(rect)) for name, rect in entry.get("parts", {}).items())
-        if entry.get("face_up", True) else (),
-        tuple(active_region(entry) or ()) or None if entry.get("face_up", True) else None,
-        *layout[i], bool(entry.get("splay")))
-        for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
+    cards = []
+    for i, entry in enumerate(game.table_cards if game.enable_table else ()):
+        face_up = bool(entry.get("face_up", True))
+        state = card_state(game, entry["card"]) if face_up else {}
+        active = active_region(state)
+        cards.append(TableCardView(
+            i, describe_card(game, entry["card"]) if face_up else None,
+            entry["player"], tuple(entry.get("position", (0, i))), face_up, rotation(game, entry),
+            tuple(entry.get("offset", (0, 0))), entry.get("layer", 0),
+            tuple((name, tuple(rect)) for name, rect in state.get("parts", {}).items()),
+            tuple(active) if active else None, *layout[i], bool(entry.get("splay"))))
     positions = game.available_table_positions() if game.enable_table else set()
     if (game.enable_table and not game.allow_positioned_play
             and not game.allow_play_in_front_of_players and not game.allow_move_cards_on_table):
@@ -104,7 +106,7 @@ def build_player_table_view(game, viewer):
         positions = {tuple(default)} if default is not None and tuple(default) in positions else set()
     available = tuple(sorted(positions))
     return PlayerTableView(viewer, game.enable_table, game.allow_play_in_front_of_players,
-                           tuple(player.name for player in game.players), cards, available)
+                           tuple(player.name for player in game.players), tuple(cards), available)
 
 
 @dataclass(frozen=True)

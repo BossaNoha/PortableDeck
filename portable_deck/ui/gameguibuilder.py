@@ -402,6 +402,7 @@ class GameGUIBuilder:
 
         self.card_drag = CardDrag(self)
         self.table_frame.on_drag_bind = lambda widget, index: self.card_drag.bind(widget, "table", index)
+        self.table_frame.on_geometry_drag_bind = self.card_drag.bind_table_surface
 
         # Initialize GUI
         self.session.run(self.handle_turn_start)

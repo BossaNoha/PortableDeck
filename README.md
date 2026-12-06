@@ -2555,5 +2555,5 @@ connection and whether it is passable. `relate OBJECT LOCATION in` records
 containment. `relate SOURCE TARGET distance NUMBER` records a nonnegative
 integer distance. Use `spatial-relations [CARD]` for all relations or for
 those involving one current table object, and `remove-relation SOURCE TARGET
-KIND` to remove one. Relations use stable table entry IDs and are displayed
-while both entries are on the table. Players decide how to apply the relations.
+KIND` to remove one. Relations follow card instances and are displayed while both objects are
+on the table. Players decide how to apply the relations.

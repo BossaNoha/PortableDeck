@@ -1,7 +1,6 @@
 """Explicit links, containment and distances between table objects."""
-from uuid import uuid4
-
-from .tableobjects import require, table_entry
+from .tablegeometry import geometry_state
+from .tableobjects import card_instance, card_state, require, table_entry
 
 
 def relate(game, source, target, kind, value=None):
@@ -18,8 +17,8 @@ def relate(game, source, target, kind, value=None):
         require(value is not None, "Supply a nonnegative integer distance.")
         value = int(value)
         require(value >= 0, "Supply a nonnegative integer distance.")
-    target_id = second.setdefault("spatial_id", uuid4().hex)
-    first.setdefault("relations", {}).setdefault(target_id, {})[kind] = value
+    target_id = card_instance(second).instance_id
+    geometry_state(game, first).setdefault("relations", {}).setdefault(target_id, {})[kind] = value
     return f"Set {kind} from table object {source} to {target}" + (
         f" ({value})." if value is not None else ".")
 
@@ -27,8 +26,8 @@ def relate(game, source, target, kind, value=None):
 def remove_relation(game, source, target, kind):
     first = table_entry(game, source, visible=False)
     second = table_entry(game, target, visible=False)
-    relations = first.get("relations", {})
-    target_id = second.get("spatial_id")
+    relations = card_state(game, first["card"]).get("relations", {})
+    target_id = getattr(second["card"], "instance_id", None)
     kinds = relations.get(target_id, {})
     require(kind in kinds, "Choose an existing relation from source to target.")
     del kinds[kind]
@@ -41,11 +40,12 @@ def describe_relations(game, number=None):
     require(game.enable_table, "The table is disabled.")
     if number is not None:
         table_entry(game, number, visible=False)
-    positions = {entry["spatial_id"]: index for index, entry in enumerate(game.table_cards, 1)
-                 if "spatial_id" in entry}
+    positions = {entry["card"].instance_id: index for index, entry in enumerate(game.table_cards, 1)
+                 if hasattr(entry["card"], "instance_id")}
     descriptions = []
     for source, entry in enumerate(game.table_cards, 1):
-        for target_id, kinds in entry.get("relations", {}).items():
+        state = card_state(game, entry["card"])
+        for target_id, kinds in state.get("relations", {}).items():
             target = positions.get(target_id)
             if target is None or (number is not None and number not in (source, target)):
                 continue

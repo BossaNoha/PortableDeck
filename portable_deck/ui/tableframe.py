@@ -186,6 +186,9 @@ class TableFrame(tk.LabelFrame):
             for child in widget.winfo_children():
                 configure(child)
         configure(self.contents)
+        if self.geometry_board is not None and hasattr(self, "on_geometry_drag_bind"):
+            board = self.geometry_board
+            self.on_geometry_drag_bind(board.canvas, board.selected_card_at_pointer, self.select_card)
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
 
     def _draw_spatial_table(self):
