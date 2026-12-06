@@ -2568,3 +2568,12 @@ Fill or replace a named bag with `bag-fill chaos "Skull|Skull|Star"`. Draw with
 `bag-draw chaos return public` or `bag-draw chaos keep private`. Private tokens
 are shown to the current player and omitted from the public log. Use `bags` to
 see counts. Bag contents are saved with the session and restored by Undo.
+
+### Named resources
+
+`resource-define energy 10 4 12` creates a type with ten units in stock, a
+per-player cap of four and a stock cap of twelve. Omit the stock cap for
+unlimited capacity. Use `resource-transfer energy stock 1 3` to move three
+units to player 1, `resource-change energy 1 -2` to spend two units, and
+`resources` to see balances and caps. The same operations are under
+**Options → Named resources**. Successful changes are logged, saved and undoable.

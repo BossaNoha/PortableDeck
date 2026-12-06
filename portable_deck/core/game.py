@@ -186,6 +186,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
             raise ValueError("allow_secret_archive must be true or false")
         self.allow_secret_archive = allow_secret_archive
         self.secret_archive = []
+        self.named_resources = {}
         self.token_bags = {}
         self.card_states = {}
         self.reaction_turn = None

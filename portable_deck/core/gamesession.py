@@ -11,6 +11,7 @@ def export_session(game):
     state = {
         "secret_role_setup": game.secret_role_setup,
         "secret_role_assignments": game.secret_role_assignments,
+        "named_resources": copy.deepcopy(game.named_resources),
         "token_bags": copy.deepcopy(game.token_bags),
         "card_states": copy.deepcopy(game.card_states),
         "reaction_turn": copy.deepcopy(game.reaction_turn),
@@ -601,6 +602,7 @@ def restore_session(game_class, state):
     validate_custom_table_geometry(game)
     from .initialtable import validate_custom_table_sources
     validate_custom_table_sources(game)
+    game.named_resources = copy.deepcopy(state.get("named_resources", {}))
     game.token_bags = copy.deepcopy(state.get("token_bags", {}))
     game.card_states = state.get("card_states", {})
     game.reaction_turn = state.get("reaction_turn", None)

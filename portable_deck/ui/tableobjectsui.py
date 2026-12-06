@@ -12,8 +12,14 @@ def add_table_menu(gui, menu):
     menu.add_cascade(label="Cards and reactions", menu=submenu)
     aids = tk.Menu(menu, tearoff=False)
     menu.add_cascade(label="Random aids", menu=aids)
+    resources = tk.Menu(menu, tearoff=False)
+    menu.add_cascade(label="Named resources", menu=resources)
     for command, (usage, _operation, _types) in COMMANDS.items():
-        target = aids if command in {"roll", "bag-fill", "bag-draw", "bags"} else submenu
+        target = submenu
+        if command in {"roll", "bag-fill", "bag-draw", "bags"}:
+            target = aids
+        elif command == "resources" or command.startswith("resource-"):
+            target = resources
         target.add_command(label=command,
                             command=lambda name=command, args=usage: prompt(gui, name, args))
 

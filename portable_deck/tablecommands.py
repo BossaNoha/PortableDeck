@@ -1,5 +1,5 @@
 """Shared command vocabulary for the table and reaction controls."""
-from .core import randomaids, spatialrelations, tablegeometry, tableobjects
+from .core import namedresources, randomaids, spatialrelations, tablegeometry, tableobjects
 from .core.actionerrors import ActionValidationError
 from .core.session import ActionResult
 
@@ -8,6 +8,10 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "resource-define": ("NAME STOCK PLAYER_LIMIT [STOCK_LIMIT]", namedresources.define_resource, (str, int, int, int)),
+    "resource-change": ("NAME ACCOUNT DELTA", namedresources.change_resource, (str, str, int)),
+    "resource-transfer": ("NAME SOURCE TARGET AMOUNT", namedresources.transfer_resource, (str, str, str, int)),
+    "resources": ("", namedresources.list_resources, ()),
     "bag-fill": ("NAME TOKENS", randomaids.configure_bag, (str, str)),
     "bag-draw": ("NAME return|keep [public|private]", randomaids.draw_bag, (str, str, str)),
     "bags": ("", randomaids.list_bags, ()),
@@ -64,5 +68,5 @@ def execute_table_command(session, command, arguments):
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"bags", "inspect-card", "visible-parts", "spatial-relations"}
+READ_ONLY = {"bags", "resources", "inspect-card", "visible-parts", "spatial-relations"}
 
