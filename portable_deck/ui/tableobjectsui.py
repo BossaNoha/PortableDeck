@@ -10,8 +10,11 @@ from ..tablecommands import COMMANDS, HANDOFF_COMMANDS, READ_ONLY, execute_table
 def add_table_menu(gui, menu):
     submenu = tk.Menu(menu, tearoff=False)
     menu.add_cascade(label="Cards and reactions", menu=submenu)
+    aids = tk.Menu(menu, tearoff=False)
+    menu.add_cascade(label="Random aids", menu=aids)
     for command, (usage, _operation, _types) in COMMANDS.items():
-        submenu.add_command(label=command,
+        target = aids if command == "roll" else submenu
+        target.add_command(label=command,
                             command=lambda name=command, args=usage: prompt(gui, name, args))
 
 

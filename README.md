@@ -2557,3 +2557,9 @@ integer distance. Use `spatial-relations [CARD]` for all relations or for
 those involving one current table object, and `remove-relation SOURCE TARGET
 KIND` to remove one. Relations follow card instances and are displayed while both objects are
 on the table. Players decide how to apply the relations.
+
+### Random aids
+
+Use `roll 6 2` for two independent six-sided rolls or `roll "Hit|Hit|Miss" 3`
+for symbolic dice. Repeated labels weight a face. Rolls are public and recorded in
+the game log. In Tk, open **Options → Random aids**.

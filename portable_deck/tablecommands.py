@@ -1,5 +1,5 @@
 """Shared command vocabulary for the table and reaction controls."""
-from .core import spatialrelations, tablegeometry, tableobjects
+from .core import randomaids, spatialrelations, tablegeometry, tableobjects
 from .core.actionerrors import ActionValidationError
 from .core.session import ActionResult
 
@@ -8,6 +8,7 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "roll": ("SIDES_OR_FACES [COUNT]", randomaids.roll, (str, int)),
     "relate": ("SOURCE TARGET KIND [VALUE]", spatialrelations.relate, (int, int, str, str)),
     "remove-relation": ("SOURCE TARGET KIND", spatialrelations.remove_relation, (int, int, str)),
     "spatial-relations": ("[CARD]", spatialrelations.describe_relations, (int,)),
