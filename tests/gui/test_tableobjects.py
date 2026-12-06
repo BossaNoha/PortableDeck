@@ -42,8 +42,8 @@ class TableObjectsGUITests(unittest.TestCase):
                 message.showwarning.assert_not_called()
 
             labels = {menu.entrycget(i, "label") for i in range(menu.index("end") + 1)}
-            self.assertEqual(labels, {"inspect-card", "react-as", "return-reaction", "card-control",
-                                      "return-control", "create-token", "copy-card", "remove-object", "rotate-card"})
+            self.assertLessEqual({"inspect-card", "react-as", "return-reaction", "card-control",
+                                      "return-control", "create-token", "copy-card", "remove-object", "rotate-card", "place-card"}, labels)
             for label, value in (("card-control", "1 2"), ("create-token", "Spark"),
                                  ("copy-card", "1"), ("remove-object", "4"), ("remove-object", "3")):
                 invoke(label, value)

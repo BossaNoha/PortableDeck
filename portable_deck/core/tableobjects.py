@@ -33,7 +33,9 @@ def inspect_card(game, number):
     entry = table_entry(game, number, visible=False)
     row, column = entry["position"]
     label = describe_card(game, entry["card"]) if entry.get("face_up", True) else "Face down"
-    return f"{label} (row {row + 1}, column {column + 1}, rotation {rotation(game, entry)} degrees)"
+    x, y = entry.get("offset", (0, 0))
+    return (f"{label} (row {row + 1}, column {column + 1}, rotation {rotation(game, entry)} degrees, "
+            f"offset {x}, {y}, layer {entry.get('layer', 0)})")
 
 
 def describe_card(game, card):

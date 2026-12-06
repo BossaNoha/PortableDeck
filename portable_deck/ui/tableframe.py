@@ -120,7 +120,7 @@ class TableFrame(tk.LabelFrame):
         self.table_view = view
         if not self.table_view.enabled:
             return
-        if any(card.rotation for card in view.cards):
+        if any(card.rotation or any(card.offset) or card.layer for card in view.cards):
             self.geometry_board = GeometryBoard(self, self.contents, view)
             self.after_idle(self._expand_window_for_table)
             return

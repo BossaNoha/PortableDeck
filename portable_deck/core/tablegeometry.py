@@ -18,8 +18,17 @@ def rotate_card(game, number, degrees):
     return f"Set table card {number} rotation to {degrees} degrees clockwise."
 
 
-def card_bounds(position, angle):
+def card_bounds(position, angle, offset=(0, 0)):
     row, column = position
     width, height = (HEIGHT, WIDTH) if angle % 180 else (WIDTH, HEIGHT)
-    x, y = column * PITCH, row * PITCH
+    x, y = column * PITCH + offset[0], row * PITCH + offset[1]
     return x - width / 2, y - height / 2, x + width / 2, y + height / 2
+
+
+def place_card(game, number, x, y, layer):
+    require(all(-1000 <= value <= 1000 for value in (x, y, layer)),
+            "Use offsets and a layer between -1000 and 1000.")
+    entry = table_entry(game, number, visible=False)
+    entry["offset"] = [x, y]
+    entry["layer"] = layer
+    return f"Placed table card {number} at offset ({x}, {y}), layer {layer}."

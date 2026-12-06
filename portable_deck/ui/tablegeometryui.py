@@ -7,7 +7,8 @@ from ..core.tablegeometry import card_bounds
 class GeometryBoard:
     def __init__(self, table, parent, view):
         scale = table.zoom_percent / 100
-        cards = [(card, card_bounds(card.position, card.rotation)) for card in view.cards]
+        ordered = sorted(view.cards, key=lambda card: (card.layer, card.index))
+        cards = [(card, card_bounds(card.position, card.rotation, card.offset)) for card in ordered]
         left = min(box[0] for _, box in cards) - 6
         top = min(box[1] for _, box in cards) - 6
         width = max(box[2] for _, box in cards) - left + 6

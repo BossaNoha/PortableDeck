@@ -61,6 +61,8 @@ class TableCardView:
     position: tuple[int, int]
     face_up: bool
     rotation: int = 0
+    offset: tuple[int, int] = (0, 0)
+    layer: int = 0
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,8 @@ def build_player_table_view(game, viewer):
     _validate_viewer(game, viewer)
     cards = tuple(TableCardView(
         i, describe_card(game, entry["card"]) if entry.get("face_up", True) else None,
-        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), rotation(game, entry))
+        entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), rotation(game, entry),
+        tuple(entry.get("offset", (0, 0))), entry.get("layer", 0))
         for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
     positions = game.available_table_positions() if game.enable_table else set()
     if (game.enable_table and not game.allow_positioned_play

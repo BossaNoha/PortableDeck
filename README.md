@@ -2526,3 +2526,9 @@ Card numbers refer to the current table. `rotate-card CARD DEGREES` sets an
 absolute clockwise orientation of 0, 90, 180 or 270 degrees. Rotation follows
 the card instance and is independent of its face. `inspect-card CARD` reports
 its orientation.
+
+**F26.** `place-card CARD X Y LAYER` sets the visual offset from the
+card's grid slot and its drawing order. Positive X goes right, positive Y
+goes down. Grid centers are 160 units apart and an upright card is 100 × 140
+units. Higher layers cover lower layers. Within a layer, later cards cover
+earlier ones. Use `place-card CARD 0 0 0` to reset the offset and layer.
