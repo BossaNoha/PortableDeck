@@ -1,6 +1,6 @@
 """Immutable card projections containing only identities visible to a player."""
 from dataclasses import dataclass
-from .tablegeometry import active_region, rotation
+from .tablegeometry import active_region, card_layout, rotation
 from .tableobjects import describe_card
 from .actionavailability import ActionContext, ActionAvailability, action_availability
 
@@ -65,6 +65,9 @@ class TableCardView:
     layer: int = 0
     parts: tuple[tuple[str, tuple[int, ...]], ...] = ()
     active_region: tuple[int, ...] | None = None
+    bounds: tuple[float, ...] = ()
+    draw_order: tuple[int, ...] = ()
+    splayed: bool = False
 
 
 @dataclass(frozen=True)
@@ -84,13 +87,15 @@ def build_player_table_view(game, viewer):
     A disabled table exposes no cards or targets.
     """
     _validate_viewer(game, viewer)
+    layout = card_layout(game) if game.enable_table else {}
     cards = tuple(TableCardView(
         i, describe_card(game, entry["card"]) if entry.get("face_up", True) else None,
         entry["player"], tuple(entry.get("position", (0, i))), bool(entry.get("face_up", True)), rotation(game, entry),
         tuple(entry.get("offset", (0, 0))), entry.get("layer", 0),
         tuple((name, tuple(rect)) for name, rect in entry.get("parts", {}).items())
         if entry.get("face_up", True) else (),
-        tuple(active_region(entry) or ()) or None if entry.get("face_up", True) else None)
+        tuple(active_region(entry) or ()) or None if entry.get("face_up", True) else None,
+        *layout[i], bool(entry.get("splay")))
         for i, entry in enumerate(game.table_cards)) if game.enable_table else ()
     positions = game.available_table_positions() if game.enable_table else set()
     if (game.enable_table and not game.allow_positioned_play

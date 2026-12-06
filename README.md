@@ -2543,3 +2543,9 @@ multiple rectangles on one card for blocks, paths or printed symbols.
 sets the active area in the printed card's orientation. The GUI shades
 inactive areas and inspection reports the selection. Use `all` to clear it.
 Flipping the card preserves the selection and hides it while face down.
+
+**F29.** `splay-pile left|right|up CARD,CARD,...` fans the listed cards
+in bottom-to-top order around the top card's slot. The GUI draws the
+overlap. `visible-parts CARD` counts named parts with some uncovered active
+area, including on lower cards. `unsplay-pile CARD` clears the group and
+restores the cards' individual visual placements.

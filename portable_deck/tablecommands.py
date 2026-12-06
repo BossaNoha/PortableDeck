@@ -8,6 +8,9 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "visible-parts": ("CARD", tablegeometry.visible_parts, (int,)),
+    "unsplay-pile": ("CARD", tablegeometry.unsplay_pile, (int,)),
+    "splay-pile": ("DIRECTION CARDS", tablegeometry.splay_pile, (str, str)),
     "active-part": ("CARD AREA", tablegeometry.set_active_area, (int, str)),
     "remove-part": ("CARD NAME", tablegeometry.remove_part, (int, str)),
     "card-part": ("CARD NAME X Y WIDTH HEIGHT", tablegeometry.set_part, (int, str, int, int, int, int)),
@@ -53,5 +56,5 @@ def execute_table_command(session, command, arguments):
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"inspect-card"}
+READ_ONLY = {"inspect-card", "visible-parts"}
 

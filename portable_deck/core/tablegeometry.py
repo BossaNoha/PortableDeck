@@ -1,4 +1,6 @@
 """Manual geometry for cards on the shared table."""
+from uuid import uuid4
+
 from .tableobjects import card_instance, card_state, require, table_entry
 
 WIDTH = 100
@@ -105,3 +107,81 @@ def subtract(box, cover):
     strips = ((left, top, right, y1), (left, y2, right, bottom),
               (left, y1, x1, y2), (x2, y1, right, y2))
     return tuple(rect for rect in strips if rect[0] < rect[2] and rect[1] < rect[3])
+
+
+SPLAY_STEPS = {"left": (-30, 0), "right": (45, 0), "up": (0, -85)}
+
+
+def splay_pile(game, direction, cards):
+    require(direction in SPLAY_STEPS, "Choose left, right or up.")
+    numbers = [int(value) for value in cards.split(",")]
+    require(len(numbers) >= 2 and len(numbers) == len(set(numbers)),
+            "Supply at least two distinct table cards in bottom-to-top order.")
+    entries = [table_entry(game, number, visible=False) for number in numbers]
+    group = uuid4().hex
+    for order, entry in enumerate(entries):
+        entry["splay"] = {"group": group, "order": order, "direction": direction}
+    return f"Splayed pile {cards} {direction}."
+
+
+def unsplay_pile(game, number):
+    entry = table_entry(game, number, visible=False)
+    require("splay" in entry, "Choose a card in a splayed pile.")
+    group = entry["splay"]["group"]
+    for member in game.table_cards:
+        if member.get("splay", {}).get("group") == group:
+            del member["splay"]
+    return f"Cleared the splay for the pile containing table card {number}."
+
+
+def card_layout(game):
+    """Return visual bounds and drawing order by original table index."""
+    entries = game.table_cards
+    layout = {}
+    groups = {}
+    for index, entry in enumerate(entries):
+        splay = entry.get("splay")
+        if splay:
+            groups.setdefault(splay["group"], []).append(index)
+        box = card_bounds(entry["position"], rotation(game, entry), entry.get("offset", (0, 0)))
+        layout[index] = (box, (entry.get("layer", 0), index, 0))
+    for group in groups.values():
+        members = sorted(group, key=lambda index: entries[index]["splay"]["order"])
+        anchor_index = members[-1]
+        anchor = entries[anchor_index]
+        x, y = anchor.get("offset", (0, 0))
+        dx, dy = SPLAY_STEPS[anchor["splay"]["direction"]]
+        for order, index in enumerate(members):
+            depth = len(members) - 1 - order
+            box = card_bounds(anchor["position"], rotation(game, entries[index]),
+                              (x + depth * dx, y + depth * dy))
+            layout[index] = (box, (anchor.get("layer", 0), anchor_index, order))
+    return layout
+
+
+def exposed_regions(box, covers):
+    regions = (box,)
+    for cover in covers:
+        regions = tuple(piece for region in regions for piece in subtract(region, cover))
+        if not regions:
+            break
+    return regions
+
+
+def visible_parts(game, number):
+    entry = table_entry(game, number, visible=False)
+    if not entry.get("face_up", True):
+        return f"Table card {number} is face down."
+    layout = card_layout(game)
+    box, order = layout[number - 1]
+    covers = [bounds for bounds, layer in layout.values() if layer > order]
+    angle = rotation(game, entry)
+    active = active_region(entry)
+    active_box = part_bounds(box, angle, active) if active else box
+    names = []
+    for name, part in entry.get("parts", {}).items():
+        bounds = intersect(part_bounds(box, angle, part), active_box)
+        if bounds and exposed_regions(bounds, covers):
+            names.append(name)
+    return f"Table card {number}: {len(names)} visible active part(s)" + (
+        f" ({', '.join(names)})" if names else ".")
