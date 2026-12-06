@@ -1,7 +1,7 @@
 """Draw the shared table at card scale when geometry is in use."""
 import tkinter as tk
 
-from ..core.tablegeometry import card_bounds, part_bounds
+from ..core.tablegeometry import card_bounds, part_bounds, subtract
 
 
 class GeometryBoard:
@@ -47,6 +47,12 @@ class GeometryBoard:
                         f"#{card.index + 1} {card.card if card.face_up else 'Face down'}", tag, card.rotation)
         for name, part in card.parts:
             self.draw_part(card, box, tag, name, part)
+        if card.active_region:
+            active = part_bounds(box, card.rotation, card.active_region)
+            for left, top, right, bottom in subtract(box, active):
+                self.canvas.create_rectangle(*self.point(left, top), *self.point(right, bottom),
+                                             fill="#414b54", stipple="gray50", width=0,
+                                             tags=(tag, "inactive_region"))
         self.canvas.tag_bind(tag, "<Button-1>", lambda event: self.table.select_card(card.index))
         self.canvas.tag_bind(tag, "<Button-3>", lambda event: self.table.open_card_menu(event, card.index))
 

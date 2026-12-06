@@ -8,6 +8,7 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "active-part": ("CARD AREA", tablegeometry.set_active_area, (int, str)),
     "remove-part": ("CARD NAME", tablegeometry.remove_part, (int, str)),
     "card-part": ("CARD NAME X Y WIDTH HEIGHT", tablegeometry.set_part, (int, str, int, int, int, int)),
     "place-card": ("CARD X Y LAYER", tablegeometry.place_card, (int, int, int, int)),

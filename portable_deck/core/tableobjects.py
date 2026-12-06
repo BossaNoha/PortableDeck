@@ -37,6 +37,8 @@ def inspect_card(game, number):
     parts = entry.get("parts", {}) if entry.get("face_up", True) else {}
     details = "; ".join(f"{name} {tuple(bounds)}" for name, bounds in parts.items())
     suffix = f"; parts: {details}" if details else ""
+    if entry.get("face_up", True) and entry.get("active_area", "all") != "all":
+        suffix += f"; active: {entry['active_area']}"
     return (f"{label} (row {row + 1}, column {column + 1}, rotation {rotation(game, entry)} degrees, "
             f"offset {x}, {y}, layer {entry.get('layer', 0)}){suffix}")
 

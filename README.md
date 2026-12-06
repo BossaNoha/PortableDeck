@@ -2538,3 +2538,8 @@ named rectangle in the card's unrotated coordinate system. Coordinates
 are percentages measured right and down from the top-left corner. Define
 multiple rectangles on one card for blocks, paths or printed symbols.
 `remove-part CARD NAME` deletes one. Quote names containing spaces.
+
+**F28.** `active-part CARD top|bottom|left|right|part:NAME|all`
+sets the active area in the printed card's orientation. The GUI shades
+inactive areas and inspection reports the selection. Use `all` to clear it.
+Flipping the card preserves the selection and hides it while face down.
