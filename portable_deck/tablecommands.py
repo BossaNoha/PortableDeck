@@ -8,6 +8,9 @@ from .core.session import ActionResult
 HANDOFF_COMMANDS = {"react-as", "return-reaction"}
 
 COMMANDS = {
+    "bag-fill": ("NAME TOKENS", randomaids.configure_bag, (str, str)),
+    "bag-draw": ("NAME return|keep [public|private]", randomaids.draw_bag, (str, str, str)),
+    "bags": ("", randomaids.list_bags, ()),
     "roll": ("SIDES_OR_FACES [COUNT]", randomaids.roll, (str, int)),
     "relate": ("SOURCE TARGET KIND [VALUE]", spatialrelations.relate, (int, int, str, str)),
     "remove-relation": ("SOURCE TARGET KIND", spatialrelations.remove_relation, (int, int, str)),
@@ -47,18 +50,19 @@ def execute_table_command(session, command, arguments):
         actor = game.players[game.current_player_index].name
 
         def apply():
-            message = operation(game, *values)
+            outcome = operation(game, *values)
+            message, private = outcome if isinstance(outcome, tuple) else (outcome, None)
             game.log_action(actor, "table_operation", message=message)
-            return message
+            return message, private
 
-        message = session.run(apply)
+        message, private = session.run(apply)
     except ActionValidationError as error:
         return ActionResult(False, message=str(error), code=error.code)
     except ValueError as error:
         return ActionResult(False, message=str(error), code="invalid_parameters")
-    return ActionResult(True, changed=True, message=message,
+    return ActionResult(True, changed=True, value=private, message=message,
                         messages=(message,), checkpoint_error=session.last_checkpoint_error)
 
 
-READ_ONLY = {"inspect-card", "visible-parts", "spatial-relations"}
+READ_ONLY = {"bags", "inspect-card", "visible-parts", "spatial-relations"}
 

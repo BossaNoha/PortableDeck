@@ -135,6 +135,11 @@ class CLIClient:
                     name = self.game.players[self.game.current_player_index].name
                     handoff = self.turn_flow.request_reveal(name, reaction=True)
                 self.report_result(command, result)
+                if command == "bag-draw" and result.success and result.value is not None:
+                    if self.structured:
+                        self.emit("private", viewer=self.game.current_player_index, token=result.value)
+                    else:
+                        self.write(f"Private token: {result.value}")
                 if handoff:
                     self.report_result(command, handoff)
                 return True

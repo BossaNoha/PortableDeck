@@ -11,6 +11,7 @@ class GameUndoActions:
             "score_alerts_seen": copy.deepcopy(self.score_alerts_seen),
             "team_scores": self.team_scores.copy(),
             "secret_role_assignments": self.secret_role_assignments.copy(),
+            "token_bags": copy.deepcopy(self.token_bags),
             "card_states": copy.deepcopy(self.card_states),
             "reaction_turn": copy.deepcopy(self.reaction_turn),
             "group_round": copy.deepcopy(self.group_round),
@@ -62,6 +63,7 @@ class GameUndoActions:
         self.score_alerts_seen = copy.deepcopy(state.get("score_alerts_seen", self.score_alerts_seen))
         self.team_scores = state.get("team_scores", self.team_scores).copy()
         self.secret_role_assignments = state.get("secret_role_assignments", self.secret_role_assignments).copy()
+        self.token_bags = copy.deepcopy(state.get("token_bags", {}))
         self.card_states = copy.deepcopy(state.get("card_states", {}))
         self.reaction_turn = copy.deepcopy(state.get("reaction_turn", None))
         self.group_round = copy.deepcopy(state.get("group_round"))

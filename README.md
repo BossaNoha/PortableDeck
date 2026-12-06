@@ -2563,3 +2563,8 @@ on the table. Players decide how to apply the relations.
 Use `roll 6 2` for two independent six-sided rolls or `roll "Hit|Hit|Miss" 3`
 for symbolic dice. Repeated labels weight a face. Rolls are public and recorded in
 the game log. In Tk, open **Options → Random aids**.
+
+Fill or replace a named bag with `bag-fill chaos "Skull|Skull|Star"`. Draw with
+`bag-draw chaos return public` or `bag-draw chaos keep private`. Private tokens
+are shown to the current player and omitted from the public log. Use `bags` to
+see counts. Bag contents are saved with the session and restored by Undo.

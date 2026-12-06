@@ -22,3 +22,32 @@ def roll(_game, die, count=1):
         if len(faces) < 2:
             raise ValueError("A symbolic die needs at least two faces.")
     return "Rolled: " + ", ".join(str(choice(faces)) for _ in range(count))
+
+def configure_bag(game, name, tokens):
+    name = name.strip()
+    if not name:
+        raise ValueError("Provide a bag name.")
+    entries = labels(tokens)
+    game.token_bags[name] = entries
+    return f"Filled {name} with {len(entries)} token(s)."
+
+
+def draw_bag(game, name, mode, visibility="public"):
+    if mode not in {"return", "keep"} or visibility not in {"public", "private"}:
+        raise ValueError("Choose return or keep, followed by public or private.")
+    entries = game.token_bags.get(name)
+    if entries is None:
+        raise ValueError(f"No bag named {name}.")
+    if not entries:
+        raise ValueError(f"Bag {name} is empty.")
+    index = choice(range(len(entries)))
+    token = entries[index]
+    if mode == "keep":
+        entries.pop(index)
+    if visibility == "private":
+        return f"Drew privately from {name}.", token
+    return f"Drew from {name}: {token}."
+
+
+def list_bags(game):
+    return "\n".join(f"{name}: {len(entries)} token(s)" for name, entries in game.token_bags.items()) or "No token bags."

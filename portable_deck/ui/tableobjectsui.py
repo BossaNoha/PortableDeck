@@ -13,7 +13,7 @@ def add_table_menu(gui, menu):
     aids = tk.Menu(menu, tearoff=False)
     menu.add_cascade(label="Random aids", menu=aids)
     for command, (usage, _operation, _types) in COMMANDS.items():
-        target = aids if command == "roll" else submenu
+        target = aids if command in {"roll", "bag-fill", "bag-draw", "bags"} else submenu
         target.add_command(label=command,
                             command=lambda name=command, args=usage: prompt(gui, name, args))
 
@@ -49,3 +49,5 @@ def prompt(gui, command, usage):
             gui.turn_flow.request_reveal(game.players[game.current_player_index].name, reaction=True)
             gui.turn_handoff.show()
         gui.run_action(lambda: result)
+        if command == "bag-draw" and result.value is not None:
+            messagebox.showinfo("Private token", result.value, parent=gui.root)
