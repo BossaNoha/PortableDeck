@@ -69,3 +69,5 @@ def prompt(gui, command, usage):
         gui.run_action(lambda: result)
         if command == "bag-draw" and result.value is not None:
             messagebox.showinfo("Private token", result.value, parent=gui.root)
+        elif command in {"roll", "bag-draw"}:
+            messagebox.showinfo(command, result.message, parent=gui.root)
