@@ -27,6 +27,16 @@ class LiveWindow:
         self.draw_button.pack(side="left")
         self.play_button = tk.Button(buttons, text="Play", command=self.play)
         self.play_button.pack(side="left")
+        self.clock_controls = tk.Frame(panel)
+        tk.Label(self.clock_controls, text="Seconds (optional)").pack(side="left")
+        self.duration = tk.Entry(self.clock_controls, width=8)
+        self.duration.pack(side="left")
+        self.start_button = tk.Button(self.clock_controls, text="Start", command=self.start)
+        self.start_button.pack(side="left")
+        self.pause_button = tk.Button(self.clock_controls, text="Pause", command=lambda: self.send("pause"))
+        self.pause_button.pack(side="left")
+        self.resume_button = tk.Button(self.clock_controls, text="Resume", command=lambda: self.send("resume"))
+        self.resume_button.pack(side="left")
         self.message = tk.StringVar()
         tk.Label(panel, textvariable=self.message, anchor="w").pack(fill="x")
         self.log = tk.Listbox(panel, height=8, width=70, takefocus=False)
@@ -56,7 +66,18 @@ class LiveWindow:
 
     def render(self, view):
         players = ", ".join(f"{p['name']} ({p['cards']})" for p in view["players"])
-        self.status.set(f"You: {view['player']} | Deck: {view['deck_count']} | {players}")
+        timing = view["timing"]
+        phase = timing["phase"]
+        seconds = timing["seconds_left"]
+        clock = phase if seconds is None else f"{phase} ({seconds}s left)"
+        self.status.set(f"You: {view['player']} | Deck: {view['deck_count']} | {players} | {clock}")
+        for button in (self.draw_button, self.play_button):
+            button.configure(state="normal" if phase == "running" else "disabled")
+        if view["host"]:
+            self.clock_controls.pack(before=self.log, fill="x")
+            self.start_button.configure(state="normal" if phase in {"waiting", "expired"} else "disabled")
+            self.pause_button.configure(state="normal" if phase == "running" else "disabled")
+            self.resume_button.configure(state="normal" if phase == "paused" else "disabled")
         if self.view is None or self.view["hand_version"] != view["hand_version"]:
             self.hand.selection_clear(0, "end")
         if self.view is None or self.view["slot_versions"] != view["slot_versions"]:
@@ -67,6 +88,10 @@ class LiveWindow:
                                       for i, pile in enumerate(view["slots"], 1)])
         self.update_list(self.log, view["log"])
         self.log.yview_moveto(1)
+
+    def start(self):
+        duration = self.duration.get().strip()
+        self.send("start", *([duration] if duration else []))
 
     def play(self):
         card, slot = self.hand.curselection(), self.table.curselection()

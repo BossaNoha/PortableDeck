@@ -2631,3 +2631,12 @@ the requesting player's current hand. It leaves both unchanged. The slot can
 accept another play based on its new version. The host processes connections
 in accept order with no client timestamps or latency compensation. For
 latency-sensitive play, use a local host on the same network as the players.
+
+#### Shared play window (F37)
+
+The first player named on the host controls the clock. Start with `start` or
+`start SECONDS` (1 to 86400), then use `pause` and `resume`. Tk shows these
+controls for that seat and the countdown for everybody. The server rejects
+card actions while waiting, paused or expired. A pause preserves the remaining
+time. After expiry the host can start another window on the current table.
+The public log records start, pause, resume and expiry.
