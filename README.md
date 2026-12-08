@@ -2640,3 +2640,17 @@ controls for that seat and the countdown for everybody. The server rejects
 card actions while waiting, paused or expired. A pause preserves the remaining
 time. After expiry the host can start another window on the current table.
 The public log records start, pause, resume and expiry.
+
+#### Claims and penalties (F38)
+
+Any player can use `claim SLOT SLOT_VERSION` or select a table slot and press
+**Claim** while the window is running. The first valid claim on the observed
+top card reserves it and identifies the claimant publicly. The first seat
+adjudicates under the rules of the game being played. In CLI, use
+`judge SLOT SLOT_VERSION accept|reject` with the current version after the
+claim. In Tk, select the slot and use **Accept claim** or **Reject claim**.
+Pending claims block new plays on that slot and can be judged during a pause
+or after expiry. Acceptance marks the top card as claimed until another card
+is played there. Rejection adds one public penalty point and lets players
+claim that card again using the new version. The log records the claimant,
+verdict and any penalty.

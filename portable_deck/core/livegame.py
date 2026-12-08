@@ -19,6 +19,8 @@ class LiveGame:
         self.slots = [[] for _ in range(slots)]
         self.hand_versions = [0] * len(names)
         self.slot_versions = [0] * slots
+        self.claims = {}
+        self.penalties = [0] * len(names)
         self.log = []
         self.clock = clock
         self.phase = "waiting"
@@ -51,6 +53,9 @@ class LiveGame:
             "slot_versions": list(self.slot_versions),
             "players": [{"name": other.name, "cards": len(other.hand)} for other in self.players],
             "slots": [[str(card) for card in pile] for pile in self.slots],
+            "claims": {str(slot): {"player": self.players[seat].name, "status": status}
+                       for slot, (seat, status) in self.claims.items()},
+            "penalties": dict(zip((other.name for other in self.players), self.penalties)),
             "deck_count": len(self.deck.flat_deck),
             "log": self.log[-100:],
         }
@@ -83,6 +88,40 @@ class LiveGame:
             raise ValueError("Use start [SECONDS] while waiting or expired, pause while running, or resume while paused.")
         self.event(self.players[seat], "table_operation", message=message)
 
+    def check_slot(self, slot, version):
+        if not 1 <= slot <= len(self.slots):
+            raise ValueError("Choose an existing table slot.")
+        if version != self.slot_versions[slot - 1]:
+            raise ValueError("That slot changed before your action. Check the current table.")
+
+    def claim(self, seat, slot, version):
+        self.check_slot(slot, version)
+        if not self.slots[slot - 1]:
+            raise ValueError("Choose a slot with a card to claim.")
+        if slot in self.claims:
+            raise ValueError("This card already has a claim.")
+        self.claims[slot] = (seat, "pending")
+        self.slot_versions[slot - 1] += 1
+        self.event(self.players[seat], "table_operation", message=f"Claimed slot {slot} first.")
+
+    def judge(self, seat, slot, version, verdict):
+        if seat != 0:
+            raise ValueError("Only the first seat can judge a claim.")
+        self.check_slot(slot, version)
+        claimant, status = self.claims.get(slot, (None, None))
+        if status != "pending" or verdict not in {"accept", "reject"}:
+            raise ValueError("Choose a pending claim and accept or reject it.")
+        self.slot_versions[slot - 1] += 1
+        name = self.players[claimant].name
+        if verdict == "accept":
+            self.claims[slot] = (claimant, "accepted")
+            message = f"Accepted {name}'s claim on slot {slot}."
+        else:
+            del self.claims[slot]
+            self.penalties[claimant] += 1
+            message = f"Rejected {name}'s claim on slot {slot}. {name} received 1 penalty point."
+        self.event(self.players[seat], "table_operation", message=message)
+
     def execute(self, seat, command, args):
         now = self.clock()
         self.expire(now)
@@ -92,8 +131,14 @@ class LiveGame:
         if command in {"start", "pause", "resume"}:
             self.control_clock(seat, command, args, now)
             return
+        if command == "judge" and len(args) == 3:
+            self.judge(seat, int(args[0]), int(args[1]), args[2])
+            return
         if self.phase != "running":
             raise ValueError(f"The play window is {self.phase}.")
+        if command == "claim" and len(args) == 2:
+            self.claim(seat, *map(int, args))
+            return
         if command == "draw" and not args:
             card = self.deck.draw_card()
             if card is None:
@@ -104,18 +149,20 @@ class LiveGame:
             return
         if command == "play" and len(args) == 4:
             index, slot, hand_version, slot_version = map(int, args)
-            if not 1 <= slot <= len(self.slots):
-                raise ValueError("Choose an existing table slot.")
+            self.check_slot(slot, slot_version)
             if hand_version != self.hand_versions[seat]:
                 raise ValueError("Your hand changed. Select the card again.")
-            if slot_version != self.slot_versions[slot - 1]:
-                raise ValueError("That slot changed before your play. Check the current table.")
+            if self.claims.get(slot, (None, None))[1] == "pending":
+                raise ValueError("Resolve the pending claim before playing to this slot.")
             card = player.play_card(index)
             if card is None:
                 raise ValueError("Choose a card from your hand.")
+            self.claims.pop(slot, None)
             self.slots[slot - 1].append(card)
             self.hand_versions[seat] += 1
             self.slot_versions[slot - 1] += 1
             self.event(player, "table_operation", message=f"Played {card} to slot {slot}.")
             return
-        raise ValueError("Commands: show, draw, play CARD SLOT HAND_VERSION SLOT_VERSION, start [SECONDS], pause, resume.")
+        raise ValueError("Commands: show, draw, play CARD SLOT HAND_VERSION SLOT_VERSION, "
+                         "start [SECONDS], pause, resume, claim SLOT SLOT_VERSION, "
+                         "judge SLOT SLOT_VERSION accept|reject.")

@@ -27,6 +27,8 @@ class LiveWindow:
         self.draw_button.pack(side="left")
         self.play_button = tk.Button(buttons, text="Play", command=self.play)
         self.play_button.pack(side="left")
+        self.claim_button = tk.Button(buttons, text="Claim", command=lambda: self.react("claim"))
+        self.claim_button.pack(side="left")
         self.clock_controls = tk.Frame(panel)
         tk.Label(self.clock_controls, text="Seconds (optional)").pack(side="left")
         self.duration = tk.Entry(self.clock_controls, width=8)
@@ -37,6 +39,9 @@ class LiveWindow:
         self.pause_button.pack(side="left")
         self.resume_button = tk.Button(self.clock_controls, text="Resume", command=lambda: self.send("resume"))
         self.resume_button.pack(side="left")
+        for label, verdict in (("Accept claim", "accept"), ("Reject claim", "reject")):
+            tk.Button(self.clock_controls, text=label,
+                      command=lambda choice=verdict: self.react("judge", choice)).pack(side="left")
         self.message = tk.StringVar()
         tk.Label(panel, textvariable=self.message, anchor="w").pack(fill="x")
         self.log = tk.Listbox(panel, height=8, width=70, takefocus=False)
@@ -71,7 +76,7 @@ class LiveWindow:
         seconds = timing["seconds_left"]
         clock = phase if seconds is None else f"{phase} ({seconds}s left)"
         self.status.set(f"You: {view['player']} | Deck: {view['deck_count']} | {players} | {clock}")
-        for button in (self.draw_button, self.play_button):
+        for button in (self.draw_button, self.play_button, self.claim_button):
             button.configure(state="normal" if phase == "running" else "disabled")
         if view["host"]:
             self.clock_controls.pack(before=self.log, fill="x")
@@ -84,14 +89,29 @@ class LiveWindow:
             self.table.selection_clear(0, "end")
         self.view = view
         self.update_list(self.hand, view["hand"])
-        self.update_list(self.table, [f"{i}. {pile[-1] if pile else 'Empty'} ({len(pile)})"
-                                      for i, pile in enumerate(view["slots"], 1)])
+        slots = []
+        for i, pile in enumerate(view["slots"], 1):
+            claim = view["claims"].get(str(i))
+            label = f"{i}. {pile[-1] if pile else 'Empty'} ({len(pile)})"
+            if claim:
+                label += f" | {claim['player']}: {claim['status']}"
+            slots.append(label)
+        self.update_list(self.table, slots)
+        penalties = ", ".join(f"{name}: {count}" for name, count in view["penalties"].items())
+        self.status.set(f"{self.status.get()} | Penalties: {penalties}")
         self.update_list(self.log, view["log"])
         self.log.yview_moveto(1)
 
     def start(self):
         duration = self.duration.get().strip()
         self.send("start", *([duration] if duration else []))
+
+    def react(self, command, *args):
+        slot = self.table.curselection()
+        if not slot:
+            self.message.set("Select a table slot.")
+            return
+        self.send(command, str(slot[0] + 1), str(self.view["slot_versions"][slot[0]]), *args)
 
     def play(self):
         card, slot = self.hand.curselection(), self.table.curselection()
