@@ -128,7 +128,7 @@ class SettingsPresetTests(unittest.TestCase):
                                     cwd=Path(__file__).resolve().parents[2])
             self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_named_configuration_round_trip_with_names(self):
+    def test_preset_keeps_team_names_and_ignores_player_names(self):
         settings = copy.deepcopy(DEFAULT_SETTINGS)
         settings.update(num_players=2, use_custom_player_names=True, player_names=["Alice", "Bob"],
                         enable_roles_teams=True, enable_teams=True, team_count=1,
@@ -138,7 +138,15 @@ class SettingsPresetTests(unittest.TestCase):
             path = Path(folder) / "Friday.json"
             write_preset(path, settings)
             from portable_deck.app.configurationinfo import configuration_values, configuration_info
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertNotIn("use_custom_player_names", data["settings"])
+            self.assertNotIn("player_names", data["settings"])
+            data["settings"].update(use_custom_player_names=True, player_names=["Old A", "Old B"])
+            path.write_text(json.dumps(data), encoding="utf-8")
             loaded = read_preset(path, settings)
+            self.assertFalse(loaded["use_custom_player_names"])
+            self.assertNotIn("Old A", loaded["player_names"])
+            self.assertEqual(loaded["team_names"], ["Red"])
             self.assertEqual(configuration_values(loaded), configuration_values(settings))
             self.assertEqual(configuration_info(loaded), {"name": "Friday", "modified": False})
             loaded["cards_per_player"] += 1

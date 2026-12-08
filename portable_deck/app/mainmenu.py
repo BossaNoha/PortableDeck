@@ -235,12 +235,12 @@ class MainMenu:
         preset = self.choose_preset()
         if preset is not None:
             SettingsWindow(self, preset.settings, self.save_preset, self.show_presets,
-                           rules=preset.rules).show_settings()
+                           rules=preset.rules, player_range=preset.player_range).show_settings()
 
     def new_preset(self):
         SettingsWindow(self, self.defaults, self.save_preset, self.show_presets).show_settings()
 
-    def save_preset(self, settings, rules):
+    def save_preset(self, settings, rules, *, player_range=None):
         try:
             Path(PRESETS_DIR).mkdir(parents=True, exist_ok=True)
             path = filedialog.asksaveasfilename(title="Save preset", initialdir=PRESETS_DIR,
@@ -248,7 +248,7 @@ class MainMenu:
                                                defaultextension=".json",
                                                filetypes=(("Presets", "*.json"),), parent=self.root)
             if path:
-                save_preset(path, settings, rules=rules)
+                save_preset(path, settings, rules=rules, player_range=player_range)
                 self.show_presets()
         except LOAD_ERRORS as error:
             self.error("Could not save preset", error)

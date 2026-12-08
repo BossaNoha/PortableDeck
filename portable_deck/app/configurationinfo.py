@@ -4,10 +4,12 @@ from .settings import DEFAULT_SETTINGS, load_default_settings
 
 BASIC_SETTINGS = {"contextual_session_actions", "show_game_log", "color_game_settings_categories", "autosave_enabled", "autosave_count", "require_exit_confirmation", "confirm_next_turn", "confirm_skip", "enable_undo"}
 APP_SETTINGS = BASIC_SETTINGS | {"num_players"}
+PLAYER_NAME_SETTINGS = {"use_custom_player_names", "player_names"}
 METADATA = {"configuration_name", "configuration_baseline"}
 
 def preset_values(settings):
-    return {key: copy.deepcopy(value) for key, value in settings.items() if key not in APP_SETTINGS | METADATA}
+    return {key: copy.deepcopy(value) for key, value in settings.items()
+            if key not in APP_SETTINGS | PLAYER_NAME_SETTINGS | METADATA}
 
 def configuration_values(settings):
     values = {key: copy.deepcopy(settings.get(key, default)) for key, default in DEFAULT_SETTINGS.items()
@@ -29,8 +31,7 @@ def configuration_values(settings):
                 "cards_visibility": lambda i: {"players": [i], "teams": []},
                 "personal_pile_settings": lambda i: [{"access": "owner", "ordered": False,
                     "order_by": "time", "new_card": "top", "size_order": "up"}
-                    for _ in range(values["personal_pile_count"])],
-                "player_names": lambda i: f"Player{i + 1}"}
+                    for _ in range(values["personal_pile_count"])]}
     for key, default in defaults.items():
         while values[key] and values[key][-1] == default(len(values[key]) - 1):
             values[key].pop()

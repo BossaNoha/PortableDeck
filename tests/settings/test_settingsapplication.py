@@ -113,7 +113,7 @@ class SettingsApplicationTests(unittest.TestCase):
 
     def submit(self, window, balance=100):
         var = lambda value: SimpleNamespace(get=lambda: value)
-        window.save_form(var("2"), var("3"), var("decks/demodeck.json"), var(False), [],
+        window.save_form(var("2"), var("3"), var("decks/demodeck.json"),
                          SimpleNamespace(values=lambda: {"starting_balance": balance}))
 
     def test_gui_submits_validated_settings_with_session_roster(self):

@@ -15,10 +15,11 @@ from ..ui.contentscrollarea import ContentScrollArea
 from .deckcheck import check_deck
 from .settings import load_default_settings
 from .settingsapplication import prepare_settings
+from .settingspresets import validate_player_range
 
 
 class SettingsWindow:
-    def __init__(self, menu, settings, on_save, on_back, *, session=None, rules=""):
+    def __init__(self, menu, settings, on_save, on_back, *, session=None, rules="", player_range=None):
         self.menu = menu
         self.root = menu.root
         self.settings = settings
@@ -26,6 +27,7 @@ class SettingsWindow:
         self.on_back = on_back
         self.session = session
         self.rules = rules
+        self.player_range = player_range
 
     def show_settings(self):
         self.menu.clear_window()
@@ -44,12 +46,29 @@ class SettingsWindow:
         players_var = tk.StringVar(value=str(self.settings["num_players"]))
         cards_var = tk.StringVar(value=str(self.settings["cards_per_player"]))
         deck_var = tk.StringVar(value=str(self.settings["deck_path"]))
-        custom_names_var = tk.BooleanVar(value=bool(self.settings["use_custom_player_names"]))
-        add_tooltip(tk.Label(basic, text="Players:"), "Number of players in each new game.").grid(row=0, column=0, sticky="w", pady=4)
+        player_range_vars = None
         if self.session:
+            tk.Label(basic, text="Players:").grid(row=0, column=0, sticky="w", pady=4)
             tk.Label(basic, textvariable=players_var).grid(row=0, column=1, sticky="w")
         else:
-            tk.Spinbox(basic, from_=1, to=20, textvariable=players_var, width=8).grid(row=0, column=1, sticky="w")
+            bounds = self.player_range or (self.settings["num_players"],) * 2
+            player_range_vars = tuple(tk.StringVar(value=value) for value in bounds)
+            for row, label, variable in zip((2, 3), ("Minimum players:", "Maximum players:"), player_range_vars):
+                tk.Label(basic, text=label).grid(row=row, column=0, sticky="w", pady=4)
+                tk.Entry(basic, textvariable=variable, width=8).grid(
+                    row=row, column=1, sticky="w")
+            maximum_var = player_range_vars[1]
+
+            def update_players(*_):
+                try:
+                    maximum = int(maximum_var.get())
+                except ValueError:
+                    return
+                if 1 <= maximum <= 20:
+                    players_var.set(str(maximum))
+
+            maximum_var.trace_add("write", update_players)
+            update_players()
         add_tooltip(tk.Label(basic, text="Starting hand:"), "Cards dealt to each player when a new game starts.").grid(row=1, column=0, sticky="w", pady=4)
         add_tooltip(tk.Spinbox(basic, from_=0, to=1000, textvariable=cards_var, width=8), "Number of cards dealt to each player at the start.").grid(row=1, column=1, sticky="w")
         deck_section = CollapsibleSection(
@@ -95,81 +114,16 @@ class SettingsWindow:
             ),
             "View available decks and quickly select, edit, or duplicate one.",
         ).pack(side="left", padx=(0, 6))
-        names_toggle = add_tooltip(tk.Checkbutton(
-            basic,
-            text="Custom player names",
-            variable=custom_names_var,
-        ), "Show a separate name field for every player.")
-        if not self.session:
-            names_toggle.grid(row=6, column=0, columnspan=3, sticky="w", pady=3)
-
-        names_frame = tk.LabelFrame(frame, text="Player names", padx=8, pady=5)
-        names_frame.grid(row=2, column=0, columnspan=3, sticky="ew", pady=5)
-        name_vars = []
-        game_settings = None
-
         def player_name(owner):
             if self.session and owner < len(self.session.players):
                 return self.session.players[owner]
-            if custom_names_var.get() and owner < len(name_vars):
-                return name_vars[owner].get().strip() or f"Player {owner + 1}"
             return f"Player {owner + 1}"
-
-        def update_pile_names(*_):
-            if game_settings is not None:
-                game_settings.starting_player.refresh_players()
-                game_settings.initial_hands.update_names()
-                game_settings.individual_hand_limits.update_names()
-                game_settings.individual_draw_limits.update_names()
-                game_settings.individual_play_limits.update_names()
-                game_settings.individual_draw_minimums.update_names()
-                game_settings.personal_piles.update_names()
-                game_settings.roles_teams.update_names()
-
-        def refresh_name_inputs(*_):
-            old_values = [var.get() for var in name_vars]
-            for widget in names_frame.winfo_children():
-                widget.destroy()
-            name_vars.clear()
-            if self.session or not custom_names_var.get():
-                names_frame.grid_remove()
-                update_pile_names()
-                self.root.after_idle(lambda: self._fit_window_to_frame(frame))
-                return
-            names_frame.grid()
-            try:
-                count = max(1, min(20, int(players_var.get())))
-            except ValueError:
-                count = 0
-            saved_names = self.settings.get("player_names", [])
-            for index in range(count):
-                default_name = (
-                    old_values[index] if index < len(old_values)
-                    else saved_names[index] if index < len(saved_names)
-                    else f"Player{index + 1}"
-                )
-                var = tk.StringVar(value=default_name)
-                name_vars.append(var)
-                var.trace_add("write", update_pile_names)
-                add_tooltip(tk.Label(names_frame, text=f"Player {index + 1}:"), "Name shown for this player during the game.").grid(
-                    row=index, column=0, sticky="w", padx=(0, 8), pady=2
-                )
-                add_tooltip(tk.Entry(names_frame, textvariable=var, width=28), "Enter a non-empty display name for this player.").grid(
-                    row=index, column=1, sticky="ew", pady=2
-                )
-            update_pile_names()
-            names_frame.columnconfigure(1, weight=1)
-            self.root.after_idle(lambda: self._fit_window_to_frame(frame))
-
-        players_var.trace_add("write", refresh_name_inputs)
-        custom_names_var.trace_add("write", refresh_name_inputs)
-        refresh_name_inputs()
 
         color_categories_var = tk.BooleanVar(value=self.settings.get("color_game_settings_categories", False))
         game_settings = GameSettingsPanel(
             frame, self.root, self.settings,
             lambda: self._fit_window_to_frame(frame),
-            players_var=players_var, player_name=player_name, custom_names_var=custom_names_var,
+            players_var=players_var, player_name=player_name, custom_names_var=tk.BooleanVar(value=True),
             color_categories_var=color_categories_var,
             starting_hand_var=cards_var,
         )
@@ -191,8 +145,8 @@ class SettingsWindow:
                   command=lambda: self.restore_defaults(rules_text)).pack(side="left", padx=5)
 
         def submit():
-            self.save_form(players_var, cards_var, deck_var, custom_names_var, name_vars,
-                           game_settings, rules_text)
+            self.save_form(players_var, cards_var, deck_var,
+                           game_settings, rules_text, player_range_vars=player_range_vars)
 
         tk.Button(buttons, text="Apply" if self.session else "Save preset…",
                   command=submit).pack(side="left", padx=5)
@@ -236,6 +190,7 @@ class SettingsWindow:
             self.rules = rules_text.get("1.0", "end-1c")
         defaults.update({key: self.settings[key] for key in BASIC_SETTINGS if key in self.settings})
         self.settings = self.session.game_settings(defaults) if self.session else defaults
+        self.player_range = None
         self.show_settings()
 
     def browse_deck(self, deck_var):
@@ -308,15 +263,23 @@ class SettingsWindow:
         )
 
     def save_form(
-        self, players_var, cards_var, deck_var, custom_names_var, name_vars,
-        game_settings_panel, rules_text=None,
+        self, players_var, cards_var, deck_var,
+        game_settings_panel, rules_text=None, *, player_range_vars=None,
     ):
         try:
             num_players = int(players_var.get())
+            player_range = None
+            if player_range_vars is not None:
+                minimum, maximum = (variable.get().strip() for variable in player_range_vars)
+                try:
+                    player_range = (int(minimum), int(maximum))
+                except ValueError:
+                    raise ValueError("Enter both player limits as whole numbers.") from None
+                validate_player_range(player_range)
+                num_players = player_range[1]
             cards_per_player = int(cards_var.get())
             game_settings_values = game_settings_panel.values()
             deck_path = deck_var.get().strip()
-            player_names = [var.get().strip() for var in name_vars] if custom_names_var.get() else []
         except ValueError as error:
             messagebox.showerror(
                 "Invalid settings",
@@ -329,8 +292,6 @@ class SettingsWindow:
             "num_players": num_players,
             "cards_per_player": cards_per_player,
             "deck_path": deck_path,
-            "use_custom_player_names": custom_names_var.get(),
-            "player_names": player_names,
             **game_settings_values,
             **{key: self.settings[key] for key in BASIC_SETTINGS if key in self.settings},
         }
@@ -342,4 +303,7 @@ class SettingsWindow:
             messagebox.showerror("Invalid settings", str(error), parent=self.root)
             return
         rules = rules_text.get("1.0", "end-1c") if rules_text is not None else self.rules
-        self.on_save(selected_settings, rules)
+        if self.session:
+            self.on_save(selected_settings, rules)
+        else:
+            self.on_save(selected_settings, rules, player_range=player_range)
