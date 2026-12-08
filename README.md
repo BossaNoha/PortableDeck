@@ -2599,3 +2599,23 @@ definition. Supply a deck file to store a revised set for any scenario. To play
 an exported set, start the CLI with `--deck finale.json` or import the file
 through the Tk Deck Library and select it for a new game. Campaign changes
 are written immediately and tracked in the campaign's own journal.
+
+### Live games (F35)
+
+Start a shared table with `python -m portable_deck.live host Alice Bob`. The host
+prints its port and one private ticket per seat. Give each player only their
+own ticket. On the host machine, connect a separate client for each player:
+
+```text
+python -m portable_deck.live cli http://127.0.0.1:8765 ALICE_TICKET
+python -m portable_deck.live gui http://127.0.0.1:8765 BOB_TICKET
+```
+
+Use `show`, `draw` or `play CARD SLOT` in the CLI, with one-based numbers.
+In Tk, select a card and a slot and press **Play**. Both players can draw and
+play independently. Every client sees its own hand, public hand counts, the
+shared table and the game log. The host can choose a deck, starting hand
+size and slot count with `--deck`, `--hand` and `--slots`. Live games are held
+in memory while the host is running. To connect across a trusted private
+network, set `--bind` to the host's LAN address and use that address in client
+URLs. The live protocol uses HTTP without encryption.
