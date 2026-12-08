@@ -2611,7 +2611,10 @@ python -m portable_deck.live cli http://127.0.0.1:8765 ALICE_TICKET
 python -m portable_deck.live gui http://127.0.0.1:8765 BOB_TICKET
 ```
 
-Use `show`, `draw` or `play CARD SLOT` in the CLI, with one-based numbers.
+Use `show`, `draw` or `play CARD SLOT HAND_VERSION SLOT_VERSION` in the CLI.
+Card and slot numbers start at 1. Copy the versions from the most recent
+`view`, for example `play 2 1 0 0` for the second card and first slot at their
+initial versions.
 In Tk, select a card and a slot and press **Play**. Both players can draw and
 play independently. Every client sees its own hand, public hand counts, the
 shared table and the game log. The host can choose a deck, starting hand
@@ -2619,3 +2622,12 @@ size and slot count with `--deck`, `--hand` and `--slots`. Live games are held
 in memory while the host is running. To connect across a trusted private
 network, set `--bind` to the host's LAN address and use that address in client
 URLs. The live protocol uses HTTP without encryption.
+
+#### Simultaneous plays (F36)
+
+For plays targeting the same observed slot version, the first valid command
+admitted by the host wins. A rejected request includes the current table and
+the requesting player's current hand. It leaves both unchanged. The slot can
+accept another play based on its new version. The host processes connections
+in accept order with no client timestamps or latency compensation. For
+latency-sensitive play, use a local host on the same network as the players.

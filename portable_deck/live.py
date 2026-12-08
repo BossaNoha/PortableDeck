@@ -13,6 +13,11 @@ from .core.livegame import LiveGame
 
 
 class LiveHost(HTTPServer):
+    """Admit connections serially in the host's accept order.
+
+    Each admitted command validates, mutates and takes its reply snapshot before
+    another command can run. Client clocks have no authority over this order.
+    """
     def __init__(self, address, game):
         self.game = game
         self.tickets = {secrets.token_urlsafe(24): seat for seat in range(len(game.players))}

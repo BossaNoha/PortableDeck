@@ -55,11 +55,13 @@ class LiveWindow:
             widget.selection_set(selection[0])
 
     def render(self, view):
-        self.view = view
         players = ", ".join(f"{p['name']} ({p['cards']})" for p in view["players"])
         self.status.set(f"You: {view['player']} | Deck: {view['deck_count']} | {players}")
-        if self.hand.get(0, "end") != tuple(view["hand"]):
+        if self.view is None or self.view["hand_version"] != view["hand_version"]:
             self.hand.selection_clear(0, "end")
+        if self.view is None or self.view["slot_versions"] != view["slot_versions"]:
+            self.table.selection_clear(0, "end")
+        self.view = view
         self.update_list(self.hand, view["hand"])
         self.update_list(self.table, [f"{i}. {pile[-1] if pile else 'Empty'} ({len(pile)})"
                                       for i, pile in enumerate(view["slots"], 1)])
@@ -71,7 +73,8 @@ class LiveWindow:
         if not card or not slot:
             self.message.set("Select a card and a table slot.")
             return
-        self.send("play", str(card[0] + 1), str(slot[0] + 1))
+        self.send("play", str(card[0] + 1), str(slot[0] + 1),
+                  str(self.view["hand_version"]), str(self.view["slot_versions"][slot[0]]))
 
     def send(self, *args):
         # A player command may queue behind a refresh, but never behind another action.

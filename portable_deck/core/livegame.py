@@ -14,6 +14,8 @@ class LiveGame:
         self.deck = deck
         self.players = [Player(name) for name in names]
         self.slots = [[] for _ in range(slots)]
+        self.hand_versions = [0] * len(names)
+        self.slot_versions = [0] * slots
         self.log = []
         deck.shuffle()
         for player in self.players:
@@ -25,6 +27,8 @@ class LiveGame:
         return {
             "player": player.name,
             "hand": list(map(str, player.hand)),
+            "hand_version": self.hand_versions[seat],
+            "slot_versions": list(self.slot_versions),
             "players": [{"name": other.name, "cards": len(other.hand)} for other in self.players],
             "slots": [[str(card) for card in pile] for pile in self.slots],
             "deck_count": len(self.deck.flat_deck),
@@ -43,16 +47,23 @@ class LiveGame:
             if card is None:
                 raise ValueError("The draw pile is empty.")
             player.draw_card(card)
+            self.hand_versions[seat] += 1
             self.event(player, "table_operation", message="Drew a card.")
             return
-        if command == "play" and len(args) == 2:
-            index, slot = map(int, args)
+        if command == "play" and len(args) == 4:
+            index, slot, hand_version, slot_version = map(int, args)
             if not 1 <= slot <= len(self.slots):
                 raise ValueError("Choose an existing table slot.")
+            if hand_version != self.hand_versions[seat]:
+                raise ValueError("Your hand changed. Select the card again.")
+            if slot_version != self.slot_versions[slot - 1]:
+                raise ValueError("That slot changed before your play. Check the current table.")
             card = player.play_card(index)
             if card is None:
                 raise ValueError("Choose a card from your hand.")
             self.slots[slot - 1].append(card)
+            self.hand_versions[seat] += 1
+            self.slot_versions[slot - 1] += 1
             self.event(player, "table_operation", message=f"Played {card} to slot {slot}.")
             return
-        raise ValueError("Commands: show, draw, play CARD SLOT.")
+        raise ValueError("Commands: show, draw, play CARD SLOT HAND_VERSION SLOT_VERSION.")
