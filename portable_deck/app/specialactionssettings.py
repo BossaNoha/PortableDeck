@@ -25,6 +25,7 @@ class SpecialActionsSettings:
         self.bottom_peek = tk.BooleanVar(value=settings.get("allow_bottom_draw_peek", False))
         self.reorder_peek = tk.BooleanVar(value=settings.get("allow_reorder_draw_peek", False))
         self.search = tk.BooleanVar(value=settings.get("allow_search_draw_pile", False))
+        self.table_peek = tk.BooleanVar(value=settings.get("allow_peek_table_card", False))
         self.peek = tk.BooleanVar(value=settings.get("allow_peek_draw_pile", False))
         self.shuffle = tk.BooleanVar(value=settings.get("allow_shuffle_draw_deck", False))
         self.draw = tk.BooleanVar(value=settings.get("allow_insert_draw_deck", False))
@@ -41,6 +42,9 @@ class SpecialActionsSettings:
         self.search_check.pack(anchor="w")
         self.peek_check = tk.Checkbutton(parent, text="Allow private peek at top draw cards", variable=self.peek, wraplength=300, justify="left")
         self.peek_check.pack(anchor="w")
+        self.table_peek_check = tk.Checkbutton(parent, text="Allow private peek at a face-down table card",
+                                               variable=self.table_peek, wraplength=300, justify="left")
+        self.table_peek_check.pack(anchor="w")
         self.reorder_peek_check = tk.Checkbutton(parent, text="Allow reordering privately peeked draw cards", variable=self.reorder_peek, wraplength=300, justify="left")
         self.reorder_peek_check.pack(anchor="w")
         self.bottom_peek_check = tk.Checkbutton(parent, text="Allow moving privately peeked cards to bottom", variable=self.bottom_peek, wraplength=300, justify="left")
@@ -113,9 +117,11 @@ class SpecialActionsSettings:
         self.bottom_peek_check.configure(state="normal" if self.enabled.get() and self.peek.get() else "disabled")
         self.reorder_peek_check.configure(state="normal" if self.enabled.get() and self.peek.get() else "disabled")
         self.search_check.configure(state="normal" if self.enabled.get() else "disabled")
+        self.table_peek_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.peek_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.shuffle_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.draw_check.configure(state="normal" if self.enabled.get() else "disabled")
         self.discard_check.configure(state="normal" if self.enabled.get() and self.discard_var.get() else "disabled")
     def values(self):
-        return {"allow_return_personal_cards": self.return_personal_cards.get(), "allow_return_table_cards": self.return_table_cards.get(), "allow_draw_random_cards": self.draw_random_cards.get(), "allow_draw_from_bottom": self.draw_from_bottom.get(), "allow_transfer_draw_cards": self.transfer_draw_cards.get(), "allow_deal_draw_to_personal_pile": self.deal_draw_to_pile.get(), "allow_discard_draw_cards": self.discard_draw_cards.get(), "allow_place_draw_face_down": self.place_draw_face_down.get(), "allow_reveal_multiple_cards": self.reveal_multiple.get(), "allow_reveal_to_table": self.reveal_to_table.get(), "allow_individual_deal_counts": self.individual_deal_counts.get(), "allow_choose_deal_recipients": self.choose_deal_recipients.get(), "allow_individual_deal_targets": self.individual_deal_targets.get(), "allow_deal_to_hand_size": self.deal_to_size.get(), "allow_draw_to_hand_size": self.draw_to_size.get(), "allow_new_deal": self.new_deal.get(), "allow_search_draw_pile": self.search.get(), "allow_bottom_draw_peek": self.bottom_peek.get(), "allow_reorder_draw_peek": self.reorder_peek.get(), "allow_peek_draw_pile": self.peek.get(), "allow_shared_offer": self.shared_offer.get(), "allow_deal_cards": self.deal.get(), "allow_draw_multiple_cards": self.draw_multiple.get(), "allow_shuffle_draw_deck": self.shuffle.get(), "enable_special_actions": self.enabled.get(), "allow_insert_draw_deck": self.draw.get(), "allow_insert_discard_pile": self.discard.get()}
+        return {"allow_peek_table_card": self.table_peek.get(),
+                "allow_return_personal_cards": self.return_personal_cards.get(), "allow_return_table_cards": self.return_table_cards.get(), "allow_draw_random_cards": self.draw_random_cards.get(), "allow_draw_from_bottom": self.draw_from_bottom.get(), "allow_transfer_draw_cards": self.transfer_draw_cards.get(), "allow_deal_draw_to_personal_pile": self.deal_draw_to_pile.get(), "allow_discard_draw_cards": self.discard_draw_cards.get(), "allow_place_draw_face_down": self.place_draw_face_down.get(), "allow_reveal_multiple_cards": self.reveal_multiple.get(), "allow_reveal_to_table": self.reveal_to_table.get(), "allow_individual_deal_counts": self.individual_deal_counts.get(), "allow_choose_deal_recipients": self.choose_deal_recipients.get(), "allow_individual_deal_targets": self.individual_deal_targets.get(), "allow_deal_to_hand_size": self.deal_to_size.get(), "allow_draw_to_hand_size": self.draw_to_size.get(), "allow_new_deal": self.new_deal.get(), "allow_search_draw_pile": self.search.get(), "allow_bottom_draw_peek": self.bottom_peek.get(), "allow_reorder_draw_peek": self.reorder_peek.get(), "allow_peek_draw_pile": self.peek.get(), "allow_shared_offer": self.shared_offer.get(), "allow_deal_cards": self.deal.get(), "allow_draw_multiple_cards": self.draw_multiple.get(), "allow_shuffle_draw_deck": self.shuffle.get(), "enable_special_actions": self.enabled.get(), "allow_insert_draw_deck": self.draw.get(), "allow_insert_discard_pile": self.discard.get()}

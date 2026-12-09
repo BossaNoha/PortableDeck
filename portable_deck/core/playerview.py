@@ -52,6 +52,12 @@ def build_player_hands_view(game, viewer):
 
 
 @dataclass(frozen=True)
+class TablePeekView:
+    viewer: int
+    card: str
+
+
+@dataclass(frozen=True)
 class TableCardView:
     index: int
     card: str | None

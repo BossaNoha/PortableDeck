@@ -150,6 +150,10 @@ class SessionController:
             except ActionValidationError as error:
                 return ActionResult(False, message=str(error), code=error.code)
             return ActionResult(True, value=view, message="Private draw-pile search ready.")
+        if action == "peek_table_card":
+            from .playerview import TablePeekView
+            view = TablePeekView(g.current_player_index, g.table_cards[card]["card"])
+            return ActionResult(True, value=view, message="Private table-card preview ready.")
         if action == "peek_draw_pile":
             from .drawpeek import _peek_after_validation
             try:

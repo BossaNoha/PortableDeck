@@ -84,7 +84,7 @@ class ContextActions:
             if hasattr(gui, "special_actions_ui"):
                 shown.extend(gui.special_actions_ui.buttons)
         if table:
-            for name in ("take_table_button", "table_discard_button", "flip_table_card_button"):
+            for name in ("take_table_button", "table_discard_button", "flip_table_card_button", "peek_table_card_button"):
                 include(name)
             include("move_table_card_button")
         if hand and (spot or table):

@@ -26,7 +26,7 @@ class ActionAvailability:
 ACTIONS = frozenset((
     "discard_table_cards", "take_table_cards", "discard_cards", "play_cards", "reverse_turn_order", "draw_card", "discard_card", "play_card", "play_face_down", "play_personal_pile", "take_personal_pile", "swap_table_card",
     "flip_hand_card", "play_at_position", "take_table_card", "discard_table_card",
-    "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
+    "peek_table_card", "flip_table_card", "move_table_card", "move_hand_card", "request_point", "reduce_score", "change_score",
     "draw_from_discard", "recycle_discard", "clear_table", "leave_session",
     "return_personal_cards", "return_table_cards", "draw_random_cards", "draw_from_bottom", "transfer_draw_cards", "deal_draw_to_personal_pile", "discard_draw_cards", "place_draw_face_down", "reveal_many_to_table", "reveal_to_table", "new_deal", "respond_card_exchange", "accept_card_exchange", "cancel_card_exchange", "search_draw_pile", "take_searched_card", "peek_draw_pile", "reorder_draw_peek", "bottom_draw_peek", "discard_whole_personal_pile", "take_whole_personal_pile", "take_personal_cards", "discard_personal_cards", "start_shared_offer", "choose_shared_offer", "transfer_personal_pile", "transfer_personal_cards", "deal_cards", "deal_to_hand_size", "draw_cards", "draw_to_hand_size", "shuffle_draw_deck", "buy_chips", "play_chips", "take_pot", "take_partial_pot", "split_pot", "insert_draw_deck", "insert_discard_pile",
 )) | frozenset(INTERACTIONS)
@@ -99,6 +99,7 @@ def _evaluate_availability(g, action, context):
         "play_at_position": g.enable_table and (g.allow_positioned_play or g.allow_play_in_front_of_players),
         "take_table_card": g.enable_table and g.allow_take_from_table,
         "discard_table_card": g.enable_table and g.enable_discard_pile and g.allow_move_table_card_to_discard,
+        "peek_table_card": g.enable_table and g.enable_special_actions and g.allow_peek_table_card,
         "flip_table_card": g.can_flip_table_cards(),
         "move_table_card": g.enable_table and g.allow_move_cards_on_table,
         "request_point": g.score_enabled,
@@ -272,14 +273,17 @@ def _evaluate_availability(g, action, context):
     hand_actions = {"move_hand_card", "play_card", "discard_card", "play_face_down", "play_personal_pile", "flip_hand_card", "play_at_position", "give_card"}
     if (action in hand_actions or action in {"insert_draw_deck", "insert_discard_pile"}) and context.hand_index is None:
         return ActionAvailability(False, "Select a card in your hand first.", "selection_required")
-    if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"} and context.table_index is None:
+    table_actions = {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card", "peek_table_card"}
+    if action in table_actions and context.table_index is None:
         return ActionAvailability(False, "Select a card on the table first.", "selection_required")
     if action in hand_actions | {"insert_draw_deck", "insert_discard_pile"}:
         if not isinstance(context.hand_index, int) or isinstance(context.hand_index, bool) or not 0 <= context.hand_index < len(g.players[g.current_player_index].hand):
             return ActionAvailability(False, "The selected hand card is no longer available.", "invalid_selection")
-    if action in {"take_table_card", "discard_table_card", "flip_table_card", "move_table_card"}:
+    if action in table_actions:
         if not isinstance(context.table_index, int) or isinstance(context.table_index, bool) or not 0 <= context.table_index < len(g.table_cards):
             return ActionAvailability(False, "The selected table card is no longer available.", "invalid_selection")
+    if action == "peek_table_card" and g.table_cards[context.table_index].get("face_up", True):
+        return ActionAvailability(False, "Select a face-down table card.", "card_face_up")
     if action in {"play_at_position", "move_table_card"} and context.target_position is None:
         return ActionAvailability(False, "Select an empty target position on the table.", "target_required")
     if action in {"play_at_position", "move_table_card"} and context.target_position is not None:

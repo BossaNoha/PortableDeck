@@ -163,6 +163,7 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         allow_draw_random_cards=False,
         allow_return_table_cards=False,
         allow_return_personal_cards=False,
+        allow_peek_table_card=False,
     ):
         if not isinstance(allow_choose_next_player, bool):
             raise ValueError("allow_choose_next_player must be true or false")
@@ -358,6 +359,9 @@ class Game(GameLog, FlippingCards, SpecialActions, PlayerLeaving, CardsVisibilit
         if type(allow_peek_draw_pile) is not bool:
             raise ValueError("allow_peek_draw_pile must be true or false")
         self.allow_peek_draw_pile = allow_peek_draw_pile
+        if type(allow_peek_table_card) is not bool:
+            raise ValueError("allow_peek_table_card must be true or false")
+        self.allow_peek_table_card = allow_peek_table_card
         if type(allow_search_draw_pile) is not bool:
             raise ValueError("allow_search_draw_pile must be true or false")
         self.allow_search_draw_pile = allow_search_draw_pile

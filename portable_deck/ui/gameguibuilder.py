@@ -231,6 +231,13 @@ class GameGUIBuilder:
             )
             self.move_table_card_button.pack(side="left", padx=5)
             self.table_action_buttons.append(self.move_table_card_button)
+        if self.game.enable_table and self.game.enable_special_actions and self.game.allow_peek_table_card:
+            self.peek_table_card_button = tk.Button(
+                self.card_actions_frame, text="Peek at Selected Table Card…",
+                command=self.peek_selected_table_card,
+            )
+            self.peek_table_card_button.pack(side="left", padx=5)
+            self.table_action_buttons.append(self.peek_table_card_button)
         if self.game.can_flip_table_cards():
             self.flip_table_card_button = tk.Button(
                 self.card_actions_frame,

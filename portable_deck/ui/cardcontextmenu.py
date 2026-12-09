@@ -24,7 +24,7 @@ def card_menu_entries(gui, location):
         if hasattr(gui, "special_actions_ui"):
             entries.extend((button.cget("text"), button.invoke, button.cget("state")) for button in gui.special_actions_ui.buttons)
     else:
-        for name in ("take_table_button", "table_discard_button", "flip_table_card_button"):
+        for name in ("take_table_button", "table_discard_button", "flip_table_card_button", "peek_table_card_button"):
             include(name)
         move = getattr(gui, "move_table_card_button", None)
         if move is not None:

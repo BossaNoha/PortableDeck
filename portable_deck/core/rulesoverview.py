@@ -203,6 +203,8 @@ def build_rules_overview(game):
         special.append(RuleEntry("reorder_draw_peek", "Reorder privately peeked top draw cards"))
     if g.allow_search_draw_pile:
         special.append(RuleEntry("search_draw_pile", "Privately search a draw pile and take a chosen card"))
+    if g.enable_table and g.allow_peek_table_card:
+        special.append(RuleEntry("peek_table_card", "Private peek at a face-down table card"))
     if g.allow_peek_draw_pile:
         special.append(RuleEntry("peek_draw_pile", "Private peek at top draw cards"))
     if g.allow_shared_offer:

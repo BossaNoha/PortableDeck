@@ -153,6 +153,26 @@ Příslušnost řad a okamžik použití schopnosti během testu hlídali
 hráči, protože volby společného stolu tato oprávnění po slotech
 nevynucují.
 
+### Opakování scénáře po opravě F02
+
+Se stejným balíčkem, seedem 0 a dvěma řadami po čtyřech zakrytých
+kartách P1 příkazem `peek-table 1` nahlédl do své první karty.
+Po potvrzeném předání tahu P2 stejným příkazem nahlédl do téže karty
+ze soupeřovy řady. Během předávání náhled nebyl dostupný. Oba pohledy
+na stůl stále ukazovaly osm rubů na původních pozicích. Identitu
+obsahovala pouze soukromá odpověď, veřejný log ji neobsahoval a
+pořadí dobíracího balíčku se nezměnilo.
+
+Nahlédnutí neuložilo kontrolní bod ani krok undo. Uložení a načtení
+zachovalo rozložení, zakrytí i oprávnění k náhledu. Undo po načtení
+vrátilo předání tahu. Náhled funguje i při vypnutém braní, přesouvání
+a otáčení karet. U společného stolu hráči nadále hlídají příslušnost
+řad a okamžik použití schopnosti.
+
+V GUI se akce povoluje v **Special actions** volbou **Allow private peek
+at a face-down table card**. V CLI ji zapne `--peek-table-card`.
+Příkaz `peek-table CARD` používá pořadové číslo karty od jedné.
+
 ## Projektové kontroly
 
 `python -m unittest discover -s tests` — 1 041 testů, všechny prošly.

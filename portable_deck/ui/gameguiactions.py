@@ -7,6 +7,17 @@ from ..core.playersessionview import build_player_session_view
 from ..core.turnstart import build_turn_start_view
 
 class GameGUIActions:
+    def peek_selected_table_card(self):
+        if getattr(getattr(self, "turn_flow", None), "pending", False):
+            return
+        result = self.session.execute("peek_table_card", card_index=self.selection.table_index)
+        if not result.success:
+            messagebox.showwarning("Cannot peek", result.message, parent=self.root)
+            return
+        viewer = self.game.players[result.value.viewer].name
+        messagebox.showinfo("Private table-card peek", result.value.card,
+                            detail=f"Private for {viewer}", parent=self.root)
+
     def new_deal(self):
         from ..core.actionavailability import action_availability
         from ..app.turnhandoff import TurnHandoffController
